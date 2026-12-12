@@ -41,12 +41,12 @@ import androidx.compose.ui.unit.sp
  *   `{topStart, topEnd, bottomEnd, bottomStart}`; `{"type": "cut", "corners": 8}`; `{"type": "circle"}`; `{"type": "pill"}`;
  *   `{"type": "rectangle"}`.
  * - `typography`: names to text styles: `size`, `weight` (100 to 900, or a name), `lineHeight`, `spacing` (letter spacing,
- *   in em), `family` ("sans", "serif", "mono" or "cursive"), `italic`, `decoration` ("underline", "lineThrough"),
+ *   in em), `family` ("sans", "serif", "mono", "cursive", or a family the app names in [LocalFonts]), `italic`, `decoration` ("underline", "lineThrough"),
  *   `uppercase` and `color`. A style may name another as `base`, and take its values for any it doesn't give.
  * - `transitions`: names to transitions, `push` and `tab` among them, for navigation to use by default.
  */
 @Immutable
-public class Look(internal val theme: Map<*, *>) {
+public class Look(internal val theme: Map<*, *>, private val fonts: Map<String, FontFamily> = emptyMap()) {
     private val colors = theme["colors"] as? Map<*, *> ?: emptyMap<Any, Any>()
     private val spacing = theme["spacing"] as? Map<*, *> ?: emptyMap<Any, Any>()
     private val shapes = theme["shapes"] as? Map<*, *> ?: emptyMap<Any, Any>()
@@ -165,7 +165,8 @@ public class Look(internal val theme: Map<*, *>) {
         fontSize = (values["size"] as? Number)?.toDouble()?.sp ?: 14.sp,
         fontWeight = weight(values["weight"]),
         fontStyle = if (values["italic"] == true) FontStyle.Italic else FontStyle.Normal,
-        fontFamily = when (values["family"]) {
+        fontFamily = when (val family = values["family"]) {
+            in fonts -> fonts[family]
             "serif" -> FontFamily.Serif
             "mono" -> FontFamily.Monospace
             "cursive" -> FontFamily.Cursive
@@ -207,6 +208,13 @@ public class Look(internal val theme: Map<*, *>) {
         return Color(argb.toInt())
     }
 }
+
+/**
+ * Font families the app bundles, by name, for a text style's `family`: its brand's typefaces, say, from Compose
+ * resources or the platform's own. Give them around [SpellbookProvider] or [Conjure].
+ */
+public val LocalFonts: androidx.compose.runtime.ProvidableCompositionLocal<Map<String, FontFamily>> =
+    androidx.compose.runtime.staticCompositionLocalOf { emptyMap() }
 
 /** The look of everything below: the theme's tokens, read by every primitive. */
 public val LocalLook = compositionLocalOf { Look(emptyMap<Any, Any>()) }

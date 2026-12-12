@@ -211,7 +211,8 @@ public fun SpellbookProvider(spellbook: Spellbook, platform: String, debug: Bool
         val content = valueAt("themes") as? Map<*, *>
         val host = hostTheme()
         val all = remember(content, host) { if (content?.get("host") != null) content else content.orEmpty() + ("host" to host) }
-        val themes = remember(all, platform) { Themes(all, platform) }
+        val fonts = LocalFonts.current
+        val themes = remember(all, platform, fonts) { Themes(all, platform, fonts) }
         val current = themes.named(content?.get("current")?.toString() ?: "host".takeIf { content == null }, isSystemInDarkTheme())
         val look = remember(themes, current) { themes.look(current) }
         DeviceTraits()

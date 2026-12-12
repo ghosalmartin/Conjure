@@ -25,7 +25,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
  */
 
 /** Every theme as content holds them, and the platform, to make a [Look] for any theme by name. */
-internal class Themes(private val all: Map<*, *>, private val platform: String) {
+internal class Themes(private val all: Map<*, *>, private val platform: String, private val fonts: Map<String, androidx.compose.ui.text.font.FontFamily> = emptyMap()) {
 
     /** The theme [current] names, `themes.current`: itself, or for "system", the one `themes.system` gives for [dark] mode. */
     fun named(current: String?, dark: Boolean): String? =
@@ -37,7 +37,7 @@ internal class Themes(private val all: Map<*, *>, private val platform: String) 
      * The look with [name] over the platform's, or the platform's when [name] is null: made once for each name, as
      * every component with a `theme`, and every element of a list inlined from one, asks for it again.
      */
-    fun look(name: String?): Look = looks.getOrPut(name) { Look(theme(name)) }
+    fun look(name: String?): Look = looks.getOrPut(name) { Look(theme(name), fonts) }
 
     fun theme(name: String?): Map<*, *> {
         val base = deepMerged(all["common"] as? Map<*, *> ?: emptyMap<Any, Any>(), all[platform] as? Map<*, *> ?: emptyMap<Any, Any>())

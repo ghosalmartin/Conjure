@@ -48,4 +48,13 @@ class ThemesTest {
         assertEquals(700, look.textValues(mapOf("style" to "title", "weight" to 1))["weight"])
         assertEquals(300, look.textValues(mapOf("style" to "title", "weight" to 300))["weight"])
     }
+
+    @Test
+    fun `a family the app names is used, and the generic ones still are`() {
+        val brand = androidx.compose.ui.text.font.FontFamily.Cursive
+        val look = Themes(mapOf("common" to mapOf("typography" to mapOf("title" to mapOf("family" to "brand")))), "android", mapOf("brand" to brand)).look(null)
+        assertEquals(brand, look.textStyle(look.textValues(mapOf("style" to "title"))).fontFamily)
+        assertEquals(androidx.compose.ui.text.font.FontFamily.Serif, look.textStyle(mapOf("family" to "serif")).fontFamily)
+        assertEquals(androidx.compose.ui.text.font.FontFamily.Default, look.textStyle(mapOf("family" to "unknown")).fontFamily)
+    }
 }
