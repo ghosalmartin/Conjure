@@ -39,6 +39,13 @@ public class Target(public val route: Route?, public val value: Any?, public val
 internal class Pending(val target: Target?, val action: Any?, val element: Any?, val appear: Any? = null, val after: Long = 0, val tracked: List<Tracked> = emptyList())
 
 internal val LocalPending = compositionLocalOf<Pending?> { null }
+
+/**
+ * The components drawn around here that have an `onTap`, outermost first. A template passes its component's `onTap` to
+ * a primitive it draws, and the action's `item` is the component it was written on, with all its values, not the
+ * primitive inside it.
+ */
+internal val LocalTapOwners = compositionLocalOf<List<Map<*, *>>> { emptyList() }
 private val LocalDepth = compositionLocalOf { 0 }
 private const val MAX_DEPTH = 40
 
@@ -140,6 +147,7 @@ private fun Expand(type: String, node: Map<*, *>) {
                 LocalAnalytics provides analytics,
                 LocalListItem provides null,
                 LocalPending provides Pending(target, pending?.action, pending?.element, pending?.appear, pending?.after ?: 0, pending?.tracked.orEmpty() + me),
+                LocalTapOwners provides (if (node["onTap"] != null) LocalTapOwners.current + node else LocalTapOwners.current),
             ) {
                 when (val c = computed) {
                     is Computed.Value -> Render(c.value)

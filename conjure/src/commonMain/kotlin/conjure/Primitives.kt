@@ -347,7 +347,8 @@ private fun Map<*, *>.modifier(): Modifier {
         m = m.border(look.dp(border["width"]) ?: 1.dp, look.colour(border["color"]) ?: Color.White, fill)
     }
     val action = if (visual.disabled) null else node["onTap"] ?: pending?.action
-    val element = if (node["onTap"] != null) node else pending?.element
+    val owners = LocalTapOwners.current
+    val element = node["onTap"]?.let { tap -> owners.firstOrNull { it["onTap"] == tap } ?: node } ?: pending?.element
     val appear = node["onAppear"] ?: pending?.appear
     if (appear != null) Appear(appear, if (node["onAppear"] != null) node else pending?.element, node.number("appearAfter")?.toLong() ?: pending?.after ?: 0L)
     val tracked = pending?.tracked.orEmpty()
