@@ -32,6 +32,7 @@ import conjure.Delivery
 import conjure.MemoryStorage
 import conjure.Persistence
 import conjure.Storage
+import conjure.encrypted
 import conjure.fileStorage
 import conjure.PerformanceOverlay
 import conjure.Render
@@ -64,7 +65,7 @@ object DebugPushes {
  * at `persist` put back from the last run, navigation and all, and kept from now on. [configure] adds what a platform
  * brings, such as its push provider.
  */
-suspend fun startGallery(scope: CoroutineScope, storage: Storage? = fileStorage("gallery.json"), device: Map<String, Any?> = emptyMap(), configure: (Spellbook) -> Unit = {}, payments: Payments? = null): Spellbook {
+suspend fun startGallery(scope: CoroutineScope, storage: Storage? = fileStorage("gallery.json").encrypted(), device: Map<String, Any?> = emptyMap(), configure: (Spellbook) -> Unit = {}, payments: Payments? = null): Spellbook {
     val store = Store(Dispatchers.Default)
     store.set(Route("session"), mapOf("tab" to "type", "screen" to "type", "stack" to emptyList<String>()))
     val source = Source { route -> flow { emitAll(store.stream(Route(*route.toTypedArray()))) } }
