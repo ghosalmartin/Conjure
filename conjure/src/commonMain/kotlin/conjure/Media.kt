@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlin.math.roundToLong
@@ -34,7 +35,7 @@ import kotlin.math.roundToLong
  * Actions control a player by its `id` with a `media` step: `{"media": "play", "id": "trailer"}`, and "pause",
  * "toggle", "mute", "unmute", or "seek", with `to`, in seconds. Each player emits, with its `id`, `url`, `position`
  * and `duration`:
- * - `media.play` and `media.pause`, when it starts and stops, however that happened;
+ * - `media.play` and `media.pause`, when it starts and stops, however that happened, going from the screen included;
  * - `media.ended`, when it reaches the end, or starts again from it when it loops;
  * - `media.progress`, as it passes each quarter, with `quartile`: 25, 50, 75 and 100, once each time through.
  */
@@ -75,6 +76,13 @@ public class MediaControllers {
 
     private val keepPlaying = MutableStateFlow<Set<String>>(emptySet())
     private var paused: List<MediaController> = emptyList()
+    private var unnamed = 0
+
+    /**
+     * A name for a player drawn without an `id`, so it is registered all the same, and pauses with the app. No step
+     * names it: it starts with a character content doesn't write.
+     */
+    internal fun unnamed(): String = "\u0000player${unnamed++}"
 
     /** Says the player with [id] plays on in the background, or not. */
     public fun playsInBackground(id: String, plays: Boolean): Unit = keepPlaying.update { if (plays) it + id else it - id }
@@ -116,7 +124,7 @@ internal fun Spellbook.media(step: Map<*, *>) {
  * with every event.
  */
 internal class PlaybackReporter(
-    private val state: List<Any>?,
+    state: List<Any>?,
     private val properties: Map<String, Any?>,
     private val write: suspend (List<Any>, Any?) -> Unit,
     private val emit: suspend (String, Map<String, Any?>) -> Unit,
@@ -124,6 +132,22 @@ internal class PlaybackReporter(
     private var last: Playback? = null
     private var written: Map<String, Any?>? = null
     private val passed = mutableSetOf<Int>()
+
+    /** Where it writes; a new route is written at once, whether or not the playback has changed. */
+    var state: List<Any>? = state
+        set(value) {
+            if (value != field) written = null
+            field = value
+        }
+
+    /**
+     * Says the player has stopped, as it goes: what it last reported, not playing, is written at its state, and
+     * `media.pause` is emitted if it was playing, so neither the store nor analytics are left thinking it plays on.
+     */
+    suspend fun stop() {
+        val now = last ?: return
+        if (now.playing || now.buffering) report(now.copy(playing = false, buffering = false))
+    }
 
     suspend fun report(now: Playback) {
         val before = last
@@ -152,11 +176,12 @@ internal class PlaybackReporter(
         // Played again after the end: another time through.
         if (!now.ended && before?.ended == true) passed.clear()
 
-        if (state != null) {
+        val route = state
+        if (route != null) {
             val values = values(now)
             if (values != written) {
                 written = values
-                write(state, values)
+                write(route, values)
             }
         }
     }
@@ -268,8 +293,9 @@ internal fun Audio(node: Map<*, *>) {
 }
 
 /**
- * The player for [node], playing [url]: registered by its `id` for actions to control, and reporting what it does at
- * its `state` and as events, every [TICK] while it is drawn.
+ * The player for [node], playing [url]: registered by its `id` for actions to control, or by a name of its own without
+ * one, so that every player pauses with the app; and reporting what it does at its `state` and as events, every [TICK]
+ * while it is drawn, and once more when it goes.
  */
 @Composable
 private fun Playing(node: Map<*, *>, url: String): Player {
@@ -278,15 +304,16 @@ private fun Playing(node: Map<*, *>, url: String): Player {
     val spellbook = LocalSpellbook.current
     val emit = rememberEmit()
     val id = node["id"]?.toString()
+    val name = id ?: remember(spellbook) { spellbook.media.unnamed() }
     val muted = options.muted
     LaunchedEffect(player, muted) { player.mute(muted) }
     val background = node["background"] == "play"
-    if (id != null) DisposableEffect(id, player, background) {
-        spellbook.media.register(id, player)
-        spellbook.media.playsInBackground(id, background)
+    DisposableEffect(name, player, background) {
+        spellbook.media.register(name, player)
+        spellbook.media.playsInBackground(name, background)
         onDispose {
-            spellbook.media.unregister(id, player)
-            spellbook.media.playsInBackground(id, false)
+            spellbook.media.unregister(name, player)
+            spellbook.media.playsInBackground(name, false)
         }
     }
     val state = when (val s = node["state"]) {
@@ -294,18 +321,24 @@ private fun Playing(node: Map<*, *>, url: String): Player {
         is List<*> -> s.filterNotNull()
         else -> null
     }
-    LaunchedEffect(player, state) {
-        val reporter = PlaybackReporter(
+    val reporter = remember(player, id) {
+        PlaybackReporter(
             state,
             mapOf("id" to id, "url" to url, "media" to node["type"]),
             write = { route, value -> spellbook.set(route, value) },
             emit = { event, properties -> emit(event, properties) },
         )
+    }
+    LaunchedEffect(reporter, state) {
+        reporter.state = state
         while (true) {
             reporter.report(player.playback)
             delay(TICK)
         }
     }
+    // Gone, it plays no more: said in the provider's scope, which outlives what is drawn.
+    val scope = LocalActionScope.current
+    DisposableEffect(reporter) { onDispose { scope?.launch { reporter.stop() } } }
     return player
 }
 

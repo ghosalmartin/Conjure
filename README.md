@@ -339,7 +339,7 @@ Give an image a size, such as a `width` and an `aspect`, so its placeholder show
 ```
 
 - **Poster:** shown over the video until it first plays. A tap on it plays the video. Without a height or an `aspect`, a video is 16:9.
-- **State:** if a player has a `state` route, about every half second while it changes it writes `playing`, `buffering`, `ended`, `position` and `duration` in seconds, `progress` from 0 to 1, and `elapsed` and `total` as text, such as "1:05".
+- **State:** if a player has a `state` route, about every half second while it changes it writes `playing`, `buffering`, `ended`, `position` and `duration` in seconds, `progress` from 0 to 1, and `elapsed` and `total` as text, such as "1:05". A player that goes while playing writes that it isn't, and emits `media.pause`.
 - **Control:** actions reach a player by its `id` with a `media` step: `{"media": "play", "id": "trailer"}`. The step can also be `pause`, `toggle`, `mute`, `unmute`, or `seek` with `to`, in seconds.
 - **Events:** each player emits `media.play`, `media.pause`, `media.ended`, and `media.progress` with a `quartile` (25, 50, 75 and 100, once each time through). Each event carries the player's `id`, `url`, `position` and `duration`.
 

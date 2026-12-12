@@ -4,6 +4,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -29,12 +30,15 @@ internal actual fun rememberPlayer(url: String, options: PlayerOptions): Player 
 @Composable
 internal actual fun PlayerSurface(player: Player, controls: Boolean, modifier: Modifier) {
     val exo = (player as ExoPlayerPlayer).exo
-    AndroidView(
-        factory = { PlayerView(it).apply { this.player = exo } },
-        update = { it.useController = controls },
-        onRelease = { it.player = null },
-        modifier = modifier,
-    )
+    // A view for each player: a new url makes a new player, and the view must show it rather than the one released.
+    key(player) {
+        AndroidView(
+            factory = { PlayerView(it).apply { this.player = exo } },
+            update = { it.useController = controls },
+            onRelease = { it.player = null },
+            modifier = modifier,
+        )
+    }
 }
 
 private class ExoPlayerPlayer(val exo: ExoPlayer, url: String, options: PlayerOptions) : Player {

@@ -11,6 +11,7 @@ import spellbook.reactive.Source
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 
 class MediaTest {
@@ -97,12 +98,51 @@ class MediaTest {
         assertNull(controllers["a"])
     }
 
+    @Test
+    fun `a player that goes says it stopped, once, and only if it was playing`() = runTest {
+        val r = Recorded()
+        val reporter = r.reporter()
+        reporter.report(Playback(playing = true, position = 12.0, duration = 100.0))
+        reporter.stop()
+        reporter.stop()
+        assertEquals(listOf("media.play", "media.pause"), r.names())
+        assertEquals(false, (r.writes.last() as Map<*, *>)["playing"])
+        assertEquals(12.0, (r.writes.last() as Map<*, *>)["position"])
+
+        val idle = Recorded()
+        idle.reporter().apply { report(Playback(position = 3.0)); stop() }
+        assertEquals(emptyList<String>(), idle.names())
+        assertEquals(1, idle.writes.size)
+    }
+
+    @Test
+    fun `a new state route is written at once`() = runTest {
+        val r = Recorded()
+        val reporter = r.reporter()
+        reporter.report(Playback(position = 3.0))
+        reporter.state = listOf("session", "other")
+        reporter.report(Playback(position = 3.0))
+        assertEquals(listOf<List<Any>>(listOf("session", "media"), listOf("session", "other")), r.routes)
+    }
+
+    @Test
+    fun `a player without an id is registered all the same, and pauses with the app`() = runTest {
+        val book = spellbook(FakeStore(emptyMap()), backgroundScope)
+        val first = book.media.unnamed()
+        assertTrue(first != book.media.unnamed(), "each has its own name")
+        val playing = FakePlayer().apply { play() }
+        book.media.register(first, playing)
+        book.appState(foreground = false)
+        assertEquals(listOf("play", "pause"), playing.told)
+    }
+
     private class Recorded {
         val events = mutableListOf<Pair<String, Map<String, Any?>>>()
         val writes = mutableListOf<Any?>()
+        val routes = mutableListOf<List<Any>>()
         fun reporter(state: List<Any>? = listOf("session", "media")) = PlaybackReporter(
             state, mapOf("id" to "trailer"),
-            write = { _, value -> writes += value },
+            write = { route, value -> writes += value; routes += route },
             emit = { event, properties -> events += event to properties },
         )
         fun names() = events.map { e -> e.first + (e.second["quartile"]?.let { " $it" } ?: "") }

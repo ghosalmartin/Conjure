@@ -2,6 +2,7 @@ package conjure
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitViewController
@@ -46,12 +47,15 @@ internal actual fun rememberPlayer(url: String, options: PlayerOptions): Player 
 @Composable
 internal actual fun PlayerSurface(player: Player, controls: Boolean, modifier: Modifier) {
     val av = (player as AVPlayerPlayer).av
-    UIKitViewController(
-        factory = { AVPlayerViewController().apply { this.player = av } },
-        modifier = modifier,
-        update = { it.showsPlaybackControls = controls },
-        onRelease = { it.player = null },
-    )
+    // A view for each player: a new url makes a new player, and the view must show it rather than the one released.
+    key(player) {
+        UIKitViewController(
+            factory = { AVPlayerViewController().apply { this.player = av } },
+            modifier = modifier,
+            update = { it.showsPlaybackControls = controls },
+            onRelease = { it.player = null },
+        )
+    }
 }
 
 @OptIn(ExperimentalForeignApi::class)
