@@ -35,17 +35,24 @@ public class Target(public val route: Route?, public val value: Any?, public val
  * What the next primitive drawn takes on as its own: the [target] to inspect, from the component it is the outside of;
  * and from the list it is an element of, the [action] to perform when tapped and the one to perform when it [appear]s,
  * [after] it has stayed drawn that many milliseconds, each with [element] as `item`.
+ *
+ * [owner] is the component whose `onTap` the primitive's is, when its template passed it on: the tap's `item` is then
+ * that component, with all its values, not the primitive inside it. It is only ever the component whose template drew
+ * the primitive, or drew the component that did, passing the same `onTap` on, so a tappable chip inside a tappable card
+ * is the chip's own even when both say the same.
  */
-internal class Pending(val target: Target?, val action: Any?, val element: Any?, val appear: Any? = null, val after: Long = 0, val tracked: List<Tracked> = emptyList())
+internal class Pending(val target: Target?, val action: Any?, val element: Any?, val appear: Any? = null, val after: Long = 0, val tracked: List<Tracked> = emptyList(), val owner: Map<*, *>? = null)
 
 internal val LocalPending = compositionLocalOf<Pending?> { null }
 
 /**
- * The components drawn around here that have an `onTap`, outermost first. A template passes its component's `onTap` to
- * a primitive it draws, and the action's `item` is the component it was written on, with all its values, not the
- * primitive inside it.
+ * Whose `onTap` [node]'s is: [passer]'s, the component whose template drew it, when that passed the same `onTap` on;
+ * otherwise [node]'s own; null when it has none.
  */
-internal val LocalTapOwners = compositionLocalOf<List<Map<*, *>>> { emptyList() }
+internal fun tapOwner(node: Map<*, *>, passer: Map<*, *>?): Map<*, *>? {
+    val tap = node["onTap"] ?: return null
+    return passer?.takeIf { it["onTap"] == tap } ?: node
+}
 private val LocalDepth = compositionLocalOf { 0 }
 private const val MAX_DEPTH = 40
 
@@ -140,14 +147,15 @@ private fun Expand(type: String, node: Map<*, *>) {
             val pending = LocalPending.current
             val target = Target(inspect ?: template.route, node, if (inspect == null) node else null)
             val (me, lineage, analytics) = tracked(type, node)
+            // Drawn by a template that passed its own onTap on to it, the tap stays that component's.
+            val owner = tapOwner(node, pending?.owner)
             CompositionLocalProvider(
                 LocalDepth provides depth + 1,
                 LocalLineage provides lineage,
                 LocalTracked provides me,
                 LocalAnalytics provides analytics,
                 LocalListItem provides null,
-                LocalPending provides Pending(target, pending?.action, pending?.element, pending?.appear, pending?.after ?: 0, pending?.tracked.orEmpty() + me),
-                LocalTapOwners provides (if (node["onTap"] != null) LocalTapOwners.current + node else LocalTapOwners.current),
+                LocalPending provides Pending(target, pending?.action, pending?.element, pending?.appear, pending?.after ?: 0, pending?.tracked.orEmpty() + me, owner),
             ) {
                 when (val c = computed) {
                     is Computed.Value -> Render(c.value)

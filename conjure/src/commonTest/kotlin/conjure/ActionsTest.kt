@@ -156,4 +156,18 @@ class ActionsTest {
         coroutineScope { repeat(20) { launch { book.perform(add) } } }
         assertEquals(20L, (basket().single() as Map<*, *>)["quantity"])
     }
+
+    @Test
+    fun `a tap is the component's whose template passed its onTap on, and no one else's`() {
+        val open = mapOf("open" to mapOf(Compute.RETURNS to mapOf("item" to listOf("link"))))
+        val button = mapOf("type" to "button", "label" to "Play", "link" to "a", "onTap" to open)
+        val surface = mapOf("type" to "surface", "onTap" to open)
+        val box = mapOf("type" to "box", "onTap" to open)
+        assertEquals(button, tapOwner(surface, button), "a component its template draws, passing the same onTap on")
+        assertEquals(button, tapOwner(box, tapOwner(surface, button)), "and so on, to the primitive drawn")
+        val chip = mapOf("type" to "chip", "link" to "b", "onTap" to open)
+        assertEquals(chip, tapOwner(chip, null), "a chip inside a card with the same onTap is its own, the card's having been taken")
+        assertEquals(box, tapOwner(box, mapOf("type" to "card", "onTap" to mapOf("open" to "c"))), "a different onTap is the primitive's own")
+        assertEquals(null, tapOwner(mapOf("type" to "box"), button))
+    }
 }
