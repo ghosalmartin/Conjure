@@ -178,6 +178,39 @@
                               }
                             }
                           }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "id": "drawing",
+                              "label": "Canvas",
+                              "glyph": "✎",
+                              "selected": {
+                                "{returns}": {
+                                  "comparison": {
+                                    "equal": {
+                                      "first_operand": {
+                                        "{returns}": {
+                                          "from": [
+                                            "session",
+                                            "tab"
+                                          ]
+                                        }
+                                      },
+                                      "second_operand": "drawing"
+                                    }
+                                  }
+                                }
+                              },
+                              "onTap": {
+                                "do": [
+                                  {
+                                    "tab": "drawing"
+                                  }
+                                ]
+                              }
+                            }
+                          }
                         }
                       ]
                     }

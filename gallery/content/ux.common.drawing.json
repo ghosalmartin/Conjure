@@ -1,0 +1,800 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "screen",
+      "depth": {
+        "{returns}": {
+          "item": [
+            "depth"
+          ]
+        },
+        "default": 0
+      },
+      "title": "Canvas",
+      "subtitle": "Drawing as data: shapes, paths, text and transforms, in dp or percentages of the canvas.",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "type": "section",
+              "title": "Shapes",
+              "children": [
+                {
+                  "type": "card",
+                  "children": [
+                    {
+                      "type": "canvas",
+                      "height": 140,
+                      "draw": [
+                        {
+                          "shape": "rect",
+                          "x": "2%",
+                          "y": 10,
+                          "width": "20%",
+                          "height": 100,
+                          "corners": 12,
+                          "fill": "accent"
+                        },
+                        {
+                          "shape": "circle",
+                          "x": "37%",
+                          "y": 60,
+                          "radius": 50,
+                          "fill": {
+                            "colors": [
+                              "pink",
+                              "violet"
+                            ]
+                          }
+                        },
+                        {
+                          "shape": "oval",
+                          "x": "52%",
+                          "y": 25,
+                          "width": "20%",
+                          "height": 70,
+                          "stroke": {
+                            "width": 4,
+                            "color": "teal"
+                          }
+                        },
+                        {
+                          "shape": "points",
+                          "points": [
+                            [
+                              "88.0%",
+                              14.0
+                            ],
+                            [
+                              "90.4%",
+                              43.25334821643858
+                            ],
+                            [
+                              "96.7%",
+                              45.78521825875242
+                            ],
+                            [
+                              "91.9%",
+                              66.39665178356141
+                            ],
+                            [
+                              "93.4%",
+                              97.21478174124758
+                            ],
+                            [
+                              "88.0%",
+                              80.7
+                            ],
+                            [
+                              "82.6%",
+                              97.21478174124758
+                            ],
+                            [
+                              "84.1%",
+                              66.39665178356141
+                            ],
+                            [
+                              "79.3%",
+                              45.78521825875242
+                            ],
+                            [
+                              "85.6%",
+                              43.25334821643859
+                            ]
+                          ],
+                          "closed": true,
+                          "fill": "warning"
+                        },
+                        {
+                          "shape": "line",
+                          "from": [
+                            "2%",
+                            128
+                          ],
+                          "to": [
+                            "98%",
+                            128
+                          ],
+                          "stroke": {
+                            "width": 2,
+                            "color": "faint",
+                            "dash": [
+                              6,
+                              6
+                            ],
+                            "cap": "round"
+                          }
+                        }
+                      ],
+                      "fill": "width"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "A chart from data",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "card",
+                              "title": "Hours watched",
+                              "children": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "canvas",
+                                          "fill": "width",
+                                          "height": 170,
+                                          "draw": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "shape": "line",
+                                                  "from": [
+                                                    "0%",
+                                                    150
+                                                  ],
+                                                  "to": [
+                                                    "100%",
+                                                    150
+                                                  ],
+                                                  "stroke": {
+                                                    "width": 1,
+                                                    "color": "line"
+                                                  }
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "array_map": {
+                                                      "over": {
+                                                        "{returns}": {
+                                                          "array_zip": {
+                                                            "together": [
+                                                              {
+                                                                "{returns}": {
+                                                                  "from": [
+                                                                    "charts",
+                                                                    "weekly"
+                                                                  ]
+                                                                }
+                                                              },
+                                                              {
+                                                                "{returns}": {
+                                                                  "from": [
+                                                                    "charts",
+                                                                    "slots"
+                                                                  ]
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      },
+                                                      "copy": [
+                                                        {
+                                                          "value": {
+                                                            "{returns}": {
+                                                              "object": {
+                                                                "shape": "group",
+                                                                "translate": {
+                                                                  "{returns}": {
+                                                                    "list": [
+                                                                      {
+                                                                        "{returns}": {
+                                                                          "item": [
+                                                                            1
+                                                                          ]
+                                                                        }
+                                                                      },
+                                                                      0
+                                                                    ]
+                                                                  }
+                                                                },
+                                                                "scaleY": {
+                                                                  "{returns}": {
+                                                                    "item": [
+                                                                      0,
+                                                                      "value"
+                                                                    ]
+                                                                  }
+                                                                },
+                                                                "pivot": {
+                                                                  "{returns}": {
+                                                                    "list": [
+                                                                      0,
+                                                                      150
+                                                                    ]
+                                                                  }
+                                                                },
+                                                                "draw": {
+                                                                  "{returns}": {
+                                                                    "list": [
+                                                                      {
+                                                                        "shape": "rect",
+                                                                        "x": 0,
+                                                                        "y": 0,
+                                                                        "width": "9%",
+                                                                        "height": 150,
+                                                                        "corners": 6,
+                                                                        "fill": {
+                                                                          "colors": [
+                                                                            "accent",
+                                                                            "violet"
+                                                                          ]
+                                                                        }
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          },
+                                                          "to": []
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "array_map": {
+                                                      "over": {
+                                                        "{returns}": {
+                                                          "array_zip": {
+                                                            "together": [
+                                                              {
+                                                                "{returns}": {
+                                                                  "from": [
+                                                                    "charts",
+                                                                    "weekly"
+                                                                  ]
+                                                                }
+                                                              },
+                                                              {
+                                                                "{returns}": {
+                                                                  "from": [
+                                                                    "charts",
+                                                                    "slots"
+                                                                  ]
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      },
+                                                      "copy": [
+                                                        {
+                                                          "value": {
+                                                            "{returns}": {
+                                                              "object": {
+                                                                "shape": "text",
+                                                                "x": {
+                                                                  "{returns}": {
+                                                                    "item": [
+                                                                      1
+                                                                    ]
+                                                                  }
+                                                                },
+                                                                "y": 154,
+                                                                "text": {
+                                                                  "{returns}": {
+                                                                    "item": [
+                                                                      0,
+                                                                      "day"
+                                                                    ]
+                                                                  }
+                                                                },
+                                                                "style": "caption"
+                                                              }
+                                                            }
+                                                          },
+                                                          "to": []
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "Arcs",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "card",
+                              "title": "What you watch",
+                              "children": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "spacing": "l",
+                                          "align": "center",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "canvas",
+                                                      "width": 140,
+                                                      "height": 140,
+                                                      "draw": {
+                                                        "{returns}": {
+                                                          "array_map": {
+                                                            "over": {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "charts",
+                                                                  "share"
+                                                                ]
+                                                              }
+                                                            },
+                                                            "copy": [
+                                                              {
+                                                                "value": "arc",
+                                                                "to": [
+                                                                  "shape"
+                                                                ]
+                                                              },
+                                                              {
+                                                                "value": 10,
+                                                                "to": [
+                                                                  "x"
+                                                                ]
+                                                              },
+                                                              {
+                                                                "value": 10,
+                                                                "to": [
+                                                                  "y"
+                                                                ]
+                                                              },
+                                                              {
+                                                                "value": 120,
+                                                                "to": [
+                                                                  "width"
+                                                                ]
+                                                              },
+                                                              {
+                                                                "value": 120,
+                                                                "to": [
+                                                                  "height"
+                                                                ]
+                                                              },
+                                                              {
+                                                                "value": {
+                                                                  "{returns}": {
+                                                                    "item": [
+                                                                      "start"
+                                                                    ]
+                                                                  }
+                                                                },
+                                                                "to": [
+                                                                  "start"
+                                                                ]
+                                                              },
+                                                              {
+                                                                "value": {
+                                                                  "{returns}": {
+                                                                    "item": [
+                                                                      "sweep"
+                                                                    ]
+                                                                  }
+                                                                },
+                                                                "to": [
+                                                                  "sweep"
+                                                                ]
+                                                              },
+                                                              {
+                                                                "value": {
+                                                                  "{returns}": {
+                                                                    "object": {
+                                                                      "width": 18,
+                                                                      "color": {
+                                                                        "{returns}": {
+                                                                          "item": [
+                                                                            "color"
+                                                                          ]
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                },
+                                                                "to": [
+                                                                  "stroke"
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "column",
+                                                      "spacing": "xs",
+                                                      "children": {
+                                                        "{returns}": {
+                                                          "array_map": {
+                                                            "over": {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "charts",
+                                                                  "share"
+                                                                ]
+                                                              }
+                                                            },
+                                                            "copy": [
+                                                              {
+                                                                "value": "row",
+                                                                "to": [
+                                                                  "type"
+                                                                ]
+                                                              },
+                                                              {
+                                                                "value": "s",
+                                                                "to": [
+                                                                  "spacing"
+                                                                ]
+                                                              },
+                                                              {
+                                                                "value": "center",
+                                                                "to": [
+                                                                  "align"
+                                                                ]
+                                                              },
+                                                              {
+                                                                "value": {
+                                                                  "{returns}": {
+                                                                    "list": [
+                                                                      {
+                                                                        "{returns}": {
+                                                                          "object": {
+                                                                            "type": "box",
+                                                                            "width": 10,
+                                                                            "height": 10,
+                                                                            "shape": "circle",
+                                                                            "background": {
+                                                                              "{returns}": {
+                                                                                "item": [
+                                                                                  "color"
+                                                                                ]
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      },
+                                                                      {
+                                                                        "{returns}": {
+                                                                          "object": {
+                                                                            "type": "text",
+                                                                            "text": {
+                                                                              "{returns}": {
+                                                                                "item": [
+                                                                                  "name"
+                                                                                ]
+                                                                              }
+                                                                            },
+                                                                            "style": "body"
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                },
+                                                                "to": [
+                                                                  "children"
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "section",
+              "title": "Repeat and rotate",
+              "children": [
+                {
+                  "type": "card",
+                  "children": [
+                    {
+                      "type": "row",
+                      "spacing": "l",
+                      "children": [
+                        {
+                          "type": "canvas",
+                          "height": 150,
+                          "draw": [
+                            {
+                              "shape": "circle",
+                              "radius": "48%",
+                              "fill": "raised"
+                            },
+                            {
+                              "shape": "repeat",
+                              "count": 60,
+                              "rotate": 6,
+                              "draw": [
+                                {
+                                  "shape": "line",
+                                  "from": [
+                                    "50%",
+                                    "4%"
+                                  ],
+                                  "to": [
+                                    "50%",
+                                    "8%"
+                                  ],
+                                  "stroke": {
+                                    "width": 1,
+                                    "color": "faint"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "shape": "repeat",
+                              "count": 12,
+                              "rotate": 30,
+                              "draw": [
+                                {
+                                  "shape": "line",
+                                  "from": [
+                                    "50%",
+                                    "4%"
+                                  ],
+                                  "to": [
+                                    "50%",
+                                    "12%"
+                                  ],
+                                  "stroke": {
+                                    "width": 3,
+                                    "color": "text",
+                                    "cap": "round"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "shape": "group",
+                              "rotate": 300,
+                              "draw": [
+                                {
+                                  "shape": "line",
+                                  "from": [
+                                    "50%",
+                                    "50%"
+                                  ],
+                                  "to": [
+                                    "50%",
+                                    "24%"
+                                  ],
+                                  "stroke": {
+                                    "width": 5,
+                                    "color": "text",
+                                    "cap": "round"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "shape": "group",
+                              "rotate": 60,
+                              "draw": [
+                                {
+                                  "shape": "line",
+                                  "from": [
+                                    "50%",
+                                    "50%"
+                                  ],
+                                  "to": [
+                                    "50%",
+                                    "14%"
+                                  ],
+                                  "stroke": {
+                                    "width": 3,
+                                    "color": "accent",
+                                    "cap": "round"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "shape": "circle",
+                              "radius": 5,
+                              "fill": "accent"
+                            }
+                          ],
+                          "width": 150
+                        },
+                        {
+                          "type": "canvas",
+                          "height": 150,
+                          "draw": [
+                            {
+                              "shape": "repeat",
+                              "count": 18,
+                              "rotate": 20,
+                              "draw": [
+                                {
+                                  "shape": "oval",
+                                  "x": "40%",
+                                  "y": "6%",
+                                  "width": "20%",
+                                  "height": "44%",
+                                  "fill": "pink/25",
+                                  "stroke": null
+                                }
+                              ]
+                            },
+                            {
+                              "shape": "circle",
+                              "radius": "10%",
+                              "fill": "warning"
+                            }
+                          ],
+                          "width": 150
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Paths",
+              "children": [
+                {
+                  "type": "card",
+                  "children": [
+                    {
+                      "type": "row",
+                      "spacing": "l",
+                      "children": [
+                        {
+                          "type": "canvas",
+                          "height": 96,
+                          "draw": [
+                            {
+                              "shape": "path",
+                              "viewBox": [
+                                24,
+                                24
+                              ],
+                              "d": "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z",
+                              "fill": "danger"
+                            }
+                          ],
+                          "width": 96
+                        },
+                        {
+                          "type": "canvas",
+                          "height": 96,
+                          "draw": [
+                            {
+                              "shape": "path",
+                              "viewBox": [
+                                24,
+                                24
+                              ],
+                              "d": "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z",
+                              "stroke": {
+                                "width": 3,
+                                "color": "warning",
+                                "cap": "round"
+                              }
+                            }
+                          ],
+                          "width": 96
+                        },
+                        {
+                          "type": "canvas",
+                          "height": 96,
+                          "draw": [
+                            {
+                              "shape": "path",
+                              "viewBox": [
+                                100,
+                                100
+                              ],
+                              "d": "M5 50 C 20 5, 35 5, 50 50 S 80 95, 95 50",
+                              "stroke": {
+                                "width": 4,
+                                "color": "teal",
+                                "cap": "round"
+                              }
+                            }
+                          ],
+                          "width": 96
+                        }
+                      ]
+                    }
+                  ],
+                  "title": "SVG path data, scaled from its viewBox"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

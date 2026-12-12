@@ -39,6 +39,35 @@ Actions navigate with these steps:
   - Or a name from the theme's `transitions`, or a spec: `{type, from, duration, easing}`.
   - Chosen in this order: the push itself, then `nav.screens.<screen>`, then the theme's `transitions.push` (or `transitions.tab` when switching tabs).
 
+## Canvas
+
+The `canvas` primitive draws `draw`, a list of commands, each with a `shape`:
+
+| Shape | Values |
+|---|---|
+| `rect` | `x`, `y`, `width`, `height`, `corners` |
+| `circle` | `x`, `y` (its centre), `radius` |
+| `oval` | `x`, `y`, `width`, `height` |
+| `line` | `from`, `to` |
+| `points` | `points`, `closed` |
+| `arc` | `x`, `y`, `width`, `height`, `start`, `sweep`, `center` |
+| `path` | `d` (SVG path data), `viewBox` to scale from |
+| `text` | `x`, `y`, `text`, and a text style |
+| `group` | `translate`, `rotate`, `scale`, `scaleX`, `scaleY`, `pivot`, `draw` |
+| `repeat` | `count`, each copy moved by `translate` and turned by `rotate` one step further, `draw` |
+
+```json
+{"type": "canvas", "width": 150, "height": 150, "draw": [
+  {"shape": "circle", "radius": "48%", "fill": "raised"},
+  {"shape": "repeat", "count": 12, "rotate": 30,
+   "draw": [{"shape": "line", "from": ["50%", "4%"], "to": ["50%", "12%"], "stroke": {"width": 3, "color": "text", "cap": "round"}}]}
+]}
+```
+
+- **Coordinates:** in dp, or as percentages of the canvas: of its width for x, its height for y, and the smaller of the two for radii.
+- **Painting:** each command takes either `fill`, a colour token or a gradient, or `stroke`, with `width`, `color`, `cap` and `dash`. It also takes `alpha`.
+- **Generating:** lists of commands are flattened, so content can make them with expressions, e.g. mapping data to bars or arcs.
+
 ## Primitives
 
 | Type | Draws | Its own values |
@@ -52,6 +81,7 @@ Actions navigate with these steps:
 | `field` | a text input | `placeholder`, `text`, `onChange`, and a text style |
 | `crossfade` | `child`, fading when `key` changes | |
 | `navigator` | the screen showing, sheets and dialogs, with transitions | |
+| `canvas` | drawing commands | `draw` |
 
 All of them take:
 - `width`, `height`, `fill`, `aspect`, `weight` and `align`;
@@ -87,7 +117,10 @@ All of them take:
 - buttons in every variant, size and shape, with icons and disabled, plus chips, badges and avatars;
 - shapes, elevation, borders and gradients;
 - the palette and its opacities;
-- navigation: every transition, sheets, dialogs, deep links and the stack.
+- navigation: every transition, sheets, dialogs, deep links and the stack;
+- canvas: shapes, a chart and a donut from data, a clock and a flower from `repeat`, and SVG paths.
+
+A screen's name mustn't be a primitive's: a screen called `canvas` would be drawn as an empty canvas.
 
 Each platform has its own look:
 - desktop puts the tabs in a sidebar;
