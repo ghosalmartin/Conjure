@@ -179,6 +179,14 @@
   "components": {
     "hero button": {
       "variant": "outlined"
+    },
+    "section": {
+      "inline": {
+        "padding": {
+          "horizontal": "gutter"
+        },
+        "spacing": "m"
+      }
     }
   }
 }

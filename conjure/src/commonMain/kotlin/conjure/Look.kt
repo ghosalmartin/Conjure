@@ -78,7 +78,7 @@ public class Look(internal val theme: Map<*, *>) {
     /** Padding, as one size for every side, or {horizontal, vertical, start, top, end, bottom}, each a size. */
     public fun padding(value: Any?): PaddingValues = when (value) {
         is Map<*, *> -> {
-            fun side(key: String, axis: String) = dp(value[key] ?: value[axis]) ?: 0.dp
+            fun side(key: String, axis: String) = dp(value[key] ?: value[axis] ?: value["all"]) ?: 0.dp
             PaddingValues(side("start", "horizontal"), side("top", "vertical"), side("end", "horizontal"), side("bottom", "vertical"))
         }
         else -> dp(value)?.let { PaddingValues(it) } ?: PaddingValues(0.dp)

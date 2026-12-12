@@ -160,7 +160,15 @@ internal val primitives: Map<String, Renderer> = mapOf<String, Renderer>(
 @Composable
 private fun LazyList(node: Map<*, *>) {
     val each = node["each"]?.toString()
-    val items = remember(node["items"]) { flatten(node["items"]) }
+    val look = LocalLook.current
+    val lineage = LocalLineage.current
+    // Components marked `inline` give up their children to this list, so they are drawn lazily too; see Inline.
+    val inlining = each == null && node["onItemTap"] == null
+    val laid = remember(node["items"], look, lineage, inlining) {
+        val flat = flatten(node["items"])
+        if (inlining) inlined(flat, look, lineage, node["spacing"]) else Laid(flat, null)
+    }
+    val items = laid.items
     val nodes = remember(items, each) {
         items.map { element ->
             when {
@@ -175,9 +183,9 @@ private fun LazyList(node: Map<*, *>) {
     // by its position. If two share an id, every element is known by its position.
     val unique = remember(ids) { ids.filterNotNull().let { it.toSet().size == it.size } }
     val key: (Int, Any?) -> Any = { i, _ -> ids[i]?.takeIf { unique }?.let { "id:$it" } ?: "at:$i" }
-    val contentType: (Int, Any?) -> Any? = { _, n -> (n as? Map<*, *>)?.get("type") }
-    val look = LocalLook.current
-    val spacing = look.dp(node["spacing"]) ?: 0.dp
+    // Elements of the same kind share drawn compositions as they scroll: a component's own type, or its `recycle`.
+    val contentType: (Int, Any?) -> Any? = { _, n -> (n as? Map<*, *>)?.let { it["recycle"] ?: it["type"] } }
+    val spacing = if (laid.spaced != null) 0.dp else look.dp(node["spacing"]) ?: 0.dp
     val padding = look.padding(node["contentPadding"])
     val action = node["onItemTap"]
     val appear = node["onItemAppear"]
@@ -254,7 +262,7 @@ private fun LazyList(node: Map<*, *>) {
     }
 }
 
-private fun flatten(value: Any?): List<Any?> = when (value) {
+internal fun flatten(value: Any?): List<Any?> = when (value) {
     null -> emptyList()
     is List<*> -> value.flatMap { if (it is List<*>) flatten(it) else if (it == null) emptyList() else listOf(it) }
     else -> listOf(value)

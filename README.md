@@ -328,6 +328,8 @@ Anything on screen can move, as data. A component hands these to the outermost p
 
 - **Text:** `count: true` moves through the numbers to a new one; `roll: true` rolls its digits.
 - **Lists:** `animateItems`, `scrollState` (a route for `{index, offset, atTop, atEnd, direction}`), `snap`, `sticky` on elements, `onEndReached` with `endThreshold`, `onRefresh` with `refreshing`, and `dismissible: {onDismiss, background}`.
+- **Lazy all the way down:** a component in a list marked `inline` gives up its children to the list, so each is drawn only when on screen rather than with the rest. `inline` is true, or `{padding, spacing}` for what it gave its children; themes can mark components inline by selector, as `"section": {"inline": {"padding": {"horizontal": "gutter"}, "spacing": "m"}}`, so every screen's sections are lazy without content saying so. Lists drawing data with `each`, or tapped with `onItemTap`, don't inline.
+- **Recycling:** elements of the same kind share compositions as they scroll by: a component's own type, before its template draws it, or its `recycle` when elements of one type draw very differently.
 - **Actions:** `{"haptic": "light"}` ("medium", "heavy", "selection", "success" or "warning") and `{"wait": 800}`.
 - **Sheets:** they follow a drag down, and go back when let go far or fast enough.
 - **Animations:** the `animation` primitive plays Lottie JSON from content, with `play`, `loop`, `speed`, `progress` or `scrollProgress`. Canvas commands take `animate`, with `from` for their first values, and paths, points and lines take `trim`.
@@ -413,7 +415,7 @@ Without a height it is 48 high, and without a width it fills the width it has.
 |---|---|---|
 | `box` | `children` on top of each other | `contentAlign` |
 | `column`, `row` | `children` in a line | `spacing`, `arrange`, `align`, `scroll` |
-| `list` | `items`, lazily: a LazyColumn, LazyRow or lazy grid | `direction`, `each`, `onItemTap`, `onItemAppear`, `columns` or `minWidth`, `itemWidth`, `itemHeight`, `itemAspect`, `spacing`, `contentPadding`, `context` |
+| `list` | `items`, lazily: a LazyColumn, LazyRow or lazy grid | `direction`, `each`, `onItemTap`, `onItemAppear`, `columns` or `minWidth`, `itemWidth`, `itemHeight`, `itemAspect`, `spacing`, `contentPadding`, `context`; elements `inline` and `recycle` |
 | `text` | `text`, or a list of parts joined, `{"percent": 0.5}` among them | `style`, and any value of a text style |
 | `spacer` | space | `size`, or `weight` |
 | `progress` | a bar | `value`, `color`, `track` |
