@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -30,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlin.time.TimeSource
@@ -211,8 +213,17 @@ internal fun LazyGridScope.elements(
 internal fun Dismissible(spec: Any?, element: Any?, modifier: Modifier, content: @Composable (Modifier) -> Unit) {
     if (spec !is Map<*, *>) return content(modifier)
     val perform = rememberPerform()
-    val scope = rememberCoroutineScope()
-    val state = rememberSwipeToDismissBoxState()
+    // Its own for each element: where elements are known by their place, the next one takes this place once one goes,
+    // and mustn't take on its having gone.
+    val state = key(listKey(element) ?: element) { rememberSwipeToDismissBoxState() }
+    // If the element stays, as content may want, it comes back: also when it was scrolled away before it had.
+    LaunchedEffect(state) {
+        snapshotFlow { state.currentValue }.collectLatest {
+            if (it == SwipeToDismissBoxValue.Settled) return@collectLatest
+            delay(600)
+            state.reset()
+        }
+    }
     val direction = spec["direction"]?.toString() ?: "both"
     SwipeToDismissBox(
         state = state,
@@ -228,11 +239,6 @@ internal fun Dismissible(spec: Any?, element: Any?, modifier: Modifier, content:
             val went = if (value == SwipeToDismissBoxValue.StartToEnd) "end" else "start"
             val item = if (element is Map<*, *>) element + ("direction" to went) else mapOf("value" to element, "direction" to went)
             perform(spec["onDismiss"], item)
-            // If the element stays, as content may want, it comes back.
-            scope.launch {
-                delay(600)
-                state.reset()
-            }
         },
     ) { content(Modifier) }
 }
