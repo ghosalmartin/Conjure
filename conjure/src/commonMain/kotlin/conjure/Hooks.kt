@@ -54,6 +54,9 @@ public class Spellbook(
 
     /** The video and audio players drawn now, by `id`, for `media` steps to control; see [MediaController]. */
     public val media: MediaControllers = MediaControllers()
+
+    /** The forms drawn, and the focus actions ask for; see Forms. */
+    internal val forms: Forms = Forms()
 }
 
 /**

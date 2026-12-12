@@ -1,0 +1,204 @@
+{
+  "{returns}": {
+    "either": [
+      {
+        "condition": {
+          "{returns}": {
+            "from": [
+              "forms",
+              "signup",
+              "submitted"
+            ]
+          },
+          "default": false
+        },
+        "value": {
+          "{returns}": {
+            "object": {
+              "type": "column",
+              "fill": "width",
+              "shape": "large",
+              "background": "accentSoft",
+              "padding": "l",
+              "spacing": "xs",
+              "a11y": {
+                "live": "polite"
+              },
+              "children": {
+                "{returns}": {
+                  "list": [
+                    {
+                      "type": "text",
+                      "text": "Welcome aboard",
+                      "style": "subtitle",
+                      "a11y": {
+                        "heading": true
+                      }
+                    },
+                    {
+                      "{returns}": {
+                        "object": {
+                          "type": "text",
+                          "style": "bodySmall",
+                          "text": {
+                            "{returns}": {
+                              "list": [
+                                "Email: ",
+                                {
+                                  "{returns}": {
+                                    "from": [
+                                      "forms",
+                                      "signup",
+                                      "values",
+                                      "email"
+                                    ]
+                                  },
+                                  "default": "—"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "{returns}": {
+                        "object": {
+                          "type": "text",
+                          "style": "bodySmall",
+                          "text": {
+                            "{returns}": {
+                              "list": [
+                                "Plan: ",
+                                {
+                                  "{returns}": {
+                                    "from": [
+                                      "forms",
+                                      "signup",
+                                      "values",
+                                      "plan"
+                                    ]
+                                  },
+                                  "default": "—"
+                                },
+                                ", billed ",
+                                {
+                                  "{returns}": {
+                                    "from": [
+                                      "forms",
+                                      "signup",
+                                      "values",
+                                      "billing"
+                                    ]
+                                  },
+                                  "default": "—"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "{returns}": {
+                        "object": {
+                          "type": "text",
+                          "style": "bodySmall",
+                          "text": {
+                            "{returns}": {
+                              "list": [
+                                "Born: ",
+                                {
+                                  "{returns}": {
+                                    "from": [
+                                      "forms",
+                                      "signup",
+                                      "values",
+                                      "dob"
+                                    ]
+                                  },
+                                  "default": "—"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "{returns}": {
+                        "object": {
+                          "type": "text",
+                          "style": "bodySmall",
+                          "text": {
+                            "{returns}": {
+                              "list": [
+                                "Films a week: ",
+                                {
+                                  "{returns}": {
+                                    "from": [
+                                      "forms",
+                                      "signup",
+                                      "values",
+                                      "films"
+                                    ]
+                                  },
+                                  "default": "—"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "{returns}": {
+                        "object": {
+                          "type": "text",
+                          "style": "bodySmall",
+                          "text": {
+                            "{returns}": {
+                              "list": [
+                                "New releases: ",
+                                {
+                                  "{returns}": {
+                                    "either": [
+                                      {
+                                        "condition": {
+                                          "{returns}": {
+                                            "from": [
+                                              "forms",
+                                              "signup",
+                                              "values",
+                                              "notifications"
+                                            ]
+                                          },
+                                          "default": false
+                                        },
+                                        "value": "yes"
+                                      },
+                                      {
+                                        "value": "no"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "value": null
+      }
+    ]
+  }
+}

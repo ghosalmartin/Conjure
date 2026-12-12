@@ -50,6 +50,26 @@ Every theme is at `themes`, each layer merged deeply over the one below, so a th
 
 A component with a `theme` draws itself and everything inside it with that theme, through a composition local, so themes nest. A theme's `components` give components values they don't give themselves, by selector: `"button"` for every button, `"hero button"` for a button anywhere inside a hero. The longer selector wins, and a component's own values win over all of them. A theme's `gradients` are named gradients: `{"colors": [...], "angle": 135, "stops": [...]}`, or `"type": "radial"`.
 
+## Forms and inputs
+
+Every input is bound to a route: it shows what is there, and writes what the person changes back, at once on screen and behind them in the store, so the store catching up never fights the cursor. `bind` is any route; inside a form, `name` keeps the value at `forms.<id>.values.<name>`. Each change performs the input's `onChange` and emits `input.change`, with the input's `id`, and its `value` unless it is secure.
+
+```json
+{"type": "form", "id": "signup",
+ "rules": [{"field": "email", "message": "Enter an email address",
+            "valid": {"{returns}": {"comparison": {"matching": {"first_operand": {"{returns}": {"item": ["value"]}}, "second_operand": "^\\S+@\\S+$"}}}}}],
+ "onSubmit": {"set": "account.email", "to": {"{returns}": {"item": ["values", "email"]}}},
+ "fields": [
+   {"type": "field", "name": "email", "label": "Email", "keyboard": "email", "imeAction": "done", "autofill": "email"},
+   {"type": "button", "label": "Create account", "onTap": {"submit": "signup"}}
+ ]}
+```
+
+- **State:** a form keeps `values`, `errors`, `valid`, `touched`, `attempted`, `submitting` and `submitted` at `forms.<id>`, so content can disable a button until `valid`, or show a summary once `submitted`. Inside a form, an input without an `error` of its own shows the form's error for it once it is touched or a submit was attempted.
+- **Rules:** `valid` is computed with `{value, values}` as `item`, so a rule can compare fields. A field with no value yet has no `value`.
+- **Steps:** `{"submit": id}` touches every field, puts the keyboard away and checks the rules: it does `onSubmit`, with `{id, values}` as `item`, or focuses the first field in error. `{"reset": id}` puts back the form's `values`. `{"focus": id}` focuses a field, and `{"blur": true}` puts the keyboard away. A field's `imeAction` of `next` moves to the next field.
+- **Look:** controls take their colours from the theme, and a field's `box`, `focusBox` and `errorBox` draw it; `themes.*.components.field` styles every field.
+
 ## Accessibility
 
 Accessibility is data on every primitive. `label` is what a screen reader says for it, and `a11y` says the rest:
@@ -204,7 +224,12 @@ Give an image a size, such as a `width` and an `aspect`, so its placeholder show
 | `text` | `text`, or a list of parts joined, `{"percent": 0.5}` among them | `style`, and any value of a text style |
 | `spacer` | space | `size`, or `weight` |
 | `progress` | a bar | `value`, `color`, `track` |
-| `field` | a text input | `placeholder`, `text`, `onChange`, and a text style |
+| `field` | a text input, bound to a route | `bind`, `label`, `placeholder`, `helper`, `error`, `keyboard`, `imeAction`, `onSubmit`, `secure`, `lines`, `maxLength`, `autofill`, `leading`, `trailing`, `box`; see [Forms](#forms-and-inputs) |
+| `toggle`, `checkbox` | a switch, a checkbox | `bind`, `label` |
+| `radio`, `segmented`, `picker` | one of `options` | `bind`, `label`, `options` |
+| `slider`, `stepper` | a number | `bind`, `min`, `max`, `step` |
+| `datePicker`, `timePicker` | a date or time in a dialog, kept as ISO text | `bind`, `min`, `max` |
+| `form` | `fields`, keeping their values and checking them | `id`, `rules`, `onSubmit`, `values` |
 | `crossfade` | `child`, fading when `key` changes | |
 | `navigator` | the screen showing, sheets and dialogs, with transitions | |
 | `canvas` | drawing commands | `draw` |
@@ -252,7 +277,8 @@ All of them take:
 - media: posters in a lazy row with blur-up, every fit and treatment, and a video and an audio driven by actions, showing their progress from the store;
 - persistence: an accent colour that survives a restart, along with where you were;
 - events: the live log of everything tracked, newest first;
-- network: a request, a remote route and an echoing WebSocket.
+- network: a request, a remote route and an echoing WebSocket;
+- forms: a sign-up form checked by rules in content, inputs bound anywhere, focus steps, and what the device says.
 
 A screen's name mustn't be a primitive's: a screen called `canvas` would be drawn as an empty canvas.
 

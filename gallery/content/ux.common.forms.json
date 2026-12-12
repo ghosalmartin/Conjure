@@ -1,0 +1,832 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "screen",
+      "depth": {
+        "{returns}": {
+          "item": [
+            "depth"
+          ]
+        },
+        "default": 0
+      },
+      "title": "Forms",
+      "subtitle": "Inputs bound to the store, rules as expressions, focus and accessibility, all as content.",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "Sign up",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "type": "text",
+                          "text": "Each input keeps its value at forms.signup.values. Errors show once a field is touched, and the rules are expressions.",
+                          "style": "bodySmall",
+                          "color": "muted"
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "form",
+                              "id": "signup",
+                              "spacing": "l",
+                              "values": {
+                                "billing": "monthly",
+                                "films": 3,
+                                "notifications": true,
+                                "terms": false
+                              },
+                              "rules": [
+                                {
+                                  "field": "email",
+                                  "valid": {
+                                    "{returns}": {
+                                      "comparison": {
+                                        "matching": {
+                                          "first_operand": {
+                                            "{returns}": {
+                                              "item": [
+                                                "value"
+                                              ]
+                                            }
+                                          },
+                                          "second_operand": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "message": "Enter an email address, like you@example.com"
+                                },
+                                {
+                                  "field": "password",
+                                  "valid": {
+                                    "{returns}": {
+                                      "comparison": {
+                                        "greater": {
+                                          "first_operand": {
+                                            "{returns}": {
+                                              "count": {
+                                                "of": {
+                                                  "{returns}": {
+                                                    "item": [
+                                                      "value"
+                                                    ]
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "second_operand": 7
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "message": "Use at least 8 characters"
+                                },
+                                {
+                                  "field": "confirm",
+                                  "valid": {
+                                    "{returns}": {
+                                      "comparison": {
+                                        "equal": {
+                                          "first_operand": {
+                                            "{returns}": {
+                                              "item": [
+                                                "value"
+                                              ]
+                                            }
+                                          },
+                                          "second_operand": {
+                                            "{returns}": {
+                                              "item": [
+                                                "values",
+                                                "password"
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "message": "The passwords don't match"
+                                },
+                                {
+                                  "field": "plan",
+                                  "valid": {
+                                    "{returns}": {
+                                      "exists": {
+                                        "value": {
+                                          "{returns}": {
+                                            "item": [
+                                              "value"
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "message": "Choose a plan"
+                                },
+                                {
+                                  "field": "dob",
+                                  "valid": {
+                                    "{returns}": {
+                                      "exists": {
+                                        "value": {
+                                          "{returns}": {
+                                            "item": [
+                                              "value"
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "message": "Enter your date of birth"
+                                },
+                                {
+                                  "field": "terms",
+                                  "valid": {
+                                    "{returns}": {
+                                      "comparison": {
+                                        "equal": {
+                                          "first_operand": {
+                                            "{returns}": {
+                                              "item": [
+                                                "value"
+                                              ]
+                                            }
+                                          },
+                                          "second_operand": true
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "message": "Accept the terms to continue"
+                                }
+                              ],
+                              "onSubmit": {
+                                "do": [
+                                  {
+                                    "set": "account.email",
+                                    "to": {
+                                      "{returns}": {
+                                        "item": [
+                                          "values",
+                                          "email"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "emit": "signup.done",
+                                    "with": {
+                                      "plan": {
+                                        "{returns}": {
+                                          "item": [
+                                            "values",
+                                            "plan"
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              "fields": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "type": "field",
+                                      "name": "email",
+                                      "label": "Email",
+                                      "placeholder": "you@example.com",
+                                      "keyboard": "email",
+                                      "imeAction": "next",
+                                      "autofill": "email",
+                                      "capitalisation": "none",
+                                      "leading": {
+                                        "type": "text",
+                                        "text": "@",
+                                        "style": "label",
+                                        "color": "muted",
+                                        "a11y": {
+                                          "hidden": true
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "field",
+                                      "name": "password",
+                                      "label": "Password",
+                                      "secure": true,
+                                      "reveal": true,
+                                      "imeAction": "next",
+                                      "autofill": "newPassword",
+                                      "helper": "At least 8 characters"
+                                    },
+                                    {
+                                      "type": "field",
+                                      "name": "confirm",
+                                      "label": "Confirm password",
+                                      "secure": true,
+                                      "imeAction": "done",
+                                      "autofill": "newPassword"
+                                    },
+                                    {
+                                      "type": "picker",
+                                      "name": "plan",
+                                      "label": "Plan",
+                                      "placeholder": "Choose a plan",
+                                      "options": [
+                                        {
+                                          "label": "Free",
+                                          "value": "free"
+                                        },
+                                        {
+                                          "label": "Plus, 4.99 a month",
+                                          "value": "plus"
+                                        },
+                                        {
+                                          "label": "Pro, 9.99 a month",
+                                          "value": "pro"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "segmented",
+                                      "name": "billing",
+                                      "label": "Billing",
+                                      "options": [
+                                        {
+                                          "label": "Monthly",
+                                          "value": "monthly"
+                                        },
+                                        {
+                                          "label": "Yearly",
+                                          "value": "yearly"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "datePicker",
+                                      "name": "dob",
+                                      "label": "Date of birth",
+                                      "placeholder": "YYYY-MM-DD",
+                                      "min": "1900-01-01",
+                                      "max": "2012-12-31",
+                                      "autofill": "birthDate"
+                                    },
+                                    {
+                                      "type": "slider",
+                                      "name": "films",
+                                      "label": "Films a week",
+                                      "min": 0,
+                                      "max": 14,
+                                      "step": 1
+                                    },
+                                    {
+                                      "type": "toggle",
+                                      "name": "notifications",
+                                      "label": "Send me new releases",
+                                      "helper": "You can change this at any time"
+                                    },
+                                    {
+                                      "type": "checkbox",
+                                      "name": "terms",
+                                      "label": "I accept the terms and the privacy policy"
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "text",
+                                          "style": "bodySmall",
+                                          "color": {
+                                            "{returns}": {
+                                              "either": [
+                                                {
+                                                  "condition": {
+                                                    "{returns}": {
+                                                      "from": [
+                                                        "forms",
+                                                        "signup",
+                                                        "valid"
+                                                      ]
+                                                    },
+                                                    "default": false
+                                                  },
+                                                  "value": "success"
+                                                },
+                                                {
+                                                  "value": "muted"
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          "a11y": {
+                                            "live": "polite"
+                                          },
+                                          "text": {
+                                            "{returns}": {
+                                              "either": [
+                                                {
+                                                  "condition": {
+                                                    "{returns}": {
+                                                      "from": [
+                                                        "forms",
+                                                        "signup",
+                                                        "valid"
+                                                      ]
+                                                    },
+                                                    "default": false
+                                                  },
+                                                  "value": "Everything checks out."
+                                                },
+                                                {
+                                                  "value": "Create account turns on once every field is right."
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "spacing": "s",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "button",
+                                                      "label": "Create account",
+                                                      "disabled": {
+                                                        "{returns}": {
+                                                          "comparison": {
+                                                            "equal": {
+                                                              "first_operand": {
+                                                                "{returns}": {
+                                                                  "from": [
+                                                                    "forms",
+                                                                    "signup",
+                                                                    "valid"
+                                                                  ]
+                                                                },
+                                                                "default": false
+                                                              },
+                                                              "second_operand": false
+                                                            }
+                                                          }
+                                                        }
+                                                      },
+                                                      "onTap": {
+                                                        "do": [
+                                                          {
+                                                            "submit": "signup"
+                                                          }
+                                                        ]
+                                                      }
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "type": "button",
+                                                  "label": "Reset",
+                                                  "variant": "text",
+                                                  "onTap": {
+                                                    "do": [
+                                                      {
+                                                        "reset": "signup"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "signupSummary"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "Bound anywhere",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "type": "text",
+                          "text": "Inputs outside a form bind to any route. Change one from elsewhere and it follows.",
+                          "style": "bodySmall",
+                          "color": "muted"
+                        },
+                        {
+                          "type": "radio",
+                          "bind": "demo.contact",
+                          "label": "Contact me by",
+                          "options": [
+                            {
+                              "label": "Email",
+                              "value": "email"
+                            },
+                            {
+                              "label": "Text message",
+                              "value": "sms"
+                            },
+                            {
+                              "label": "Not at all",
+                              "value": "none"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "segmented",
+                          "bind": "demo.size",
+                          "label": "Text size in the player",
+                          "options": [
+                            "S",
+                            "M",
+                            "L",
+                            "XL"
+                          ]
+                        },
+                        {
+                          "type": "stepper",
+                          "bind": "demo.profiles",
+                          "label": "Profiles",
+                          "min": 1,
+                          "max": 5
+                        },
+                        {
+                          "type": "timePicker",
+                          "bind": "demo.reminder",
+                          "label": "Remind me at",
+                          "placeholder": "Pick a time"
+                        },
+                        {
+                          "type": "field",
+                          "bind": "demo.note",
+                          "label": "Note",
+                          "placeholder": "Anything to add?",
+                          "lines": 3,
+                          "maxLines": 6,
+                          "maxLength": 140,
+                          "capitalisation": "sentences",
+                          "helper": "Up to 140 characters"
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "style": "bodySmall",
+                              "text": {
+                                "{returns}": {
+                                  "list": [
+                                    "In the store: ",
+                                    {
+                                      "{returns}": {
+                                        "from": [
+                                          "demo",
+                                          "note"
+                                        ]
+                                      },
+                                      "default": "nothing yet"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "row",
+                              "spacing": "s",
+                              "scroll": true,
+                              "children": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "type": "button",
+                                      "label": "Clear note",
+                                      "size": "small",
+                                      "variant": "tonal",
+                                      "onTap": {
+                                        "do": [
+                                          {
+                                            "set": "demo.note",
+                                            "to": ""
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "type": "button",
+                                      "label": "Focus email",
+                                      "size": "small",
+                                      "variant": "outlined",
+                                      "onTap": {
+                                        "do": [
+                                          {
+                                            "focus": "email"
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "type": "button",
+                                      "label": "Hide keyboard",
+                                      "size": "small",
+                                      "variant": "outlined",
+                                      "onTap": {
+                                        "do": [
+                                          {
+                                            "blur": true
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "Accessibility",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "type": "text",
+                          "text": "Every primitive takes a label and a11y for screen readers. The device's settings are at device.",
+                          "style": "bodySmall",
+                          "color": "muted"
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "style": "body",
+                              "text": {
+                                "{returns}": {
+                                  "list": [
+                                    "Dark mode: ",
+                                    {
+                                      "{returns}": {
+                                        "from": [
+                                          "device",
+                                          "darkMode"
+                                        ]
+                                      },
+                                      "default": "unknown"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "style": "body",
+                              "text": {
+                                "{returns}": {
+                                  "list": [
+                                    "Font scale: ",
+                                    {
+                                      "{returns}": {
+                                        "from": [
+                                          "device",
+                                          "fontScale"
+                                        ]
+                                      },
+                                      "default": "unknown"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "style": "body",
+                              "text": {
+                                "{returns}": {
+                                  "list": [
+                                    "Reduced motion: ",
+                                    {
+                                      "{returns}": {
+                                        "from": [
+                                          "device",
+                                          "reducedMotion"
+                                        ]
+                                      },
+                                      "default": "unknown"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "row",
+                              "spacing": "s",
+                              "children": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "chip",
+                                          "label": "System",
+                                          "selected": {
+                                            "{returns}": {
+                                              "comparison": {
+                                                "equal": {
+                                                  "first_operand": {
+                                                    "{returns}": {
+                                                      "from": [
+                                                        "themes",
+                                                        "current"
+                                                      ]
+                                                    },
+                                                    "default": null
+                                                  },
+                                                  "second_operand": "system"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "onTap": {
+                                            "do": [
+                                              {
+                                                "set": "themes.current",
+                                                "to": "system"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "chip",
+                                          "label": "Dark",
+                                          "selected": {
+                                            "{returns}": {
+                                              "comparison": {
+                                                "equal": {
+                                                  "first_operand": {
+                                                    "{returns}": {
+                                                      "from": [
+                                                        "themes",
+                                                        "current"
+                                                      ]
+                                                    },
+                                                    "default": null
+                                                  },
+                                                  "second_operand": null
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "onTap": {
+                                            "do": [
+                                              {
+                                                "set": "themes.current",
+                                                "to": null
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "chip",
+                                          "label": "Light",
+                                          "selected": {
+                                            "{returns}": {
+                                              "comparison": {
+                                                "equal": {
+                                                  "first_operand": {
+                                                    "{returns}": {
+                                                      "from": [
+                                                        "themes",
+                                                        "current"
+                                                      ]
+                                                    },
+                                                    "default": null
+                                                  },
+                                                  "second_operand": "light"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "onTap": {
+                                            "do": [
+                                              {
+                                                "set": "themes.current",
+                                                "to": "light"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "System follows dark mode, with the themes at themes.system.",
+                          "style": "bodySmall",
+                          "color": "muted"
+                        },
+                        {
+                          "type": "row",
+                          "spacing": "s",
+                          "align": "center",
+                          "label": "Rated 4 out of 5",
+                          "children": [
+                            {
+                              "type": "text",
+                              "text": "★★★★☆",
+                              "style": "subtitle",
+                              "color": "warning"
+                            },
+                            {
+                              "type": "text",
+                              "text": "4 of 5",
+                              "style": "bodySmall",
+                              "color": "muted"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": "The stars are read as one thing, “Rated 4 out of 5”, with a label on their row.",
+                          "style": "bodySmall",
+                          "color": "muted"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

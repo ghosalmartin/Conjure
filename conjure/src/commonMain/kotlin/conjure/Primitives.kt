@@ -36,7 +36,6 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,7 +56,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -78,9 +76,12 @@ import kotlinx.coroutines.delay
  *   `border` {width, color}, `shadow`, an elevation in dp or {elevation, color}, and `alpha`;
  * - `insets`: "all", "top", "bottom" or "horizontal", to keep clear of system bars;
  * - `onTap`, an action, and `inspect`, a route for long presses in debug builds to show;
- * - `onAppear`, an action performed once when it is first drawn and has stayed drawn `appearAfter` milliseconds.
+ * - `onAppear`, an action performed once when it is first drawn and has stayed drawn `appearAfter` milliseconds;
+ * - `label` and `a11y`, for screen readers; see Accessibility.
+ *
+ * The inputs, `field`, `form` and the controls, are in Controls.
  */
-internal val primitives: Map<String, Renderer> = mapOf(
+internal val primitives: Map<String, Renderer> = mapOf<String, Renderer>(
     "box" to { node ->
         Box(node.modifier(), contentAlignment = alignment(node["contentAlign"])) {
             Children(node, Slot.InBox(this))
@@ -121,26 +122,6 @@ internal val primitives: Map<String, Renderer> = mapOf(
             Box(Modifier.fillMaxWidth(value).fillMaxHeight().background(look.colour(node["color"]) ?: Color.White, RoundedCornerShape(50)))
         }
     },
-    "field" to { node ->
-        val perform = rememberPerform()
-        val look = LocalLook.current
-        var text by remember { mutableStateOf(node["text"]?.toString().orEmpty()) }
-        val style = look.textStyle(look.textValues(node))
-        BasicTextField(
-            value = text,
-            onValueChange = { text = it; perform(node["onChange"], it) },
-            singleLine = true,
-            textStyle = style,
-            cursorBrush = SolidColor(style.color),
-            modifier = node.modifier(),
-            decorationBox = { inner ->
-                Box {
-                    if (text.isEmpty()) Text(node["placeholder"]?.toString().orEmpty(), style = style.copy(color = look.colour(node["placeholderColor"]) ?: style.color.copy(alpha = 0.5f)))
-                    inner()
-                }
-            },
-        )
-    },
     "list" to { node -> LazyList(node) },
     "navigator" to { node -> Navigator(node) },
     "canvas" to { node -> ContentCanvas(node, node.modifier()) },
@@ -159,7 +140,7 @@ internal val primitives: Map<String, Renderer> = mapOf(
             }
         }
     },
-)
+) + inputs
 
 /**
  * A long list, drawing only what is on screen: `items`, each a component, or data drawn as the component named by

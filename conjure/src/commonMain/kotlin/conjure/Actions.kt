@@ -24,6 +24,7 @@ import spellbook.reactive.Computed
  * - `{"emit": "name", "with": {…}}` emits an event, which rules at `events.on` may act on; see [emit].
  * - `{"media": "play", "id": …}` plays, pauses, toggles, mutes, unmutes or seeks a video or audio; see [MediaController].
  * - Navigation: `push`, `replace`, `back`, `dismiss`, `popTo`, `root`, `tab` and `open`; see [Navigator].
+ * - Forms and focus: `submit`, `reset`, `focus` and `blur`; see Forms.
  *
  * Any step may have an `if`: it is done only if that computes to true.
  *
@@ -72,7 +73,7 @@ public suspend fun Spellbook.perform(action: Any?, element: Any? = null) {
                 analytics.track(name, properties.filterKeys { it != "event" }.mapKeys { it.key.toString() })
             }
             "media" in step -> media(step)
-            else -> navigate(step)
+            else -> if (!formStep(step)) navigate(step)
         }
     }
 }
