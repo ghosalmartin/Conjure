@@ -77,11 +77,17 @@ public fun widthClass(width: Float): String = when {
     else -> "expanded"
 }
 
-/** Writes `app.state` and emits `app.foreground` or `app.background`, once for each change. */
+/**
+ * Writes `app.state` and emits `app.foreground` or `app.background`, once for each change. In the background, sockets
+ * close, keeping their latest values, and players pause; back in the foreground, sockets open again and the players
+ * that were playing play on. Content can keep a player going with `"background": "play"`, for audio, say.
+ */
 public suspend fun Spellbook.appState(foreground: Boolean) {
     val state = if (foreground) "foreground" else "background"
     if (read(APP_STATE) == state) return
     set(APP_STATE, state)
+    reactive.connected = foreground
+    if (foreground) media.resume() else media.pause()
     emit("app.$state")
 }
 

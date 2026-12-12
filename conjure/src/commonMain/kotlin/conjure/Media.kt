@@ -72,6 +72,25 @@ public class MediaControllers {
 
     /** Forgets [controller], if it is still the one for [id]; a newer one with the same id stays. */
     public fun unregister(id: String, controller: MediaController): Unit = players.update { if (it[id] === controller) it - id else it }
+
+    private val keepPlaying = MutableStateFlow<Set<String>>(emptySet())
+    private var paused: List<MediaController> = emptyList()
+
+    /** Says the player with [id] plays on in the background, or not. */
+    public fun playsInBackground(id: String, plays: Boolean): Unit = keepPlaying.update { if (plays) it + id else it - id }
+
+    /** Pauses every player playing, except those that play in the background, remembering which. */
+    internal fun pause() {
+        paused = players.value.filter { (id, player) -> player.playback.playing && id !in keepPlaying.value }.values.toList()
+        for (player in paused) player.pause()
+    }
+
+    /** Plays again the players [pause] paused, that are still drawn. */
+    internal fun resume() {
+        val drawn = players.value.values.toSet()
+        for (player in paused) if (player in drawn) player.play()
+        paused = emptyList()
+    }
 }
 
 /**
@@ -261,9 +280,14 @@ private fun Playing(node: Map<*, *>, url: String): Player {
     val id = node["id"]?.toString()
     val muted = options.muted
     LaunchedEffect(player, muted) { player.mute(muted) }
-    if (id != null) DisposableEffect(id, player) {
+    val background = node["background"] == "play"
+    if (id != null) DisposableEffect(id, player, background) {
         spellbook.media.register(id, player)
-        onDispose { spellbook.media.unregister(id, player) }
+        spellbook.media.playsInBackground(id, background)
+        onDispose {
+            spellbook.media.unregister(id, player)
+            spellbook.media.playsInBackground(id, false)
+        }
     }
     val state = when (val s = node["state"]) {
         is String -> route(s)

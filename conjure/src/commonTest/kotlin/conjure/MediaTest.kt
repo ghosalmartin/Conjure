@@ -62,6 +62,28 @@ class MediaTest {
     }
 
     @Test
+    fun `going into the background pauses players and closes sockets, and coming back undoes it`() = runTest {
+        val store = FakeStore(emptyMap())
+        val book = spellbook(store, backgroundScope)
+        val playing = FakePlayer().apply { play() }
+        val stopped = FakePlayer()
+        val music = FakePlayer().apply { play() }
+        book.media.register("trailer", playing)
+        book.media.register("teaser", stopped)
+        book.media.register("music", music)
+        book.media.playsInBackground("music", true)
+        book.appState(foreground = false)
+        assertEquals(false, book.reactive.connected)
+        assertEquals(listOf("play", "pause"), playing.told)
+        assertEquals(emptyList(), stopped.told)
+        assertEquals(listOf("play"), music.told, "a player that plays in the background plays on")
+        book.appState(foreground = true)
+        assertEquals(true, book.reactive.connected)
+        assertEquals(listOf("play", "pause", "play"), playing.told)
+        assertEquals(emptyList(), stopped.told, "one that wasn't playing stays paused")
+    }
+
+    @Test
     fun `a player gone is forgotten, but not one that took its id since`() {
         val controllers = MediaControllers()
         val old = FakePlayer()

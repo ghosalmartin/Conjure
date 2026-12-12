@@ -118,7 +118,7 @@ Things happen, and content decides what to do about them. Every component is tra
 | `component.disappear` | it leaves the screen, or goes | `shownFor` ms |
 | `component.tap` | a tap inside it performs an action | `action`, `label` (the text tapped), `item` (its data) |
 | `error` | a component's template fails | `type`, `message` |
-| `app.foreground`, `app.background` | the app comes and goes; `app.state` says which | |
+| `app.foreground`, `app.background` | the app comes and goes; `app.state` says which. In the background sockets close, keeping their values, and players pause, unless they have `"background": "play"`; both come back with the app | |
 | `link.opened`, `link.unmatched` | a link is opened, or matches nothing | `link`, `pattern`, `params`, `source` |
 | `notification.permission`, `.token`, `.received`, `.opened` | see Notifications | `status`, `token`, `payload` |
 | `content.applied`, `content.rejected` | a delivery of content is checked | `source`, `version`, `routes` or `reasons` |
