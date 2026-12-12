@@ -103,7 +103,7 @@ Accessibility is data on every primitive. `label` is what a screen reader says f
 | `live` | `polite` or `assertive`, to read out changes as they happen. |
 | `selected`, `stateDescription` | Its state, as a boolean and in words. |
 
-Text is sized in sp, so it follows the system's text size. The store keeps what the device says at `device`: `darkMode`, `fontScale` and `reducedMotion`. `themes.current` may be `system`, to follow dark mode with the themes `themes.system` names: `{"dark": null, "light": "light"}`.
+Text is sized in sp, so it follows the system's text size. The store keeps what the device says at `device`: `darkMode`, `fontScale`, `reducedMotion`, and the window's `windowWidth` and `windowHeight` in dp with its `widthClass`, kept up to date as it rotates or resizes. `themes.current` may be `system`, to follow dark mode with the themes `themes.system` names: `{"dark": null, "light": "light"}`.
 
 ## Events
 

@@ -221,4 +221,10 @@ class PlatformTest {
         book.perform(mapOf("openUrl" to "partner://x"))
         assertEquals("open partner://x", host.done.last(), "an app can allow more")
     }
+
+    @Test
+    fun `the window's size is whole dp with its width class`() {
+        assertEquals(mapOf("windowWidth" to 448, "windowHeight" to 997, "widthClass" to "compact"), windowValues(447.6f, 997.3f))
+        assertEquals("expanded", windowValues(1280f, 800f)["widthClass"])
+    }
 }
