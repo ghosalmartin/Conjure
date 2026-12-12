@@ -13,6 +13,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
  *   over the platform's, chain and all, when `themes.current` names one;
  * - `themes.overrides` over everything, for what the user chooses, or new content sets, while the app runs.
  *
+ * `themes.current` may be "system", to follow the system's dark mode: it is the theme `themes.system` names for each,
+ * as `{"dark": "midnight", "light": "light"}`, or the platform's own for one it doesn't name.
+ *
  * Every layer is merged deeply over the one below, so a theme says only what it changes.
  *
  * A component with a `theme` draws itself and everything inside it with that theme instead, such as a dark hero on a
@@ -23,6 +26,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
 
 /** Every theme as content holds them, and the platform, to make a [Look] for any theme by name. */
 internal class Themes(private val all: Map<*, *>, private val platform: String) {
+
+    /** The theme [current] names, `themes.current`: itself, or for "system", the one `themes.system` gives for [dark] mode. */
+    fun named(current: String?, dark: Boolean): String? =
+        if (current != SYSTEM) current else (all[SYSTEM] as? Map<*, *>)?.get(if (dark) "dark" else "light")?.toString()
 
     /** The look with [name] over the platform's, or the platform's when [name] is null. */
     fun look(name: String?): Look = Look(theme(name))
@@ -48,6 +55,7 @@ internal class Themes(private val all: Map<*, *>, private val platform: String) 
 
     private companion object {
         const val MAX_CHAIN = 16
+        const val SYSTEM = "system"
     }
 }
 

@@ -2,6 +2,7 @@ package conjure
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -113,8 +114,9 @@ public fun SpellbookProvider(spellbook: Spellbook, platform: String, debug: Bool
         // Every theme, and the one chosen at `themes.current`; see Themes.
         val all = valueAt("themes") as? Map<*, *>
         val themes = remember(all, platform) { Themes(all.orEmpty(), platform) }
-        val current = all?.get("current")?.toString()
+        val current = themes.named(all?.get("current")?.toString(), isSystemInDarkTheme())
         val look = remember(themes, current) { themes.look(current) }
+        DeviceTraits()
         Box(Modifier.fillMaxSize()) {
             CompositionLocalProvider(LocalLook provides look, LocalThemes provides themes) { content() }
             if (inspector != null) InspectorSheet(inspector)
@@ -149,7 +151,7 @@ public fun rememberWrite(): (path: String, value: Any?) -> Unit {
 }
 
 @OptIn(ExperimentalFoundationApi::class)
-internal fun Modifier.clickable(onClick: () -> Unit, onLongClick: (() -> Unit)?): Modifier =
-    combinedClickable(onClick = onClick, onLongClick = onLongClick)
+internal fun Modifier.clickable(onClick: () -> Unit, onLongClick: (() -> Unit)?, onClickLabel: String? = null): Modifier =
+    combinedClickable(onClickLabel = onClickLabel, onClick = onClick, onLongClick = onLongClick)
 
 

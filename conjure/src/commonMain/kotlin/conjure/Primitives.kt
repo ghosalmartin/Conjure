@@ -320,6 +320,7 @@ private fun Map<*, *>.modifier(): Modifier {
     if (appear != null) Appear(appear, if (node["onAppear"] != null) node else pending?.element, node.number("appearAfter")?.toLong() ?: pending?.after ?: 0L)
     val tracked = pending?.tracked.orEmpty()
     m = m.tracking(tracked)
+    m = m.accessible(node)
     m = m.then(Modifier.component(node, pending?.target, element, action, tracked))
     return m.padding(look.padding(node["padding"]))
 }
@@ -410,6 +411,7 @@ private fun Modifier.component(node: Map<*, *>, target: Target?, element: Any?, 
     val inspectable = inspector != null && (own != null || target != null)
     if (action == null && !inspectable) this
     else clickable(
+        onClickLabel = Accessible.of(node).hint,
         onClick = {
             if (action != null) {
                 tapped(emit, tappedIn, action, screen, node, element)

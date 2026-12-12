@@ -50,6 +50,22 @@ Every theme is at `themes`, each layer merged deeply over the one below, so a th
 
 A component with a `theme` draws itself and everything inside it with that theme, through a composition local, so themes nest. A theme's `components` give components values they don't give themselves, by selector: `"button"` for every button, `"hero button"` for a button anywhere inside a hero. The longer selector wins, and a component's own values win over all of them. A theme's `gradients` are named gradients: `{"colors": [...], "angle": 135, "stops": [...]}`, or `"type": "radial"`.
 
+## Accessibility
+
+Accessibility is data on every primitive. `label` is what a screen reader says for it, and `a11y` says the rest:
+
+| Value | Does |
+|---|---|
+| `label` | What is said in place of what is shown. A primitive with a label or a role is read as one thing. |
+| `hint` | What a tap does, said after the label. |
+| `role` | `button`, `heading`, `image`, `link`, `checkbox`, `switch`, `radio`, `tab` or `dropdown`. |
+| `heading` | `true` for a heading, which screen readers can jump between. |
+| `hidden` | `true` to hide it and everything in it, as for decoration. |
+| `live` | `polite` or `assertive`, to read out changes as they happen. |
+| `selected`, `stateDescription` | Its state, as a boolean and in words. |
+
+Text is sized in sp, so it follows the system's text size. The store keeps what the device says at `device`: `darkMode`, `fontScale` and `reducedMotion`. `themes.current` may be `system`, to follow dark mode with the themes `themes.system` names: `{"dark": null, "light": "light"}`.
+
 ## Events
 
 Things happen, and content decides what to do about them. Every component is tracked with nothing added to content:
@@ -201,6 +217,7 @@ All of them take:
 - `margin` and `padding`;
 - `background` or `gradient`, `shape` (or just `corners`), `border`, `shadow` and `alpha`;
 - `insets`, `onTap`, `onAppear` and `inspect`.
+- `label` and `a11y`, for screen readers: `{"label", "hint", "role", "heading", "hidden", "live", "selected", "stateDescription"}`; see [Accessibility](#accessibility).
 
 ## Tokens
 
