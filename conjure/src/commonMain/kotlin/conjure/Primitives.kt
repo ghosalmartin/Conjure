@@ -208,6 +208,7 @@ private fun LazyList(node: Map<*, *>) {
     val animate = node["animateItems"] == true && unique
     val dismissible = node["dismissible"]
     val start = rememberStart()
+    val startAt = node.number("startAt")?.toInt()?.coerceIn(0, (nodes.size - 1).coerceAtLeast(0)) ?: 0
 
     @Composable
     fun Item(index: Int, child: Any?, extra: Modifier) {
@@ -233,7 +234,7 @@ private fun LazyList(node: Map<*, *>) {
 
     when (node["direction"]) {
         "row" -> {
-            val state = rememberLazyListState()
+            val state = rememberLazyListState(startAt)
             val scrolling = remember(state) { state.scrolling() }
             val position = remember(scrolling) { scrolling.position(false) }
             ListEffects(node, scrolling)
@@ -245,7 +246,7 @@ private fun LazyList(node: Map<*, *>) {
         }
         "grid" -> {
             val cells = node.number("columns")?.let { GridCells.Fixed(it.toInt().coerceAtLeast(1)) } ?: GridCells.Adaptive(look.dp(node["minWidth"]) ?: 120.dp)
-            val state = rememberLazyGridState()
+            val state = rememberLazyGridState(startAt)
             val scrolling = remember(state) { state.scrolling() }
             val position = remember(scrolling) { scrolling.position(true) }
             ListEffects(node, scrolling)
@@ -256,7 +257,7 @@ private fun LazyList(node: Map<*, *>) {
             }
         }
         else -> {
-            val state = rememberLazyListState()
+            val state = rememberLazyListState(startAt)
             val scrolling = remember(state) { state.scrolling() }
             val position = remember(scrolling) { scrolling.position(true) }
             ListEffects(node, scrolling)

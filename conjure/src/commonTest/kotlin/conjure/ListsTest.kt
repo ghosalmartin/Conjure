@@ -39,4 +39,15 @@ class ListsTest {
         assertTrue(nearEnd(16, 20, 3))
         assertFalse(nearEnd(-1, 0, 3), "an empty list has no end to reach")
     }
+
+    @Test
+    fun `a scroll step goes to an index kept in range, or to either end`() {
+        assertEquals(3, scrollIndex(3, 10))
+        assertEquals(9, scrollIndex(40, 10))
+        assertEquals(0, scrollIndex(-2, 10))
+        assertEquals(9, scrollIndex("end", 10))
+        assertEquals(0, scrollIndex("start", 10))
+        assertEquals(null, scrollIndex("middle", 10))
+        assertEquals(null, scrollIndex(1, 0), "an empty list has nowhere to go")
+    }
 }

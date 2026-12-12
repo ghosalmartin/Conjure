@@ -116,6 +116,10 @@ public class Spellbook(
     /** The video and audio players drawn now, by `id`, for `media` steps to control; see [MediaController]. */
     public val media: MediaControllers = MediaControllers()
 
+    /** The lists drawn now with an `id`, for `scroll` steps to move; see Lists. */
+    @kotlin.concurrent.Volatile
+    internal var scrollers: Map<String, Scrolling> = emptyMap()
+
     /** One list change at a time, for `add` and `remove`; see Collections. */
     internal val lists: Mutex = Mutex()
 

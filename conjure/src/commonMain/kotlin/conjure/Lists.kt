@@ -1,5 +1,8 @@
 package conjure
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
@@ -46,6 +49,10 @@ import kotlin.time.TimeSource
  *   at most every `scrollThrottle` milliseconds (100), but at once when atTop, atEnd or direction change, so content
  *   can collapse a header as soon as the list leaves the top.
  * - `snap`: true to settle with an element at the start after a fling, for carousels.
+ * - `startAt`: the index of the element to show first, when the list is first drawn, as a pager opened at the page
+ *   tapped.
+ * - `id`: a list with one can be scrolled by actions: `{"scroll": "<id>", "to": 3}` brings the element at that index
+ *   to the start, moving there unless `animated` is false; `"to": "end"` goes to the last.
  * - `sticky`: true on an element, in a column or row, keeps it at the top while those after it scroll under it.
  * - `onEndReached`: an action performed when the last element is within `endThreshold` elements (3) of showing, again
  *   whenever more are added, with {count, context} as `item`, for paging.
@@ -65,6 +72,7 @@ internal data class InLazy(private val extra: Modifier) : Slot {
 
 /** What a list's state says, read as it is, for whichever kind of list it is. */
 internal class Scrolling(
+    val scrollTo: suspend (index: Int, animated: Boolean) -> Unit,
     val index: () -> Int,
     val offset: () -> Int,
     val back: () -> Boolean,
@@ -75,12 +83,14 @@ internal class Scrolling(
 )
 
 internal fun LazyListState.scrolling() = Scrolling(
+    { i, animated -> if (animated) animateScrollToItem(i) else scrollToItem(i) },
     { firstVisibleItemIndex }, { firstVisibleItemScrollOffset }, { canScrollBackward }, { canScrollForward },
     { layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }, { layoutInfo.totalItemsCount },
     { layoutInfo.visibleItemsInfo.let { v -> if (v.isEmpty()) 0f else v.sumOf { it.size }.toFloat() / v.size + layoutInfo.mainAxisItemSpacing } },
 )
 
 internal fun LazyGridState.scrolling() = Scrolling(
+    { i, animated -> if (animated) animateScrollToItem(i) else scrollToItem(i) },
     { firstVisibleItemIndex }, { firstVisibleItemScrollOffset }, { canScrollBackward }, { canScrollForward },
     { layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }, { layoutInfo.totalItemsCount },
     { layoutInfo.visibleItemsInfo.let { v -> if (v.isEmpty()) 0f else v.sumOf { it.size.height }.toFloat() / v.size + layoutInfo.mainAxisItemSpacing } },
@@ -118,6 +128,11 @@ internal fun nearEnd(last: Int, total: Int, threshold: Int): Boolean = total > 0
 internal fun ListEffects(node: Map<*, *>, s: Scrolling) {
     val spellbook = LocalSpellbook.current
     val density = LocalDensity.current.density
+    val id = node["id"]?.toString()
+    if (id != null) DisposableEffect(spellbook, id, s) {
+        spellbook.scrollers += id to s
+        onDispose { if (spellbook.scrollers[id] === s) spellbook.scrollers -= id }
+    }
     val path = node["scrollState"]?.toString()
     if (path != null) {
         val throttle = (node["scrollThrottle"] as? Number)?.toLong() ?: 100L
@@ -249,3 +264,21 @@ internal fun Scrolling.position(vertical: Boolean) = ScrollPosition(vertical) { 
 /** The start of a list, for staggering its elements' entrances. */
 @Composable
 internal fun rememberStart() = remember { TimeSource.Monotonic.markNow() }
+
+/** Does a `scroll` step: brings the element at `to` to the start of the list with that id, if one is drawn. */
+internal suspend fun Spellbook.scroll(step: Map<*, *>) {
+    val list = scrollers[step["scroll"]?.toString()] ?: return
+    val to = scrollIndex(step["to"], list.total()) ?: return
+    withContext(Dispatchers.Main) { list.scrollTo(to, step["animated"] != false) }
+}
+
+/** The index a `scroll` step's [to] names in a list of [total] elements: a number, "start" or "end", kept in range. */
+internal fun scrollIndex(to: Any?, total: Int): Int? {
+    if (total <= 0) return null
+    return when (to) {
+        "end" -> total - 1
+        "start" -> 0
+        is Number -> to.toInt()
+        else -> return null
+    }.coerceIn(0, total - 1)
+}
