@@ -195,4 +195,31 @@ class FormsTest {
         assertEquals(0.3f, snapped(0.31f, 0f, 1f, 0.1f))
         assertEquals(100f, snapped(140f, 0f, 100f, null))
     }
+
+    @Test
+    fun `a form submits once at a time, and isn't left submitting when what submitted it is cancelled`() = runTest {
+        val store = FakeStore(emptyMap())
+        var orders = 0
+        val book = Spellbook(
+            Reactive(store, settle = 10.milliseconds, scope = backgroundScope),
+            stored = { store.stream(it) },
+            write = { route, value -> store.set(route, value) },
+            steps = mapOf("order" to StepHandler { _, _ -> orders++ }),
+            scope = backgroundScope,
+        )
+        val spec = FormSpec(emptyList(), mapOf("do" to listOf(mapOf("wait" to 200), mapOf("order" to true))), mapOf("item" to "tea"))
+        book.forms.declare("checkout", spec)
+        book.start("checkout", spec)
+        val taps = (1..2).map { launch { book.perform(mapOf("submit" to "checkout")) } }
+        taps.forEach { it.join() }
+        assertEquals(1, orders, "two taps, one order")
+        val cancelled = launch { book.perform(mapOf("submit" to "checkout")) }
+        kotlinx.coroutines.delay(100)
+        assertEquals(true, store.at("forms.checkout.submitting"))
+        cancelled.cancel()
+        cancelled.join()
+        assertEquals(false, store.at("forms.checkout.submitting"))
+        book.perform(mapOf("submit" to "checkout"))
+        assertEquals(2, orders, "and it can be submitted again")
+    }
 }

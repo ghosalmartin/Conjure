@@ -86,7 +86,7 @@ Every input is bound to a route: it shows what is there, and writes what the per
 
 - **State:** a form keeps `values`, `errors`, `valid`, `touched`, `attempted`, `submitting` and `submitted` at `forms.<id>`, so content can disable a button until `valid`, or show a summary once `submitted`. Inside a form, an input without an `error` of its own shows the form's error for it once it is touched or a submit was attempted.
 - **Rules:** `valid` is computed with `{value, values}` as `item`, so a rule can compare fields. A field with no value yet has no `value`.
-- **Steps:** `{"submit": id}` touches every field, puts the keyboard away and checks the rules: it does `onSubmit`, with `{id, values}` as `item`, or focuses the first field in error. `{"reset": id}` puts back the form's `values`. `{"focus": id}` focuses a field, and `{"blur": true}` puts the keyboard away. A field's `imeAction` of `next` moves to the next field.
+- **Steps:** `{"submit": id}` touches every field, puts the keyboard away and checks the rules: it does `onSubmit`, with `{id, values}` as `item`, or focuses the first field in error. A form submits once at a time, so a second tap while `onSubmit` is under way does nothing. `{"reset": id}` puts back the form's `values`. `{"focus": id}` focuses a field, and `{"blur": true}` puts the keyboard away. A field's `imeAction` of `next` moves to the next field.
 - **Look:** controls take their colours from the theme, and a field's `box`, `focusBox` and `errorBox` draw it; `themes.*.components.field` styles every field.
 
 ## Accessibility

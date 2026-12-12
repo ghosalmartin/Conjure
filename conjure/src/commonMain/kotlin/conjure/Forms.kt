@@ -1,9 +1,13 @@
 package conjure
 
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import spellbook.reactive.Computed
 import spellbook.reactive.Route
 
@@ -27,7 +31,8 @@ import spellbook.reactive.Route
  *
  * Steps for actions: `{"submit": id}` marks every field touched, puts the keyboard away and checks the rules; if they
  * hold, it does the form's `onSubmit`, with `{id, values}` as `item`, and otherwise moves focus to the first field in
- * error. `{"reset": id}` puts back the form's initial `values` and forgets what was touched. `{"focus": id}` moves
+ * error. A form submits once at a time: a second `submit` while one is under way, from a second tap, say, does nothing,
+ * so an order isn't placed twice. `{"reset": id}` puts back the form's initial `values` and forgets what was touched. `{"focus": id}` moves
  * focus to the field with that id, and `{"blur": true}` lets go of focus, putting the keyboard away.
  *
  * Forms emit `form.submit` when they submit and `form.invalid` when a submit finds errors, with `form`, the id, and
@@ -50,6 +55,15 @@ internal class Forms {
     fun forget(id: String, spec: FormSpec) = specs.update { if (it[id] === spec) it - id else it }
 
     fun spec(id: String): FormSpec? = specs.value[id]
+
+    private val submitting = HashSet<String>()
+    private val lock = Mutex()
+
+    /** Marks [id] as submitting and says true, unless it already is. */
+    suspend fun begin(id: String): Boolean = lock.withLock { submitting.add(id) }
+
+    /** Marks [id] as no longer submitting. */
+    suspend fun end(id: String) = lock.withLock { submitting.remove(id) }
 }
 
 /** Where a form keeps [keys] of its state: `forms.<id>.<keys>`. */
@@ -99,6 +113,16 @@ internal suspend fun Spellbook.validate(id: String): Boolean {
 /** Submits the form [id], if it is drawn: see the top of this file. */
 internal suspend fun Spellbook.submit(id: String) {
     val spec = forms.spec(id) ?: return
+    if (!forms.begin(id)) return
+    try {
+        submitting(id, spec)
+    } finally {
+        withContext(NonCancellable) { forms.end(id) }
+    }
+}
+
+/** [submit], once it is the only one under way for the form [id]. */
+private suspend fun Spellbook.submitting(id: String, spec: FormSpec) {
     val values = values(id)
     val touched = (stored(formRoute(id, "touched")).first() as? Map<*, *>).orEmpty()
     val fields = spec.rules.mapNotNull { it["field"]?.toString() } + values.keys.map { it.toString() }
@@ -116,7 +140,8 @@ internal suspend fun Spellbook.submit(id: String) {
     try {
         perform(spec.onSubmit, mapOf("id" to id, "values" to values))
     } finally {
-        set(formRoute(id, "submitting"), false)
+        // Even when what submitted it is cancelled, the form mustn't be left submitting for ever.
+        withContext(NonCancellable) { set(formRoute(id, "submitting"), false) }
     }
     set(formRoute(id, "submitted"), true)
 }
