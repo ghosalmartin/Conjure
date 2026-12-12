@@ -1,0 +1,497 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "screen",
+      "title": "Shapes",
+      "subtitle": "Named in the theme: rounded, cut, circle, pill, or corners each their own.",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "type": "section",
+              "title": "Tokens",
+              "children": [
+                {
+                  "type": "row",
+                  "spacing": "m",
+                  "scroll": true,
+                  "children": [
+                    {
+                      "type": "column",
+                      "align": "center",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "width": 96,
+                          "height": 96,
+                          "shape": "none",
+                          "background": "raised"
+                        },
+                        {
+                          "type": "text",
+                          "text": "none",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "align": "center",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "width": 96,
+                          "height": 96,
+                          "shape": "small",
+                          "background": "accent/30"
+                        },
+                        {
+                          "type": "text",
+                          "text": "small",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "align": "center",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "width": 96,
+                          "height": 96,
+                          "shape": "medium",
+                          "background": "raised"
+                        },
+                        {
+                          "type": "text",
+                          "text": "medium",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "align": "center",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "width": 96,
+                          "height": 96,
+                          "shape": "large",
+                          "background": "accent/30"
+                        },
+                        {
+                          "type": "text",
+                          "text": "large",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "align": "center",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "width": 96,
+                          "height": 96,
+                          "shape": "pill",
+                          "background": "raised"
+                        },
+                        {
+                          "type": "text",
+                          "text": "pill",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "align": "center",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "width": 96,
+                          "height": 96,
+                          "shape": "circle",
+                          "background": "accent/30"
+                        },
+                        {
+                          "type": "text",
+                          "text": "circle",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "align": "center",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "width": 96,
+                          "height": 96,
+                          "shape": "ticket",
+                          "background": "raised"
+                        },
+                        {
+                          "type": "text",
+                          "text": "ticket",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "align": "center",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "width": 96,
+                          "height": 96,
+                          "shape": "leaf",
+                          "background": "accent/30"
+                        },
+                        {
+                          "type": "text",
+                          "text": "leaf",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "align": "center",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "width": 96,
+                          "height": 96,
+                          "shape": "tab",
+                          "background": "raised"
+                        },
+                        {
+                          "type": "text",
+                          "text": "tab",
+                          "style": "caption"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Elevation",
+              "children": [
+                {
+                  "type": "row",
+                  "spacing": "l",
+                  "scroll": true,
+                  "padding": {
+                    "vertical": "m"
+                  },
+                  "children": [
+                    {
+                      "type": "column",
+                      "align": "center",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "width": 96,
+                          "height": 96,
+                          "shape": "medium",
+                          "background": "surface",
+                          "shadow": {
+                            "elevation": 0,
+                            "color": "accent"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "shadow 0",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "align": "center",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "width": 96,
+                          "height": 96,
+                          "shape": "medium",
+                          "background": "surface",
+                          "shadow": {
+                            "elevation": 2,
+                            "color": "accent"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "shadow 2",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "align": "center",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "width": 96,
+                          "height": 96,
+                          "shape": "medium",
+                          "background": "surface",
+                          "shadow": {
+                            "elevation": 6,
+                            "color": "accent"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "shadow 6",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "align": "center",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "width": 96,
+                          "height": 96,
+                          "shape": "medium",
+                          "background": "surface",
+                          "shadow": {
+                            "elevation": 12,
+                            "color": "accent"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "shadow 12",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "align": "center",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "width": 96,
+                          "height": 96,
+                          "shape": "medium",
+                          "background": "surface",
+                          "shadow": {
+                            "elevation": 24,
+                            "color": "accent"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "shadow 24",
+                          "style": "caption"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Borders and gradients",
+              "children": [
+                {
+                  "type": "row",
+                  "spacing": "m",
+                  "scroll": true,
+                  "children": [
+                    {
+                      "type": "column",
+                      "align": "center",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "width": 96,
+                          "height": 96,
+                          "shape": "large",
+                          "background": "ink",
+                          "border": {
+                            "width": 2,
+                            "color": "accent"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "border",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "align": "center",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "width": 96,
+                          "height": 96,
+                          "shape": "circle",
+                          "background": "ink",
+                          "border": {
+                            "width": 6,
+                            "color": "pink"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "ring",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "align": "center",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "width": 96,
+                          "height": 96,
+                          "shape": "large",
+                          "background": "raised",
+                          "gradient": {
+                            "colors": [
+                              "violet",
+                              "pink"
+                            ]
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "gradient",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "align": "center",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "width": 96,
+                          "height": 96,
+                          "shape": "ticket",
+                          "background": "raised",
+                          "gradient": {
+                            "colors": [
+                              "teal",
+                              "accent"
+                            ],
+                            "direction": "horizontal"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "sideways",
+                          "style": "caption"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Made of shapes",
+              "children": [
+                {
+                  "type": "card",
+                  "title": "A card is a column with a shape",
+                  "shadow": {
+                    "elevation": 12,
+                    "color": "accent/60"
+                  },
+                  "children": [
+                    {
+                      "type": "row",
+                      "spacing": "m",
+                      "align": "center",
+                      "children": [
+                        {
+                          "type": "avatar",
+                          "initials": "CJ",
+                          "color": "accent"
+                        },
+                        {
+                          "type": "column",
+                          "weight": 1,
+                          "children": [
+                            {
+                              "type": "text",
+                              "text": "Conjure",
+                              "style": "subtitle"
+                            },
+                            {
+                              "type": "text",
+                              "text": "Drawn from data, every bit",
+                              "style": "bodySmall"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "badge",
+                          "label": "Live",
+                          "color": "success"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "divider"
+                    },
+                    {
+                      "type": "text",
+                      "text": "Shapes, colours and type all come from tokens; the card itself is a template.",
+                      "style": "body"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

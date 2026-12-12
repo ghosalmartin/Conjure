@@ -1,0 +1,161 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "column",
+      "fill": "width",
+      "background": "surface/95",
+      "insets": "bottom",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "type": "box",
+              "fill": "width",
+              "height": 0.5,
+              "background": "line"
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "row",
+                  "fill": "width",
+                  "padding": {
+                    "top": "s",
+                    "bottom": "xs"
+                  },
+                  "arrange": "spaceEvenly",
+                  "children": {
+                    "{returns}": {
+                      "array_map": {
+                        "over": {
+                          "{returns}": {
+                            "item": [
+                              "items"
+                            ]
+                          }
+                        },
+                        "copy": [
+                          {
+                            "value": "column",
+                            "to": [
+                              "type"
+                            ]
+                          },
+                          {
+                            "value": "center",
+                            "to": [
+                              "align"
+                            ]
+                          },
+                          {
+                            "value": "xxs",
+                            "to": [
+                              "spacing"
+                            ]
+                          },
+                          {
+                            "value": {
+                              "{returns}": {
+                                "item": [
+                                  "onTap"
+                                ]
+                              }
+                            },
+                            "to": [
+                              "onTap"
+                            ]
+                          },
+                          {
+                            "value": {
+                              "{returns}": {
+                                "list": [
+                                  {
+                                    "{returns}": {
+                                      "object": {
+                                        "type": "text",
+                                        "text": {
+                                          "{returns}": {
+                                            "item": [
+                                              "glyph"
+                                            ]
+                                          }
+                                        },
+                                        "size": 20,
+                                        "weight": 600,
+                                        "color": {
+                                          "{returns}": {
+                                            "either": [
+                                              {
+                                                "condition": {
+                                                  "{returns}": {
+                                                    "item": [
+                                                      "selected"
+                                                    ]
+                                                  }
+                                                },
+                                                "value": "accent"
+                                              },
+                                              {
+                                                "value": "faint"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "{returns}": {
+                                      "object": {
+                                        "type": "text",
+                                        "text": {
+                                          "{returns}": {
+                                            "item": [
+                                              "label"
+                                            ]
+                                          }
+                                        },
+                                        "size": 10,
+                                        "weight": 500,
+                                        "color": {
+                                          "{returns}": {
+                                            "either": [
+                                              {
+                                                "condition": {
+                                                  "{returns}": {
+                                                    "item": [
+                                                      "selected"
+                                                    ]
+                                                  }
+                                                },
+                                                "value": "accent"
+                                              },
+                                              {
+                                                "value": "faint"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "to": [
+                              "children"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

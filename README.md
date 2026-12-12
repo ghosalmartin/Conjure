@@ -1,0 +1,89 @@
+# Conjure
+
+Server-driven UI for Compose Multiplatform: Android, iOS and desktop. Content describes everything on screen as data: text, typography, colours, shapes, buttons, layouts and screens, with a different look for each platform if it likes. Conjure draws it with a handful of primitives.
+
+Content lives in an [AnySubscripts](https://github.com/ghosalmartin/AnySubscripts) store and is computed by [Spellbook](https://github.com/ghosalmartin/Spellbook) expressions, so it can read the store, choose, filter and map, and changes on screen as soon as the store does.
+
+This is an early, cut-down version, starting with the UI. It will be split into modules as it grows.
+
+## How it fits together
+
+- **Primitives are the only UI in code.** They lay out and paint, and know nothing about any app.
+- **Components are templates in content.** Any type that isn't a primitive is a component whose template is in the store at `ux.<platform>.<type>`, or for a type a platform doesn't define for itself, `ux.common.<type>`. The template is computed with the component as `item`, and what it computes to is drawn: primitives, or more components. A button, a card, a tab bar and the app itself are all content.
+- **The theme is data.** Tokens at `themes.common`, with `themes.<platform>` over them, section by section. Wherever a primitive takes a colour, size, shape or text style, it takes the value or a token's name.
+- **Actions are data.** `onTap` is a plain map such as `{"do": [{"set": "session.tapped", "to": "Play"}, {"push": "detail"}]}`, computed when tapped, with what was tapped as `item`.
+
+## Primitives
+
+| Type | Draws | Its own values |
+|---|---|---|
+| `box` | `children` on top of each other | `contentAlign` |
+| `column`, `row` | `children` in a line | `spacing`, `arrange`, `align`, `scroll` |
+| `list` | `items`, lazily: a LazyColumn, LazyRow or lazy grid | `direction`, `each`, `onItemTap`, `onItemAppear`, `columns` or `minWidth`, `itemWidth`, `itemHeight`, `itemAspect`, `spacing`, `contentPadding`, `context` |
+| `text` | `text`, or a list of parts joined, `{"percent": 0.5}` among them | `style`, and any value of a text style |
+| `spacer` | space | `size`, or `weight` |
+| `progress` | a bar | `value`, `color`, `track` |
+| `field` | a text input | `placeholder`, `text`, `onChange`, and a text style |
+| `crossfade` | `child`, fading when `key` changes | |
+
+All of them take:
+- `width`, `height`, `fill`, `aspect`, `weight` and `align`;
+- `margin` and `padding`;
+- `background` or `gradient`, `shape` (or just `corners`), `border`, `shadow` and `alpha`;
+- `insets`, `onTap`, `onAppear` and `inspect`.
+
+## Tokens
+
+```json
+{
+  "colors": {"accent": "#7C9CFF", "accentSoft": "accent/18", "text": "#F2F4F8"},
+  "spacing": {"s": 8, "m": 12, "gutter": 20},
+  "shapes": {"pill": {"type": "pill"}, "ticket": {"type": "cut", "corners": 10},
+             "leaf": {"type": "rounded", "corners": {"topStart": 28, "bottomEnd": 28}}},
+  "typography": {"body": {"size": 15, "lineHeight": 22},
+                 "caption": {"base": "body", "size": 12, "weight": 500, "color": "muted"},
+                 "code": {"size": 13, "family": "mono", "color": "teal"}}
+}
+```
+
+| Token kind | What it holds |
+|---|---|
+| Colours | Hex values, or the names of other colours. `"accent/40"` is accent at 40% opacity. |
+| Spacing | Sizes in dp, for padding, margins, spacing, widths and heights. |
+| Shapes | `rounded` or `cut`, with corners as one number or one per corner; or `circle`, `pill` or `rectangle`. |
+| Typography | Each style has `size`, `weight` (100 to 900, or a name), `lineHeight`, `spacing` (letter spacing, in em), `family` (sans, serif, mono or cursive), `italic`, `decoration`, `uppercase` and `color`. A style can name a `base` style and take its values for any it doesn't give. Text without a style uses `body`. |
+
+## The gallery
+
+[`gallery/`](gallery) is an app made only of content, in [`gallery/content`](gallery/content). It shows:
+- the type scale, families, weights and treatments;
+- buttons in every variant, size and shape, with icons and disabled, plus chips, badges and avatars;
+- shapes, elevation, borders and gradients;
+- the palette and its opacities.
+
+Each platform has its own look:
+- desktop puts the tabs in a sidebar;
+- iOS has its own tab bar and button, and its own type sizes and accent colour in `themes.ios`.
+
+Run it:
+- Desktop: `./gradlew :gallery:desktopApp:run`.
+- Android: `./gradlew :gallery:androidApp:installDebug`.
+- iOS: run `xcodegen generate` in `gallery/iosApp`, then open `ConjureGallery.xcodeproj` and run it.
+
+Debug builds add three things:
+- A long press shows a component, its template and what that computes to, and lets you edit the template live.
+- An overlay shows frame rate and compute timings.
+- On Android, content can be pushed while the app runs:
+
+  ```sh
+  adb push theme.json /sdcard/Android/data/conjure.gallery/files/theme.json
+  adb shell am broadcast -a conjure.gallery.PUSH --es file theme.json
+  ```
+
+  The file holds routes and values, e.g. `{"themes.common.colors.accent": "#F472B6"}`.
+
+## Building
+
+You need AnySubscripts and Spellbook:
+- **AnySubscripts:** run `./gradlew publishToMavenLocal` in an AnySubscripts checkout.
+- **Spellbook:** a checkout beside this one, at `../Spellbook`, is built along with it. Otherwise, publish it to the local Maven repository the same way.

@@ -1,0 +1,381 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "screen",
+      "title": "Typography",
+      "subtitle": "Every style here is a token in the theme: size, weight, line height, letter spacing, family.",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "type": "section",
+              "title": "Scale",
+              "children": [
+                {
+                  "type": "column",
+                  "spacing": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Conjure",
+                      "maxLines": 2,
+                      "style": "display"
+                    },
+                    {
+                      "type": "text",
+                      "text": "display",
+                      "style": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "column",
+                  "spacing": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Conjure",
+                      "maxLines": 2,
+                      "style": "headline"
+                    },
+                    {
+                      "type": "text",
+                      "text": "headline",
+                      "style": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "column",
+                  "spacing": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "The quick brown fox jumps over the lazy dog",
+                      "maxLines": 2,
+                      "style": "title"
+                    },
+                    {
+                      "type": "text",
+                      "text": "title",
+                      "style": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "column",
+                  "spacing": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "The quick brown fox jumps over the lazy dog",
+                      "maxLines": 2,
+                      "style": "subtitle"
+                    },
+                    {
+                      "type": "text",
+                      "text": "subtitle",
+                      "style": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "column",
+                  "spacing": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "The quick brown fox jumps over the lazy dog",
+                      "maxLines": 2,
+                      "style": "body"
+                    },
+                    {
+                      "type": "text",
+                      "text": "body",
+                      "style": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "column",
+                  "spacing": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "The quick brown fox jumps over the lazy dog",
+                      "maxLines": 2,
+                      "style": "bodySmall"
+                    },
+                    {
+                      "type": "text",
+                      "text": "bodySmall",
+                      "style": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "column",
+                  "spacing": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "The quick brown fox jumps over the lazy dog",
+                      "maxLines": 2,
+                      "style": "label"
+                    },
+                    {
+                      "type": "text",
+                      "text": "label",
+                      "style": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "column",
+                  "spacing": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "The quick brown fox jumps over the lazy dog",
+                      "maxLines": 2,
+                      "style": "caption"
+                    },
+                    {
+                      "type": "text",
+                      "text": "caption",
+                      "style": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "column",
+                  "spacing": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "The quick brown fox jumps over the lazy dog",
+                      "maxLines": 2,
+                      "style": "overline"
+                    },
+                    {
+                      "type": "text",
+                      "text": "overline",
+                      "style": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "column",
+                  "spacing": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "The quick brown fox jumps over the lazy dog",
+                      "maxLines": 2,
+                      "style": "code"
+                    },
+                    {
+                      "type": "text",
+                      "text": "code",
+                      "style": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "column",
+                  "spacing": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "The quick brown fox jumps over the lazy dog",
+                      "maxLines": 2,
+                      "style": "quote"
+                    },
+                    {
+                      "type": "text",
+                      "text": "quote",
+                      "style": "code"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Families",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Sans — The quick brown fox jumps over the lazy dog",
+                  "family": "sans",
+                  "style": "body"
+                },
+                {
+                  "type": "text",
+                  "text": "Serif — The quick brown fox jumps over the lazy dog",
+                  "family": "serif",
+                  "style": "body"
+                },
+                {
+                  "type": "text",
+                  "text": "Mono — The quick brown fox jumps over the lazy dog",
+                  "family": "mono",
+                  "style": "body"
+                },
+                {
+                  "type": "text",
+                  "text": "Cursive — The quick brown fox jumps over the lazy dog",
+                  "family": "cursive",
+                  "style": "body"
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Weights",
+              "children": [
+                {
+                  "type": "row",
+                  "spacing": "m",
+                  "scroll": true,
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "100",
+                      "weight": 100,
+                      "style": "title"
+                    },
+                    {
+                      "type": "text",
+                      "text": "200",
+                      "weight": 200,
+                      "style": "title"
+                    },
+                    {
+                      "type": "text",
+                      "text": "300",
+                      "weight": 300,
+                      "style": "title"
+                    },
+                    {
+                      "type": "text",
+                      "text": "400",
+                      "weight": 400,
+                      "style": "title"
+                    },
+                    {
+                      "type": "text",
+                      "text": "500",
+                      "weight": 500,
+                      "style": "title"
+                    },
+                    {
+                      "type": "text",
+                      "text": "600",
+                      "weight": 600,
+                      "style": "title"
+                    },
+                    {
+                      "type": "text",
+                      "text": "700",
+                      "weight": 700,
+                      "style": "title"
+                    },
+                    {
+                      "type": "text",
+                      "text": "800",
+                      "weight": 800,
+                      "style": "title"
+                    },
+                    {
+                      "type": "text",
+                      "text": "900",
+                      "weight": 900,
+                      "style": "title"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Treatments",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Underlined",
+                  "decoration": "underline",
+                  "style": "body"
+                },
+                {
+                  "type": "text",
+                  "text": "Struck through",
+                  "decoration": "lineThrough",
+                  "style": "body"
+                },
+                {
+                  "type": "text",
+                  "text": "Italic",
+                  "italic": true,
+                  "style": "body"
+                },
+                {
+                  "type": "text",
+                  "text": "Spaced out",
+                  "spacing": 0.3,
+                  "uppercase": true,
+                  "style": "label"
+                },
+                {
+                  "type": "text",
+                  "text": "Coloured by token",
+                  "color": "pink",
+                  "style": "subtitle"
+                },
+                {
+                  "type": "text",
+                  "text": "At half opacity",
+                  "color": "text/50",
+                  "style": "subtitle"
+                },
+                {
+                  "type": "text",
+                  "text": [
+                    "Parts ",
+                    "joined: ",
+                    {
+                      "percent": 0.42
+                    },
+                    " done"
+                  ],
+                  "style": "body"
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Quote",
+              "children": [
+                {
+                  "type": "card",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "“Any sufficiently advanced technology is indistinguishable from magic.”",
+                      "style": "quote"
+                    },
+                    {
+                      "type": "text",
+                      "text": "— Arthur C. Clarke",
+                      "style": "caption"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

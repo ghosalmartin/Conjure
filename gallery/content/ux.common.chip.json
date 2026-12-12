@@ -1,0 +1,100 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "box",
+      "shape": "small",
+      "padding": {
+        "horizontal": "m",
+        "vertical": "xs"
+      },
+      "background": {
+        "{returns}": {
+          "either": [
+            {
+              "condition": {
+                "{returns}": {
+                  "item": [
+                    "selected"
+                  ]
+                },
+                "default": false
+              },
+              "value": "accentSoft"
+            },
+            {
+              "value": null
+            }
+          ]
+        }
+      },
+      "border": {
+        "{returns}": {
+          "object": {
+            "width": 1,
+            "color": {
+              "{returns}": {
+                "either": [
+                  {
+                    "condition": {
+                      "{returns}": {
+                        "item": [
+                          "selected"
+                        ]
+                      },
+                      "default": false
+                    },
+                    "value": "accent"
+                  },
+                  {
+                    "value": "line"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "{returns}": {
+                "object": {
+                  "type": "text",
+                  "text": {
+                    "{returns}": {
+                      "item": [
+                        "label"
+                      ]
+                    }
+                  },
+                  "style": "caption",
+                  "color": {
+                    "{returns}": {
+                      "either": [
+                        {
+                          "condition": {
+                            "{returns}": {
+                              "item": [
+                                "selected"
+                              ]
+                            },
+                            "default": false
+                          },
+                          "value": "accent"
+                        },
+                        {
+                          "value": "text"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

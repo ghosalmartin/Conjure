@@ -1,0 +1,198 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "column",
+      "width": 220,
+      "fill": "height",
+      "background": "surface",
+      "padding": "l",
+      "spacing": "xs",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "type": "text",
+              "text": "Conjure",
+              "style": "title",
+              "margin": {
+                "bottom": "xl",
+                "start": "m",
+                "top": "s"
+              }
+            },
+            {
+              "{returns}": {
+                "array_map": {
+                  "over": {
+                    "{returns}": {
+                      "item": [
+                        "items"
+                      ]
+                    }
+                  },
+                  "copy": [
+                    {
+                      "value": "row",
+                      "to": [
+                        "type"
+                      ]
+                    },
+                    {
+                      "value": "width",
+                      "to": [
+                        "fill"
+                      ]
+                    },
+                    {
+                      "value": "center",
+                      "to": [
+                        "align"
+                      ]
+                    },
+                    {
+                      "value": "m",
+                      "to": [
+                        "spacing"
+                      ]
+                    },
+                    {
+                      "value": "medium",
+                      "to": [
+                        "shape"
+                      ]
+                    },
+                    {
+                      "value": {
+                        "horizontal": "m",
+                        "vertical": "s"
+                      },
+                      "to": [
+                        "padding"
+                      ]
+                    },
+                    {
+                      "value": {
+                        "{returns}": {
+                          "item": [
+                            "onTap"
+                          ]
+                        }
+                      },
+                      "to": [
+                        "onTap"
+                      ]
+                    },
+                    {
+                      "value": {
+                        "{returns}": {
+                          "either": [
+                            {
+                              "condition": {
+                                "{returns}": {
+                                  "item": [
+                                    "selected"
+                                  ]
+                                }
+                              },
+                              "value": "accentSoft"
+                            },
+                            {
+                              "value": null
+                            }
+                          ]
+                        }
+                      },
+                      "to": [
+                        "background"
+                      ]
+                    },
+                    {
+                      "value": {
+                        "{returns}": {
+                          "list": [
+                            {
+                              "{returns}": {
+                                "object": {
+                                  "type": "text",
+                                  "text": {
+                                    "{returns}": {
+                                      "item": [
+                                        "glyph"
+                                      ]
+                                    }
+                                  },
+                                  "style": "label",
+                                  "width": 24,
+                                  "color": {
+                                    "{returns}": {
+                                      "either": [
+                                        {
+                                          "condition": {
+                                            "{returns}": {
+                                              "item": [
+                                                "selected"
+                                              ]
+                                            }
+                                          },
+                                          "value": "accent"
+                                        },
+                                        {
+                                          "value": "muted"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "{returns}": {
+                                "object": {
+                                  "type": "text",
+                                  "text": {
+                                    "{returns}": {
+                                      "item": [
+                                        "label"
+                                      ]
+                                    }
+                                  },
+                                  "style": "label",
+                                  "color": {
+                                    "{returns}": {
+                                      "either": [
+                                        {
+                                          "condition": {
+                                            "{returns}": {
+                                              "item": [
+                                                "selected"
+                                              ]
+                                            }
+                                          },
+                                          "value": "text"
+                                        },
+                                        {
+                                          "value": "muted"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "to": [
+                        "children"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

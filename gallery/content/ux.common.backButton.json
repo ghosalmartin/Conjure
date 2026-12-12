@@ -1,0 +1,12 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "text",
+      "text": "‹ Back",
+      "style": "label",
+      "padding": "m",
+      "align": "topStart",
+      "margin": "s"
+    }
+  }
+}

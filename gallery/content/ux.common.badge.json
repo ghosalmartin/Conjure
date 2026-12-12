@@ -1,0 +1,43 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "box",
+      "shape": "pill",
+      "padding": {
+        "horizontal": "s",
+        "vertical": "xxs"
+      },
+      "background": {
+        "{returns}": {
+          "item": [
+            "color"
+          ]
+        },
+        "default": "danger"
+      },
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "{returns}": {
+                "object": {
+                  "type": "text",
+                  "text": {
+                    "{returns}": {
+                      "item": [
+                        "label"
+                      ]
+                    }
+                  },
+                  "style": "caption",
+                  "color": "#FFFFFF",
+                  "weight": 700
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

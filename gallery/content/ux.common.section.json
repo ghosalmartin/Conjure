@@ -1,0 +1,41 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "column",
+      "fill": "width",
+      "spacing": "m",
+      "padding": {
+        "horizontal": "gutter"
+      },
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "{returns}": {
+                "object": {
+                  "type": "text",
+                  "text": {
+                    "{returns}": {
+                      "item": [
+                        "title"
+                      ]
+                    }
+                  },
+                  "style": "overline"
+                }
+              }
+            },
+            {
+              "{returns}": {
+                "item": [
+                  "children"
+                ]
+              },
+              "default": []
+            }
+          ]
+        }
+      }
+    }
+  }
+}

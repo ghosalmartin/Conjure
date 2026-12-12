@@ -1,0 +1,31 @@
+name: ConjureGallery
+options:
+  bundleIdPrefix: conjure.gallery
+  deploymentTarget:
+    iOS: "18.5"
+targets:
+  ConjureGallery:
+    type: application
+    platform: iOS
+    sources: [iosApp]
+    info:
+      path: iosApp/Info.plist
+      properties:
+        CFBundleDisplayName: Conjure
+        UILaunchScreen: {}
+        CADisableMinimumFrameDurationOnPhone: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: conjure.gallery
+        FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        OTHER_LDFLAGS: "-framework Shared"
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        # The shared framework is built for Apple silicon simulators and devices only.
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+        CODE_SIGN_STYLE: Automatic
+    preBuildScripts:
+      - name: Build the shared Kotlin framework
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT/../.."
+          ./gradlew :gallery:shared:embedAndSignAppleFrameworkForXcode

@@ -1,0 +1,25 @@
+{
+  "typography": {
+    "body": {
+      "size": 14,
+      "lineHeight": 20
+    },
+    "label": {
+      "size": 13,
+      "weight": 600
+    }
+  },
+  "shapes": {
+    "medium": {
+      "type": "rounded",
+      "corners": 8
+    },
+    "large": {
+      "type": "rounded",
+      "corners": 12
+    }
+  },
+  "spacing": {
+    "gutter": 32
+  }
+}

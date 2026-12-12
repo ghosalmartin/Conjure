@@ -1,0 +1,621 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "row",
+      "align": "center",
+      "spacing": "s",
+      "shape": "medium",
+      "height": {
+        "{returns}": {
+          "either": [
+            {
+              "condition": {
+                "{returns}": {
+                  "comparison": {
+                    "equal": {
+                      "first_operand": {
+                        "{returns}": {
+                          "item": [
+                            "size"
+                          ]
+                        },
+                        "default": "medium"
+                      },
+                      "second_operand": "small"
+                    }
+                  }
+                }
+              },
+              "value": 32
+            },
+            {
+              "condition": {
+                "{returns}": {
+                  "comparison": {
+                    "equal": {
+                      "first_operand": {
+                        "{returns}": {
+                          "item": [
+                            "size"
+                          ]
+                        },
+                        "default": "medium"
+                      },
+                      "second_operand": "medium"
+                    }
+                  }
+                }
+              },
+              "value": 44
+            },
+            {
+              "condition": {
+                "{returns}": {
+                  "comparison": {
+                    "equal": {
+                      "first_operand": {
+                        "{returns}": {
+                          "item": [
+                            "size"
+                          ]
+                        },
+                        "default": "medium"
+                      },
+                      "second_operand": "large"
+                    }
+                  }
+                }
+              },
+              "value": 56
+            },
+            {
+              "value": 44
+            }
+          ]
+        }
+      },
+      "padding": {
+        "{returns}": {
+          "object": {
+            "horizontal": {
+              "{returns}": {
+                "either": [
+                  {
+                    "condition": {
+                      "{returns}": {
+                        "comparison": {
+                          "equal": {
+                            "first_operand": {
+                              "{returns}": {
+                                "item": [
+                                  "size"
+                                ]
+                              },
+                              "default": "medium"
+                            },
+                            "second_operand": "small"
+                          }
+                        }
+                      }
+                    },
+                    "value": 12
+                  },
+                  {
+                    "condition": {
+                      "{returns}": {
+                        "comparison": {
+                          "equal": {
+                            "first_operand": {
+                              "{returns}": {
+                                "item": [
+                                  "size"
+                                ]
+                              },
+                              "default": "medium"
+                            },
+                            "second_operand": "medium"
+                          }
+                        }
+                      }
+                    },
+                    "value": 18
+                  },
+                  {
+                    "condition": {
+                      "{returns}": {
+                        "comparison": {
+                          "equal": {
+                            "first_operand": {
+                              "{returns}": {
+                                "item": [
+                                  "size"
+                                ]
+                              },
+                              "default": "medium"
+                            },
+                            "second_operand": "large"
+                          }
+                        }
+                      }
+                    },
+                    "value": 24
+                  },
+                  {
+                    "value": 18
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "background": {
+        "{returns}": {
+          "either": [
+            {
+              "condition": {
+                "{returns}": {
+                  "comparison": {
+                    "equal": {
+                      "first_operand": {
+                        "{returns}": {
+                          "item": [
+                            "variant"
+                          ]
+                        },
+                        "default": "filled"
+                      },
+                      "second_operand": "filled"
+                    }
+                  }
+                }
+              },
+              "value": "accent"
+            },
+            {
+              "condition": {
+                "{returns}": {
+                  "comparison": {
+                    "equal": {
+                      "first_operand": {
+                        "{returns}": {
+                          "item": [
+                            "variant"
+                          ]
+                        },
+                        "default": "filled"
+                      },
+                      "second_operand": "tonal"
+                    }
+                  }
+                }
+              },
+              "value": "accentSoft"
+            },
+            {
+              "condition": {
+                "{returns}": {
+                  "comparison": {
+                    "equal": {
+                      "first_operand": {
+                        "{returns}": {
+                          "item": [
+                            "variant"
+                          ]
+                        },
+                        "default": "filled"
+                      },
+                      "second_operand": "outlined"
+                    }
+                  }
+                }
+              },
+              "value": null
+            },
+            {
+              "condition": {
+                "{returns}": {
+                  "comparison": {
+                    "equal": {
+                      "first_operand": {
+                        "{returns}": {
+                          "item": [
+                            "variant"
+                          ]
+                        },
+                        "default": "filled"
+                      },
+                      "second_operand": "text"
+                    }
+                  }
+                }
+              },
+              "value": null
+            },
+            {
+              "condition": {
+                "{returns}": {
+                  "comparison": {
+                    "equal": {
+                      "first_operand": {
+                        "{returns}": {
+                          "item": [
+                            "variant"
+                          ]
+                        },
+                        "default": "filled"
+                      },
+                      "second_operand": "danger"
+                    }
+                  }
+                }
+              },
+              "value": "danger"
+            },
+            {
+              "value": "accent"
+            }
+          ]
+        }
+      },
+      "alpha": {
+        "{returns}": {
+          "either": [
+            {
+              "condition": {
+                "{returns}": {
+                  "item": [
+                    "disabled"
+                  ]
+                },
+                "default": false
+              },
+              "value": 0.35
+            },
+            {
+              "value": 1
+            }
+          ]
+        }
+      },
+      "onTap": {
+        "{returns}": {
+          "either": [
+            {
+              "condition": {
+                "{returns}": {
+                  "item": [
+                    "disabled"
+                  ]
+                },
+                "default": false
+              },
+              "value": null
+            },
+            {
+              "value": {
+                "{returns}": {
+                  "item": [
+                    "onTap"
+                  ]
+                },
+                "default": null
+              }
+            }
+          ]
+        }
+      },
+      "fill": {
+        "{returns}": {
+          "item": [
+            "fill"
+          ]
+        },
+        "default": null
+      },
+      "arrange": {
+        "{returns}": {
+          "either": [
+            {
+              "condition": {
+                "{returns}": {
+                  "exists": {
+                    "value": {
+                      "{returns}": {
+                        "item": [
+                          "fill"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "value": "center"
+            },
+            {
+              "value": null
+            }
+          ]
+        }
+      },
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "{returns}": {
+                "either": [
+                  {
+                    "condition": {
+                      "{returns}": {
+                        "exists": {
+                          "value": {
+                            "{returns}": {
+                              "item": [
+                                "icon"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "value": {
+                      "{returns}": {
+                        "object": {
+                          "type": "text",
+                          "text": {
+                            "{returns}": {
+                              "item": [
+                                "icon"
+                              ]
+                            }
+                          },
+                          "style": "label",
+                          "color": {
+                            "{returns}": {
+                              "either": [
+                                {
+                                  "condition": {
+                                    "{returns}": {
+                                      "comparison": {
+                                        "equal": {
+                                          "first_operand": {
+                                            "{returns}": {
+                                              "item": [
+                                                "variant"
+                                              ]
+                                            },
+                                            "default": "filled"
+                                          },
+                                          "second_operand": "filled"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "value": "onAccent"
+                                },
+                                {
+                                  "condition": {
+                                    "{returns}": {
+                                      "comparison": {
+                                        "equal": {
+                                          "first_operand": {
+                                            "{returns}": {
+                                              "item": [
+                                                "variant"
+                                              ]
+                                            },
+                                            "default": "filled"
+                                          },
+                                          "second_operand": "tonal"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "value": "accent"
+                                },
+                                {
+                                  "condition": {
+                                    "{returns}": {
+                                      "comparison": {
+                                        "equal": {
+                                          "first_operand": {
+                                            "{returns}": {
+                                              "item": [
+                                                "variant"
+                                              ]
+                                            },
+                                            "default": "filled"
+                                          },
+                                          "second_operand": "outlined"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "value": "text"
+                                },
+                                {
+                                  "condition": {
+                                    "{returns}": {
+                                      "comparison": {
+                                        "equal": {
+                                          "first_operand": {
+                                            "{returns}": {
+                                              "item": [
+                                                "variant"
+                                              ]
+                                            },
+                                            "default": "filled"
+                                          },
+                                          "second_operand": "text"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "value": "accent"
+                                },
+                                {
+                                  "condition": {
+                                    "{returns}": {
+                                      "comparison": {
+                                        "equal": {
+                                          "first_operand": {
+                                            "{returns}": {
+                                              "item": [
+                                                "variant"
+                                              ]
+                                            },
+                                            "default": "filled"
+                                          },
+                                          "second_operand": "danger"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "value": "onDanger"
+                                },
+                                {
+                                  "value": "onAccent"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "value": null
+                  }
+                ]
+              }
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "text",
+                  "text": {
+                    "{returns}": {
+                      "item": [
+                        "label"
+                      ]
+                    }
+                  },
+                  "style": "label",
+                  "color": {
+                    "{returns}": {
+                      "either": [
+                        {
+                          "condition": {
+                            "{returns}": {
+                              "comparison": {
+                                "equal": {
+                                  "first_operand": {
+                                    "{returns}": {
+                                      "item": [
+                                        "variant"
+                                      ]
+                                    },
+                                    "default": "filled"
+                                  },
+                                  "second_operand": "filled"
+                                }
+                              }
+                            }
+                          },
+                          "value": "onAccent"
+                        },
+                        {
+                          "condition": {
+                            "{returns}": {
+                              "comparison": {
+                                "equal": {
+                                  "first_operand": {
+                                    "{returns}": {
+                                      "item": [
+                                        "variant"
+                                      ]
+                                    },
+                                    "default": "filled"
+                                  },
+                                  "second_operand": "tonal"
+                                }
+                              }
+                            }
+                          },
+                          "value": "accent"
+                        },
+                        {
+                          "condition": {
+                            "{returns}": {
+                              "comparison": {
+                                "equal": {
+                                  "first_operand": {
+                                    "{returns}": {
+                                      "item": [
+                                        "variant"
+                                      ]
+                                    },
+                                    "default": "filled"
+                                  },
+                                  "second_operand": "outlined"
+                                }
+                              }
+                            }
+                          },
+                          "value": "text"
+                        },
+                        {
+                          "condition": {
+                            "{returns}": {
+                              "comparison": {
+                                "equal": {
+                                  "first_operand": {
+                                    "{returns}": {
+                                      "item": [
+                                        "variant"
+                                      ]
+                                    },
+                                    "default": "filled"
+                                  },
+                                  "second_operand": "text"
+                                }
+                              }
+                            }
+                          },
+                          "value": "accent"
+                        },
+                        {
+                          "condition": {
+                            "{returns}": {
+                              "comparison": {
+                                "equal": {
+                                  "first_operand": {
+                                    "{returns}": {
+                                      "item": [
+                                        "variant"
+                                      ]
+                                    },
+                                    "default": "filled"
+                                  },
+                                  "second_operand": "danger"
+                                }
+                              }
+                            }
+                          },
+                          "value": "onDanger"
+                        },
+                        {
+                          "value": "onAccent"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

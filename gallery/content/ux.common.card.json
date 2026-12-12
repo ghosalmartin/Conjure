@@ -1,0 +1,73 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "column",
+      "fill": "width",
+      "shape": "large",
+      "background": "surface",
+      "padding": "l",
+      "spacing": "m",
+      "shadow": {
+        "{returns}": {
+          "item": [
+            "shadow"
+          ]
+        },
+        "default": 0
+      },
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "{returns}": {
+                "either": [
+                  {
+                    "condition": {
+                      "{returns}": {
+                        "exists": {
+                          "value": {
+                            "{returns}": {
+                              "item": [
+                                "title"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "value": {
+                      "{returns}": {
+                        "object": {
+                          "type": "text",
+                          "text": {
+                            "{returns}": {
+                              "item": [
+                                "title"
+                              ]
+                            }
+                          },
+                          "style": "subtitle"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "value": null
+                  }
+                ]
+              }
+            },
+            {
+              "{returns}": {
+                "item": [
+                  "children"
+                ]
+              },
+              "default": []
+            }
+          ]
+        }
+      }
+    }
+  }
+}

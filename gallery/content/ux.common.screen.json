@@ -1,0 +1,100 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "list",
+      "direction": "column",
+      "fill": true,
+      "spacing": "xl",
+      "contentPadding": {
+        "bottom": "xxl"
+      },
+      "items": {
+        "{returns}": {
+          "list": [
+            {
+              "{returns}": {
+                "object": {
+                  "type": "column",
+                  "spacing": "xs",
+                  "padding": {
+                    "start": "gutter",
+                    "end": "gutter",
+                    "top": "xxl"
+                  },
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "text": {
+                                "{returns}": {
+                                  "item": [
+                                    "title"
+                                  ]
+                                }
+                              },
+                              "style": "headline"
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "either": [
+                              {
+                                "condition": {
+                                  "{returns}": {
+                                    "exists": {
+                                      "value": {
+                                        "{returns}": {
+                                          "item": [
+                                            "subtitle"
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "value": {
+                                  "{returns}": {
+                                    "object": {
+                                      "type": "text",
+                                      "text": {
+                                        "{returns}": {
+                                          "item": [
+                                            "subtitle"
+                                          ]
+                                        }
+                                      },
+                                      "style": "bodySmall"
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "value": null
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "{returns}": {
+                "item": [
+                  "children"
+                ]
+              },
+              "default": []
+            }
+          ]
+        }
+      }
+    }
+  }
+}

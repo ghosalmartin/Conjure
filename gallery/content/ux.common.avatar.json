@@ -1,0 +1,55 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "box",
+      "shape": "circle",
+      "width": {
+        "{returns}": {
+          "item": [
+            "size"
+          ]
+        },
+        "default": 44
+      },
+      "height": {
+        "{returns}": {
+          "item": [
+            "size"
+          ]
+        },
+        "default": 44
+      },
+      "background": {
+        "{returns}": {
+          "item": [
+            "color"
+          ]
+        },
+        "default": "violet"
+      },
+      "contentAlign": "center",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "{returns}": {
+                "object": {
+                  "type": "text",
+                  "text": {
+                    "{returns}": {
+                      "item": [
+                        "initials"
+                      ]
+                    }
+                  },
+                  "style": "label",
+                  "color": "#FFFFFF"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+package conjure.gallery.desktop
+
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
+import conjure.Back
+import conjure.gallery.GalleryApp
+
+/**
+ * The gallery in a desktop window, laid out as content says desktops are, with the inspector unless run with
+ * -Dconjure.debug=false. Escape goes back through the screens content has pushed.
+ */
+fun main() = application {
+    val back = remember { arrayOfNulls<Back>(1) }
+    Window(
+        onCloseRequest = ::exitApplication,
+        title = "Conjure",
+        state = rememberWindowState(width = 1100.dp, height = 760.dp),
+        onPreviewKeyEvent = { event ->
+            val now = back[0]
+            if (event.key == Key.Escape && event.type == KeyEventType.KeyDown && now != null && now.possible) {
+                now.go()
+                true
+            } else false
+        },
+    ) {
+        GalleryApp("desktop", debug = System.getProperty("conjure.debug") != "false") { now -> SideEffect { back[0] = now } }
+    }
+}

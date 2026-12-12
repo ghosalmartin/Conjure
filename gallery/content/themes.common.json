@@ -1,0 +1,138 @@
+{
+  "colors": {
+    "ink": "#0E1014",
+    "surface": "#171A21",
+    "raised": "#1F232C",
+    "line": "#2C313C",
+    "text": "#F2F4F8",
+    "muted": "#9AA3B5",
+    "faint": "#5D6577",
+    "accent": "#7C9CFF",
+    "onAccent": "#0E1014",
+    "accentSoft": "accent/18",
+    "success": "#4CC38A",
+    "warning": "#F5B544",
+    "danger": "#F06A6A",
+    "onDanger": "#FFFFFF",
+    "violet": "#A78BFA",
+    "pink": "#F472B6",
+    "teal": "#2DD4BF",
+    "orange": "#FB923C"
+  },
+  "typography": {
+    "display": {
+      "size": 44,
+      "weight": 800,
+      "lineHeight": 50,
+      "spacing": -0.02
+    },
+    "headline": {
+      "size": 30,
+      "weight": 700,
+      "lineHeight": 36,
+      "spacing": -0.01
+    },
+    "title": {
+      "size": 22,
+      "weight": 650,
+      "lineHeight": 28
+    },
+    "subtitle": {
+      "size": 17,
+      "weight": 600,
+      "lineHeight": 24
+    },
+    "body": {
+      "size": 15,
+      "weight": 400,
+      "lineHeight": 22
+    },
+    "bodySmall": {
+      "base": "body",
+      "size": 13,
+      "lineHeight": 19,
+      "color": "muted"
+    },
+    "label": {
+      "size": 14,
+      "weight": 600,
+      "spacing": 0.01
+    },
+    "caption": {
+      "size": 12,
+      "weight": 500,
+      "color": "muted"
+    },
+    "overline": {
+      "size": 11,
+      "weight": 700,
+      "spacing": 0.12,
+      "uppercase": true,
+      "color": "muted"
+    },
+    "code": {
+      "size": 13,
+      "family": "mono",
+      "color": "teal"
+    },
+    "quote": {
+      "size": 20,
+      "family": "serif",
+      "italic": true,
+      "lineHeight": 28
+    }
+  },
+  "spacing": {
+    "xxs": 2,
+    "xs": 4,
+    "s": 8,
+    "m": 12,
+    "l": 16,
+    "xl": 24,
+    "xxl": 32,
+    "gutter": 20
+  },
+  "shapes": {
+    "none": {
+      "type": "rectangle"
+    },
+    "small": {
+      "type": "rounded",
+      "corners": 6
+    },
+    "medium": {
+      "type": "rounded",
+      "corners": 12
+    },
+    "large": {
+      "type": "rounded",
+      "corners": 20
+    },
+    "pill": {
+      "type": "pill"
+    },
+    "circle": {
+      "type": "circle"
+    },
+    "ticket": {
+      "type": "cut",
+      "corners": 10
+    },
+    "leaf": {
+      "type": "rounded",
+      "corners": {
+        "topStart": 28,
+        "bottomEnd": 28,
+        "topEnd": 4,
+        "bottomStart": 4
+      }
+    },
+    "tab": {
+      "type": "rounded",
+      "corners": {
+        "topStart": 16,
+        "topEnd": 16
+      }
+    }
+  }
+}

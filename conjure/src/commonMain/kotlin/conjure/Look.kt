@@ -1,0 +1,166 @@
+package conjure
+
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+
+/**
+ * The design tokens content defines at `themes.common`, with `themes.<platform>` over them, and how primitives read values with them. Wherever a primitive takes a
+ * colour, a size, a shape or a text style, it takes either the value itself or the name of a token:
+ *
+ * - `colors`: names to colours, `"#RRGGBB"` or `"#AARRGGBB"`, or to other names. `"accent/40"` is accent at 40% opacity.
+ * - `spacing`: names to sizes in dp, for padding, margins, spacing, widths and heights.
+ * - `shapes`: names to shapes: `{"type": "rounded", "corners": 12}`, with corners as a number or
+ *   `{topStart, topEnd, bottomEnd, bottomStart}`; `{"type": "cut", "corners": 8}`; `{"type": "circle"}`; `{"type": "pill"}`;
+ *   `{"type": "rectangle"}`.
+ * - `typography`: names to text styles: `size`, `weight` (100 to 900, or a name), `lineHeight`, `spacing` (letter spacing,
+ *   in em), `family` ("sans", "serif", "mono" or "cursive"), `italic`, `decoration` ("underline", "lineThrough"),
+ *   `uppercase` and `color`. A style may name another as `base`, and take its values for any it doesn't give.
+ */
+@Immutable
+public class Look(private val theme: Map<*, *>) {
+    private val colors = theme["colors"] as? Map<*, *> ?: emptyMap<Any, Any>()
+    private val spacing = theme["spacing"] as? Map<*, *> ?: emptyMap<Any, Any>()
+    private val shapes = theme["shapes"] as? Map<*, *> ?: emptyMap<Any, Any>()
+    private val typography = theme["typography"] as? Map<*, *> ?: emptyMap<Any, Any>()
+
+    /** A colour, from hex or a token's name, with an opacity after a slash. */
+    public fun colour(value: Any?): Color? = colour(value, 0)
+
+    private fun colour(value: Any?, depth: Int): Color? {
+        val text = value as? String ?: return null
+        if (depth > 8) return null
+        val name = text.substringBefore('/')
+        val alpha = text.substringAfter('/', "").toFloatOrNull()?.let { it / 100f }
+        val base = if (name.startsWith("#")) hex(name) else colour(colors[name], depth + 1)
+        return if (base != null && alpha != null) base.copy(alpha = alpha) else base
+    }
+
+    /** A size in dp, as a number or a spacing token's name. */
+    public fun dp(value: Any?): Dp? = when (value) {
+        is Number -> value.toDouble().dp
+        is String -> (spacing[value] as? Number)?.toDouble()?.dp
+        else -> null
+    }
+
+    /** Padding, as one size for every side, or {horizontal, vertical, start, top, end, bottom}, each a size. */
+    public fun padding(value: Any?): PaddingValues = when (value) {
+        is Map<*, *> -> {
+            fun side(key: String, axis: String) = dp(value[key] ?: value[axis]) ?: 0.dp
+            PaddingValues(side("start", "horizontal"), side("top", "vertical"), side("end", "horizontal"), side("bottom", "vertical"))
+        }
+        else -> dp(value)?.let { PaddingValues(it) } ?: PaddingValues(0.dp)
+    }
+
+    /** A shape, as a token's name or a spec; with neither, `corners` alone rounds a rectangle. Null for none. */
+    public fun shape(value: Any?, corners: Any? = null): Shape? {
+        val spec = when (value) {
+            is String -> shapes[value] as? Map<*, *>
+            is Map<*, *> -> value
+            else -> null
+        } ?: return dp(corners)?.let { RoundedCornerShape(it) }
+        val radius = spec["corners"]
+        return when (spec["type"]) {
+            "circle" -> CircleShape
+            "pill" -> RoundedCornerShape(50)
+            "rectangle" -> RectangleShape
+            "cut" -> corners(radius, ::CutCornerShape)
+            else -> corners(radius, ::RoundedCornerShape)
+        }
+    }
+
+    private fun <S : Shape> corners(value: Any?, make: (Dp, Dp, Dp, Dp) -> S): S = when (value) {
+        is Map<*, *> -> make(dp(value["topStart"]) ?: 0.dp, dp(value["topEnd"]) ?: 0.dp, dp(value["bottomEnd"]) ?: 0.dp, dp(value["bottomStart"]) ?: 0.dp)
+        else -> (dp(value) ?: 0.dp).let { make(it, it, it, it) }
+    }
+
+    /** A gradient: {colors, direction: "vertical" or "horizontal"}. */
+    public fun gradient(value: Any?): Brush? {
+        val spec = value as? Map<*, *> ?: return null
+        val colours = (spec["colors"] as? List<*>).orEmpty().mapNotNull { colour(it) }
+        if (colours.size < 2) return null
+        return if (spec["direction"] == "horizontal") Brush.horizontalGradient(colours) else Brush.verticalGradient(colours)
+    }
+
+    /** A text's values: its own, and for any it doesn't give, those of its `style`, and the style's `base`, in turn. */
+    public fun textValues(node: Map<*, *>): Map<*, *> {
+        var merged: Map<Any?, Any?> = node.toMap()
+        var style: Any? = node["style"] ?: "body"
+        var depth = 0
+        while (style is String && depth++ < 8) {
+            val values = typography[style] as? Map<*, *> ?: break
+            merged = values.toMap() + merged
+            style = values["base"]
+        }
+        return merged
+    }
+
+    /** The text style that [textValues] describes. */
+    public fun textStyle(values: Map<*, *>): TextStyle = TextStyle(
+        color = colour(values["color"]) ?: colour("text") ?: Color.White,
+        fontSize = (values["size"] as? Number)?.toDouble()?.sp ?: 14.sp,
+        fontWeight = weight(values["weight"]),
+        fontStyle = if (values["italic"] == true) FontStyle.Italic else FontStyle.Normal,
+        fontFamily = when (values["family"]) {
+            "serif" -> FontFamily.Serif
+            "mono" -> FontFamily.Monospace
+            "cursive" -> FontFamily.Cursive
+            "sans" -> FontFamily.SansSerif
+            else -> FontFamily.Default
+        },
+        letterSpacing = (values["spacing"] as? Number)?.toDouble()?.em ?: TextUnit.Unspecified,
+        lineHeight = (values["lineHeight"] as? Number)?.toDouble()?.sp ?: TextUnit.Unspecified,
+        textDecoration = when (values["decoration"]) {
+            "underline" -> TextDecoration.Underline
+            "lineThrough" -> TextDecoration.LineThrough
+            else -> null
+        },
+        textAlign = when (values["textAlign"]) {
+            "center" -> TextAlign.Center
+            "end" -> TextAlign.End
+            else -> TextAlign.Unspecified
+        },
+    )
+
+    private fun weight(value: Any?): FontWeight = when (value) {
+        is Number -> FontWeight(value.toInt().coerceIn(1, 1000))
+        "thin" -> FontWeight.Thin
+        "light" -> FontWeight.Light
+        "medium" -> FontWeight.Medium
+        "semibold" -> FontWeight.SemiBold
+        "bold" -> FontWeight.Bold
+        "black" -> FontWeight.Black
+        else -> FontWeight.Normal
+    }
+
+    private fun hex(text: String): Color? {
+        val hex = text.removePrefix("#")
+        val argb = when (hex.length) {
+            6 -> "FF$hex"
+            8 -> hex
+            else -> return null
+        }.toLongOrNull(16) ?: return null
+        return Color(argb.toInt())
+    }
+}
+
+/** The look of everything below: the theme's tokens, read by every primitive. */
+public val LocalLook = compositionLocalOf { Look(emptyMap<Any, Any>()) }

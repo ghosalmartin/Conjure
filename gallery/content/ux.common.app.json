@@ -1,0 +1,220 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "column",
+      "fill": true,
+      "background": "ink",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "{returns}": {
+                "object": {
+                  "type": "box",
+                  "weight": 1,
+                  "fill": "width",
+                  "insets": "top",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "box",
+                              "fill": true,
+                              "children": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "crossfade",
+                                          "fill": true,
+                                          "key": {
+                                            "{returns}": {
+                                              "from": [
+                                                "session",
+                                                "screen"
+                                              ]
+                                            }
+                                          },
+                                          "child": {
+                                            "{returns}": {
+                                              "object": {
+                                                "type": {
+                                                  "{returns}": {
+                                                    "from": [
+                                                      "session",
+                                                      "screen"
+                                                    ]
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "tabs",
+                  "items": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "id": "type",
+                              "label": "Type",
+                              "glyph": "Aa",
+                              "selected": {
+                                "{returns}": {
+                                  "comparison": {
+                                    "equal": {
+                                      "first_operand": {
+                                        "{returns}": {
+                                          "from": [
+                                            "session",
+                                            "tab"
+                                          ]
+                                        }
+                                      },
+                                      "second_operand": "type"
+                                    }
+                                  }
+                                }
+                              },
+                              "onTap": {
+                                "do": [
+                                  {
+                                    "tab": "type"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "id": "buttons",
+                              "label": "Buttons",
+                              "glyph": "◉",
+                              "selected": {
+                                "{returns}": {
+                                  "comparison": {
+                                    "equal": {
+                                      "first_operand": {
+                                        "{returns}": {
+                                          "from": [
+                                            "session",
+                                            "tab"
+                                          ]
+                                        }
+                                      },
+                                      "second_operand": "buttons"
+                                    }
+                                  }
+                                }
+                              },
+                              "onTap": {
+                                "do": [
+                                  {
+                                    "tab": "buttons"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "id": "shapes",
+                              "label": "Shapes",
+                              "glyph": "◆",
+                              "selected": {
+                                "{returns}": {
+                                  "comparison": {
+                                    "equal": {
+                                      "first_operand": {
+                                        "{returns}": {
+                                          "from": [
+                                            "session",
+                                            "tab"
+                                          ]
+                                        }
+                                      },
+                                      "second_operand": "shapes"
+                                    }
+                                  }
+                                }
+                              },
+                              "onTap": {
+                                "do": [
+                                  {
+                                    "tab": "shapes"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "id": "colours",
+                              "label": "Colour",
+                              "glyph": "●",
+                              "selected": {
+                                "{returns}": {
+                                  "comparison": {
+                                    "equal": {
+                                      "first_operand": {
+                                        "{returns}": {
+                                          "from": [
+                                            "session",
+                                            "tab"
+                                          ]
+                                        }
+                                      },
+                                      "second_operand": "colours"
+                                    }
+                                  }
+                                }
+                              },
+                              "onTap": {
+                                "do": [
+                                  {
+                                    "tab": "colours"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

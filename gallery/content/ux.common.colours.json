@@ -1,0 +1,595 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "screen",
+      "title": "Colour",
+      "subtitle": "Every colour is a token. Tokens can name other tokens, and take an opacity: accent/40.",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "type": "section",
+              "title": "Palette",
+              "children": [
+                {
+                  "type": "list",
+                  "direction": "grid",
+                  "minWidth": 96,
+                  "spacing": "m",
+                  "height": 760,
+                  "items": [
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "fill": "width",
+                          "height": 64,
+                          "shape": "medium",
+                          "background": "ink",
+                          "border": {
+                            "width": 1,
+                            "color": "line"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "ink",
+                          "style": "label"
+                        },
+                        {
+                          "type": "text",
+                          "text": "#0E1014",
+                          "size": 11,
+                          "style": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "fill": "width",
+                          "height": 64,
+                          "shape": "medium",
+                          "background": "surface",
+                          "border": {
+                            "width": 1,
+                            "color": "line"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "surface",
+                          "style": "label"
+                        },
+                        {
+                          "type": "text",
+                          "text": "#171A21",
+                          "size": 11,
+                          "style": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "fill": "width",
+                          "height": 64,
+                          "shape": "medium",
+                          "background": "raised",
+                          "border": {
+                            "width": 1,
+                            "color": "line"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "raised",
+                          "style": "label"
+                        },
+                        {
+                          "type": "text",
+                          "text": "#1F232C",
+                          "size": 11,
+                          "style": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "fill": "width",
+                          "height": 64,
+                          "shape": "medium",
+                          "background": "line",
+                          "border": {
+                            "width": 1,
+                            "color": "line"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "line",
+                          "style": "label"
+                        },
+                        {
+                          "type": "text",
+                          "text": "#2C313C",
+                          "size": 11,
+                          "style": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "fill": "width",
+                          "height": 64,
+                          "shape": "medium",
+                          "background": "text",
+                          "border": {
+                            "width": 1,
+                            "color": "line"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "text",
+                          "style": "label"
+                        },
+                        {
+                          "type": "text",
+                          "text": "#F2F4F8",
+                          "size": 11,
+                          "style": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "fill": "width",
+                          "height": 64,
+                          "shape": "medium",
+                          "background": "muted",
+                          "border": {
+                            "width": 1,
+                            "color": "line"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "muted",
+                          "style": "label"
+                        },
+                        {
+                          "type": "text",
+                          "text": "#9AA3B5",
+                          "size": 11,
+                          "style": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "fill": "width",
+                          "height": 64,
+                          "shape": "medium",
+                          "background": "faint",
+                          "border": {
+                            "width": 1,
+                            "color": "line"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "faint",
+                          "style": "label"
+                        },
+                        {
+                          "type": "text",
+                          "text": "#5D6577",
+                          "size": 11,
+                          "style": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "fill": "width",
+                          "height": 64,
+                          "shape": "medium",
+                          "background": "accent",
+                          "border": {
+                            "width": 1,
+                            "color": "line"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "accent",
+                          "style": "label"
+                        },
+                        {
+                          "type": "text",
+                          "text": "#7C9CFF",
+                          "size": 11,
+                          "style": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "fill": "width",
+                          "height": 64,
+                          "shape": "medium",
+                          "background": "onAccent",
+                          "border": {
+                            "width": 1,
+                            "color": "line"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "onAccent",
+                          "style": "label"
+                        },
+                        {
+                          "type": "text",
+                          "text": "#0E1014",
+                          "size": 11,
+                          "style": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "fill": "width",
+                          "height": 64,
+                          "shape": "medium",
+                          "background": "accentSoft",
+                          "border": {
+                            "width": 1,
+                            "color": "line"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "accentSoft",
+                          "style": "label"
+                        },
+                        {
+                          "type": "text",
+                          "text": "accent/18",
+                          "size": 11,
+                          "style": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "fill": "width",
+                          "height": 64,
+                          "shape": "medium",
+                          "background": "success",
+                          "border": {
+                            "width": 1,
+                            "color": "line"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "success",
+                          "style": "label"
+                        },
+                        {
+                          "type": "text",
+                          "text": "#4CC38A",
+                          "size": 11,
+                          "style": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "fill": "width",
+                          "height": 64,
+                          "shape": "medium",
+                          "background": "warning",
+                          "border": {
+                            "width": 1,
+                            "color": "line"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "warning",
+                          "style": "label"
+                        },
+                        {
+                          "type": "text",
+                          "text": "#F5B544",
+                          "size": 11,
+                          "style": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "fill": "width",
+                          "height": 64,
+                          "shape": "medium",
+                          "background": "danger",
+                          "border": {
+                            "width": 1,
+                            "color": "line"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "danger",
+                          "style": "label"
+                        },
+                        {
+                          "type": "text",
+                          "text": "#F06A6A",
+                          "size": 11,
+                          "style": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "fill": "width",
+                          "height": 64,
+                          "shape": "medium",
+                          "background": "onDanger",
+                          "border": {
+                            "width": 1,
+                            "color": "line"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "onDanger",
+                          "style": "label"
+                        },
+                        {
+                          "type": "text",
+                          "text": "#FFFFFF",
+                          "size": 11,
+                          "style": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "fill": "width",
+                          "height": 64,
+                          "shape": "medium",
+                          "background": "violet",
+                          "border": {
+                            "width": 1,
+                            "color": "line"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "violet",
+                          "style": "label"
+                        },
+                        {
+                          "type": "text",
+                          "text": "#A78BFA",
+                          "size": 11,
+                          "style": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "fill": "width",
+                          "height": 64,
+                          "shape": "medium",
+                          "background": "pink",
+                          "border": {
+                            "width": 1,
+                            "color": "line"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "pink",
+                          "style": "label"
+                        },
+                        {
+                          "type": "text",
+                          "text": "#F472B6",
+                          "size": 11,
+                          "style": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "fill": "width",
+                          "height": 64,
+                          "shape": "medium",
+                          "background": "teal",
+                          "border": {
+                            "width": 1,
+                            "color": "line"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "teal",
+                          "style": "label"
+                        },
+                        {
+                          "type": "text",
+                          "text": "#2DD4BF",
+                          "size": 11,
+                          "style": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "fill": "width",
+                          "height": 64,
+                          "shape": "medium",
+                          "background": "orange",
+                          "border": {
+                            "width": 1,
+                            "color": "line"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "orange",
+                          "style": "label"
+                        },
+                        {
+                          "type": "text",
+                          "text": "#FB923C",
+                          "size": 11,
+                          "style": "code"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Opacity",
+              "children": [
+                {
+                  "type": "row",
+                  "spacing": "xs",
+                  "children": [
+                    {
+                      "type": "box",
+                      "weight": 1,
+                      "height": 40,
+                      "shape": "small",
+                      "background": "accent/10"
+                    },
+                    {
+                      "type": "box",
+                      "weight": 1,
+                      "height": 40,
+                      "shape": "small",
+                      "background": "accent/25"
+                    },
+                    {
+                      "type": "box",
+                      "weight": 1,
+                      "height": 40,
+                      "shape": "small",
+                      "background": "accent/40"
+                    },
+                    {
+                      "type": "box",
+                      "weight": 1,
+                      "height": 40,
+                      "shape": "small",
+                      "background": "accent/55"
+                    },
+                    {
+                      "type": "box",
+                      "weight": 1,
+                      "height": 40,
+                      "shape": "small",
+                      "background": "accent/70"
+                    },
+                    {
+                      "type": "box",
+                      "weight": 1,
+                      "height": 40,
+                      "shape": "small",
+                      "background": "accent/85"
+                    },
+                    {
+                      "type": "box",
+                      "weight": 1,
+                      "height": 40,
+                      "shape": "small",
+                      "background": "accent/100"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

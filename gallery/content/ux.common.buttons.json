@@ -1,0 +1,411 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "screen",
+      "title": "Buttons",
+      "subtitle": "One template, its variants and sizes chosen by data. Tap one.",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "Last tapped",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "style": "title",
+                              "color": "accent",
+                              "text": {
+                                "{returns}": {
+                                  "from": [
+                                    "session",
+                                    "tapped"
+                                  ]
+                                },
+                                "default": "Nothing yet"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "section",
+              "title": "Variants",
+              "children": [
+                {
+                  "type": "row",
+                  "spacing": "s",
+                  "scroll": true,
+                  "children": [
+                    {
+                      "type": "button",
+                      "label": "Filled",
+                      "onTap": {
+                        "do": [
+                          {
+                            "set": "session.tapped",
+                            "to": "Filled"
+                          }
+                        ]
+                      },
+                      "variant": "filled"
+                    },
+                    {
+                      "type": "button",
+                      "label": "Tonal",
+                      "onTap": {
+                        "do": [
+                          {
+                            "set": "session.tapped",
+                            "to": "Tonal"
+                          }
+                        ]
+                      },
+                      "variant": "tonal"
+                    },
+                    {
+                      "type": "button",
+                      "label": "Outlined",
+                      "onTap": {
+                        "do": [
+                          {
+                            "set": "session.tapped",
+                            "to": "Outlined"
+                          }
+                        ]
+                      },
+                      "variant": "outlined"
+                    },
+                    {
+                      "type": "button",
+                      "label": "Text",
+                      "onTap": {
+                        "do": [
+                          {
+                            "set": "session.tapped",
+                            "to": "Text"
+                          }
+                        ]
+                      },
+                      "variant": "text"
+                    },
+                    {
+                      "type": "button",
+                      "label": "Danger",
+                      "onTap": {
+                        "do": [
+                          {
+                            "set": "session.tapped",
+                            "to": "Danger"
+                          }
+                        ]
+                      },
+                      "variant": "danger"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Sizes",
+              "children": [
+                {
+                  "type": "row",
+                  "spacing": "s",
+                  "align": "center",
+                  "children": [
+                    {
+                      "type": "button",
+                      "label": "Small",
+                      "onTap": {
+                        "do": [
+                          {
+                            "set": "session.tapped",
+                            "to": "Small"
+                          }
+                        ]
+                      },
+                      "size": "small"
+                    },
+                    {
+                      "type": "button",
+                      "label": "Medium",
+                      "onTap": {
+                        "do": [
+                          {
+                            "set": "session.tapped",
+                            "to": "Medium"
+                          }
+                        ]
+                      },
+                      "size": "medium"
+                    },
+                    {
+                      "type": "button",
+                      "label": "Large",
+                      "onTap": {
+                        "do": [
+                          {
+                            "set": "session.tapped",
+                            "to": "Large"
+                          }
+                        ]
+                      },
+                      "size": "large"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "With icons",
+              "children": [
+                {
+                  "type": "row",
+                  "spacing": "s",
+                  "scroll": true,
+                  "children": [
+                    {
+                      "type": "button",
+                      "label": "Play",
+                      "onTap": {
+                        "do": [
+                          {
+                            "set": "session.tapped",
+                            "to": "Play"
+                          }
+                        ]
+                      },
+                      "icon": "▶"
+                    },
+                    {
+                      "type": "button",
+                      "label": "Save",
+                      "onTap": {
+                        "do": [
+                          {
+                            "set": "session.tapped",
+                            "to": "Save"
+                          }
+                        ]
+                      },
+                      "icon": "♥",
+                      "variant": "tonal"
+                    },
+                    {
+                      "type": "button",
+                      "label": "Share",
+                      "onTap": {
+                        "do": [
+                          {
+                            "set": "session.tapped",
+                            "to": "Share"
+                          }
+                        ]
+                      },
+                      "icon": "↗",
+                      "variant": "outlined"
+                    },
+                    {
+                      "type": "button",
+                      "label": "Delete",
+                      "onTap": {
+                        "do": [
+                          {
+                            "set": "session.tapped",
+                            "to": "Delete"
+                          }
+                        ]
+                      },
+                      "icon": "✕",
+                      "variant": "danger"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Shapes",
+              "children": [
+                {
+                  "type": "row",
+                  "spacing": "s",
+                  "scroll": true,
+                  "children": [
+                    {
+                      "type": "button",
+                      "label": "Pill",
+                      "onTap": {
+                        "do": [
+                          {
+                            "set": "session.tapped",
+                            "to": "Pill"
+                          }
+                        ]
+                      },
+                      "shape": "pill"
+                    },
+                    {
+                      "type": "button",
+                      "label": "Medium",
+                      "onTap": {
+                        "do": [
+                          {
+                            "set": "session.tapped",
+                            "to": "Medium"
+                          }
+                        ]
+                      },
+                      "shape": "medium"
+                    },
+                    {
+                      "type": "button",
+                      "label": "Square",
+                      "onTap": {
+                        "do": [
+                          {
+                            "set": "session.tapped",
+                            "to": "Square"
+                          }
+                        ]
+                      },
+                      "shape": "none"
+                    },
+                    {
+                      "type": "button",
+                      "label": "Ticket",
+                      "onTap": {
+                        "do": [
+                          {
+                            "set": "session.tapped",
+                            "to": "Ticket"
+                          }
+                        ]
+                      },
+                      "shape": "ticket",
+                      "variant": "tonal"
+                    },
+                    {
+                      "type": "button",
+                      "label": "Leaf",
+                      "onTap": {
+                        "do": [
+                          {
+                            "set": "session.tapped",
+                            "to": "Leaf"
+                          }
+                        ]
+                      },
+                      "shape": "leaf",
+                      "variant": "outlined"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Disabled and full width",
+              "children": [
+                {
+                  "type": "button",
+                  "label": "Can't tap this",
+                  "onTap": {
+                    "do": [
+                      {
+                        "set": "session.tapped",
+                        "to": "Can't tap this"
+                      }
+                    ]
+                  },
+                  "disabled": true
+                },
+                {
+                  "type": "button",
+                  "label": "Full width",
+                  "onTap": {
+                    "do": [
+                      {
+                        "set": "session.tapped",
+                        "to": "Full width"
+                      }
+                    ]
+                  },
+                  "fill": "width",
+                  "size": "large"
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Chips and badges",
+              "children": [
+                {
+                  "type": "row",
+                  "spacing": "s",
+                  "children": [
+                    {
+                      "type": "chip",
+                      "label": "Selected",
+                      "selected": true
+                    },
+                    {
+                      "type": "chip",
+                      "label": "Not selected"
+                    },
+                    {
+                      "type": "badge",
+                      "label": "New"
+                    },
+                    {
+                      "type": "badge",
+                      "label": "3",
+                      "color": "accent"
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "spacing": "s",
+                  "align": "center",
+                  "children": [
+                    {
+                      "type": "avatar",
+                      "initials": "MG"
+                    },
+                    {
+                      "type": "avatar",
+                      "initials": "AB",
+                      "color": "teal",
+                      "size": 36
+                    },
+                    {
+                      "type": "avatar",
+                      "initials": "C",
+                      "color": "orange",
+                      "size": 28
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
