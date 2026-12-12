@@ -1,0 +1,1018 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "screen",
+      "depth": {
+        "{returns}": {
+          "item": [
+            "depth"
+          ]
+        },
+        "default": 0
+      },
+      "title": "Media",
+      "subtitle": "Images, video and audio as data: placeholders, blur-up, fits and treatments; players controlled by actions, their state in the store.",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "type": "section",
+              "title": "Posters",
+              "children": [
+                {
+                  "type": "list",
+                  "direction": "row",
+                  "spacing": "m",
+                  "height": 198,
+                  "items": [
+                    {
+                      "type": "image",
+                      "id": "poster1",
+                      "url": "https://picsum.photos/seed/conjure1/400/600",
+                      "thumbnail": "https://picsum.photos/seed/conjure1/16/24",
+                      "placeholder": "raised",
+                      "crossfade": 300,
+                      "width": 132,
+                      "aspect": 0.6667,
+                      "shape": "medium",
+                      "alt": "Poster 1"
+                    },
+                    {
+                      "type": "image",
+                      "id": "poster2",
+                      "url": "https://picsum.photos/seed/conjure2/400/600",
+                      "thumbnail": "https://picsum.photos/seed/conjure2/16/24",
+                      "placeholder": "raised",
+                      "crossfade": 300,
+                      "width": 132,
+                      "aspect": 0.6667,
+                      "shape": "medium",
+                      "alt": "Poster 2"
+                    },
+                    {
+                      "type": "image",
+                      "id": "poster3",
+                      "url": "https://picsum.photos/seed/conjure3/400/600",
+                      "thumbnail": "https://picsum.photos/seed/conjure3/16/24",
+                      "placeholder": "raised",
+                      "crossfade": 300,
+                      "width": 132,
+                      "aspect": 0.6667,
+                      "shape": "medium",
+                      "alt": "Poster 3"
+                    },
+                    {
+                      "type": "image",
+                      "id": "poster4",
+                      "url": "https://picsum.photos/seed/conjure4/400/600",
+                      "thumbnail": "https://picsum.photos/seed/conjure4/16/24",
+                      "placeholder": "raised",
+                      "crossfade": 300,
+                      "width": 132,
+                      "aspect": 0.6667,
+                      "shape": "medium",
+                      "alt": "Poster 4"
+                    },
+                    {
+                      "type": "image",
+                      "id": "poster5",
+                      "url": "https://picsum.photos/seed/conjure5/400/600",
+                      "thumbnail": "https://picsum.photos/seed/conjure5/16/24",
+                      "placeholder": "raised",
+                      "crossfade": 300,
+                      "width": 132,
+                      "aspect": 0.6667,
+                      "shape": "medium",
+                      "alt": "Poster 5"
+                    },
+                    {
+                      "type": "image",
+                      "id": "poster6",
+                      "url": "https://picsum.photos/seed/conjure6/400/600",
+                      "thumbnail": "https://picsum.photos/seed/conjure6/16/24",
+                      "placeholder": "raised",
+                      "crossfade": 300,
+                      "width": 132,
+                      "aspect": 0.6667,
+                      "shape": "medium",
+                      "alt": "Poster 6"
+                    },
+                    {
+                      "type": "image",
+                      "id": "poster7",
+                      "url": "https://picsum.photos/seed/conjure7/400/600",
+                      "thumbnail": "https://picsum.photos/seed/conjure7/16/24",
+                      "placeholder": "raised",
+                      "crossfade": 300,
+                      "width": 132,
+                      "aspect": 0.6667,
+                      "shape": "medium",
+                      "alt": "Poster 7"
+                    },
+                    {
+                      "type": "image",
+                      "id": "poster8",
+                      "url": "https://picsum.photos/seed/conjure8/400/600",
+                      "thumbnail": "https://picsum.photos/seed/conjure8/16/24",
+                      "placeholder": "raised",
+                      "crossfade": 300,
+                      "width": 132,
+                      "aspect": 0.6667,
+                      "shape": "medium",
+                      "alt": "Poster 8"
+                    },
+                    {
+                      "type": "image",
+                      "id": "poster9",
+                      "url": "https://picsum.photos/seed/conjure9/400/600",
+                      "thumbnail": "https://picsum.photos/seed/conjure9/16/24",
+                      "placeholder": "raised",
+                      "crossfade": 300,
+                      "width": 132,
+                      "aspect": 0.6667,
+                      "shape": "medium",
+                      "alt": "Poster 9"
+                    },
+                    {
+                      "type": "image",
+                      "id": "poster10",
+                      "url": "https://picsum.photos/seed/conjure10/400/600",
+                      "thumbnail": "https://picsum.photos/seed/conjure10/16/24",
+                      "placeholder": "raised",
+                      "crossfade": 300,
+                      "width": 132,
+                      "aspect": 0.6667,
+                      "shape": "medium",
+                      "alt": "Poster 10"
+                    },
+                    {
+                      "type": "image",
+                      "id": "poster11",
+                      "url": "https://picsum.photos/seed/conjure11/400/600",
+                      "thumbnail": "https://picsum.photos/seed/conjure11/16/24",
+                      "placeholder": "raised",
+                      "crossfade": 300,
+                      "width": 132,
+                      "aspect": 0.6667,
+                      "shape": "medium",
+                      "alt": "Poster 11"
+                    },
+                    {
+                      "type": "image",
+                      "id": "poster12",
+                      "url": "https://picsum.photos/seed/conjure12/400/600",
+                      "thumbnail": "https://picsum.photos/seed/conjure12/16/24",
+                      "placeholder": "raised",
+                      "crossfade": 300,
+                      "width": 132,
+                      "aspect": 0.6667,
+                      "shape": "medium",
+                      "alt": "Poster 12"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Fit",
+              "children": [
+                {
+                  "type": "row",
+                  "spacing": "m",
+                  "scroll": true,
+                  "children": [
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "align": "center",
+                      "children": [
+                        {
+                          "type": "image",
+                          "url": "https://picsum.photos/seed/conjurefit/600/300",
+                          "fit": "cover",
+                          "width": 92,
+                          "height": 92,
+                          "placeholder": "raised",
+                          "shape": "small",
+                          "crossfade": 200,
+                          "alt": "A landscape, cover"
+                        },
+                        {
+                          "type": "text",
+                          "text": "cover",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "align": "center",
+                      "children": [
+                        {
+                          "type": "image",
+                          "url": "https://picsum.photos/seed/conjurefit/600/300",
+                          "fit": "contain",
+                          "width": 92,
+                          "height": 92,
+                          "placeholder": "raised",
+                          "shape": "small",
+                          "crossfade": 200,
+                          "alt": "A landscape, contain"
+                        },
+                        {
+                          "type": "text",
+                          "text": "contain",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "align": "center",
+                      "children": [
+                        {
+                          "type": "image",
+                          "url": "https://picsum.photos/seed/conjurefit/600/300",
+                          "fit": "fill",
+                          "width": 92,
+                          "height": 92,
+                          "placeholder": "raised",
+                          "shape": "small",
+                          "crossfade": 200,
+                          "alt": "A landscape, fill"
+                        },
+                        {
+                          "type": "text",
+                          "text": "fill",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "align": "center",
+                      "children": [
+                        {
+                          "type": "image",
+                          "url": "https://picsum.photos/seed/conjurefit/600/300",
+                          "fit": "fitWidth",
+                          "width": 92,
+                          "height": 92,
+                          "placeholder": "raised",
+                          "shape": "small",
+                          "crossfade": 200,
+                          "alt": "A landscape, fitWidth"
+                        },
+                        {
+                          "type": "text",
+                          "text": "fitWidth",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "align": "center",
+                      "children": [
+                        {
+                          "type": "image",
+                          "url": "https://picsum.photos/seed/conjurefit/600/300",
+                          "fit": "fitHeight",
+                          "width": 92,
+                          "height": 92,
+                          "placeholder": "raised",
+                          "shape": "small",
+                          "crossfade": 200,
+                          "alt": "A landscape, fitHeight"
+                        },
+                        {
+                          "type": "text",
+                          "text": "fitHeight",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "align": "center",
+                      "children": [
+                        {
+                          "type": "image",
+                          "url": "https://picsum.photos/seed/conjurefit/600/300",
+                          "fit": "none",
+                          "width": 92,
+                          "height": 92,
+                          "placeholder": "raised",
+                          "shape": "small",
+                          "crossfade": 200,
+                          "alt": "A landscape, none"
+                        },
+                        {
+                          "type": "text",
+                          "text": "none",
+                          "style": "caption"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Treatments",
+              "children": [
+                {
+                  "type": "row",
+                  "spacing": "m",
+                  "scroll": true,
+                  "children": [
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "align": "center",
+                      "children": [
+                        {
+                          "width": 92,
+                          "height": 92,
+                          "crossfade": 200,
+                          "type": "image",
+                          "url": "https://picsum.photos/seed/conjureblur/300/300",
+                          "blur": 6,
+                          "placeholder": "raised",
+                          "shape": "small",
+                          "alt": "Blurred"
+                        },
+                        {
+                          "type": "text",
+                          "text": "blur",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "align": "center",
+                      "children": [
+                        {
+                          "width": 92,
+                          "height": 92,
+                          "crossfade": 200,
+                          "type": "image",
+                          "url": "https://picsum.photos/seed/conjureface/300/300",
+                          "shape": "circle",
+                          "placeholder": "raised",
+                          "border": {
+                            "width": 2,
+                            "color": "accent"
+                          },
+                          "alt": "In a circle"
+                        },
+                        {
+                          "type": "text",
+                          "text": "circle",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "align": "center",
+                      "children": [
+                        {
+                          "width": 92,
+                          "height": 92,
+                          "crossfade": 600,
+                          "type": "image",
+                          "url": "https://picsum.photos/seed/conjureslow/300/300",
+                          "placeholder": {
+                            "colors": [
+                              "violet",
+                              "pink"
+                            ],
+                            "angle": 135
+                          },
+                          "shape": "small",
+                          "alt": "Over a gradient"
+                        },
+                        {
+                          "type": "text",
+                          "text": "gradient",
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "align": "center",
+                      "children": [
+                        {
+                          "width": 92,
+                          "height": 92,
+                          "crossfade": 200,
+                          "type": "image",
+                          "url": "https://example.invalid/missing.jpg",
+                          "placeholder": "raised",
+                          "shape": "small",
+                          "alt": "Broken",
+                          "error": {
+                            "type": "box",
+                            "fill": true,
+                            "contentAlign": "center",
+                            "background": "danger/20",
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "No image",
+                                "style": "caption",
+                                "color": "danger"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "error",
+                          "style": "caption"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "Video",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "card",
+                              "children": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "type": "video",
+                                      "id": "trailer",
+                                      "url": "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+                                      "poster": "https://storage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg",
+                                      "state": "media.trailer",
+                                      "placeholder": "raised",
+                                      "shape": "medium",
+                                      "fill": "width",
+                                      "aspect": 1.7778,
+                                      "alt": "Big Buck Bunny"
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "progress",
+                                          "height": 4,
+                                          "fill": "width",
+                                          "color": "accent",
+                                          "track": "line",
+                                          "value": {
+                                            "{returns}": {
+                                              "from": [
+                                                "media",
+                                                "trailer",
+                                                "progress"
+                                              ]
+                                            },
+                                            "default": 0
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "fill": "width",
+                                          "arrange": "spaceBetween",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "style": "code",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "media",
+                                                                  "trailer",
+                                                                  "elapsed"
+                                                                ]
+                                                              },
+                                                              "default": "0:00"
+                                                            },
+                                                            " / ",
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "media",
+                                                                  "trailer",
+                                                                  "total"
+                                                                ]
+                                                              },
+                                                              "default": "–"
+                                                            }
+                                                          ]
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "style": "caption",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "either": [
+                                                            {
+                                                              "condition": {
+                                                                "{returns}": {
+                                                                  "comparison": {
+                                                                    "equal": {
+                                                                      "first_operand": {
+                                                                        "{returns}": {
+                                                                          "from": [
+                                                                            "media",
+                                                                            "trailer",
+                                                                            "buffering"
+                                                                          ]
+                                                                        },
+                                                                        "default": false
+                                                                      },
+                                                                      "second_operand": true
+                                                                    }
+                                                                  }
+                                                                }
+                                                              },
+                                                              "value": "Buffering…"
+                                                            },
+                                                            {
+                                                              "value": {
+                                                                "{returns}": {
+                                                                  "either": [
+                                                                    {
+                                                                      "condition": {
+                                                                        "{returns}": {
+                                                                          "comparison": {
+                                                                            "equal": {
+                                                                              "first_operand": {
+                                                                                "{returns}": {
+                                                                                  "from": [
+                                                                                    "media",
+                                                                                    "trailer",
+                                                                                    "ended"
+                                                                                  ]
+                                                                                },
+                                                                                "default": false
+                                                                              },
+                                                                              "second_operand": true
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      },
+                                                                      "value": "Ended"
+                                                                    },
+                                                                    {
+                                                                      "value": ""
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              }
+                                                            }
+                                                          ]
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "spacing": "s",
+                                          "scroll": true,
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "button",
+                                                      "variant": "filled",
+                                                      "size": "small",
+                                                      "label": {
+                                                        "{returns}": {
+                                                          "either": [
+                                                            {
+                                                              "condition": {
+                                                                "{returns}": {
+                                                                  "comparison": {
+                                                                    "equal": {
+                                                                      "first_operand": {
+                                                                        "{returns}": {
+                                                                          "from": [
+                                                                            "media",
+                                                                            "trailer",
+                                                                            "playing"
+                                                                          ]
+                                                                        },
+                                                                        "default": false
+                                                                      },
+                                                                      "second_operand": true
+                                                                    }
+                                                                  }
+                                                                }
+                                                              },
+                                                              "value": "Pause"
+                                                            },
+                                                            {
+                                                              "value": "Play"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "onTap": {
+                                                        "do": [
+                                                          {
+                                                            "media": "toggle",
+                                                            "id": "trailer"
+                                                          }
+                                                        ]
+                                                      }
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "type": "button",
+                                                  "variant": "tonal",
+                                                  "size": "small",
+                                                  "label": "Restart",
+                                                  "onTap": {
+                                                    "do": [
+                                                      {
+                                                        "media": "seek",
+                                                        "id": "trailer",
+                                                        "to": 0
+                                                      },
+                                                      {
+                                                        "media": "play",
+                                                        "id": "trailer"
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                {
+                                                  "type": "button",
+                                                  "variant": "tonal",
+                                                  "size": "small",
+                                                  "label": "Skip to 5:00",
+                                                  "onTap": {
+                                                    "do": [
+                                                      {
+                                                        "media": "seek",
+                                                        "id": "trailer",
+                                                        "to": 300
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                {
+                                                  "type": "button",
+                                                  "variant": "tonal",
+                                                  "size": "small",
+                                                  "label": "Mute",
+                                                  "onTap": {
+                                                    "do": [
+                                                      {
+                                                        "media": "mute",
+                                                        "id": "trailer"
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                {
+                                                  "type": "button",
+                                                  "variant": "tonal",
+                                                  "size": "small",
+                                                  "label": "Unmute",
+                                                  "onTap": {
+                                                    "do": [
+                                                      {
+                                                        "media": "unmute",
+                                                        "id": "trailer"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "Audio",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "card",
+                              "title": "SoundHelix, Song 1",
+                              "children": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "type": "audio",
+                                      "id": "song",
+                                      "url": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+                                      "state": "media.song"
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "progress",
+                                          "height": 4,
+                                          "fill": "width",
+                                          "color": "accent",
+                                          "track": "line",
+                                          "value": {
+                                            "{returns}": {
+                                              "from": [
+                                                "media",
+                                                "song",
+                                                "progress"
+                                              ]
+                                            },
+                                            "default": 0
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "fill": "width",
+                                          "arrange": "spaceBetween",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "style": "code",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "media",
+                                                                  "song",
+                                                                  "elapsed"
+                                                                ]
+                                                              },
+                                                              "default": "0:00"
+                                                            },
+                                                            " / ",
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "media",
+                                                                  "song",
+                                                                  "total"
+                                                                ]
+                                                              },
+                                                              "default": "–"
+                                                            }
+                                                          ]
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "style": "caption",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "either": [
+                                                            {
+                                                              "condition": {
+                                                                "{returns}": {
+                                                                  "comparison": {
+                                                                    "equal": {
+                                                                      "first_operand": {
+                                                                        "{returns}": {
+                                                                          "from": [
+                                                                            "media",
+                                                                            "song",
+                                                                            "buffering"
+                                                                          ]
+                                                                        },
+                                                                        "default": false
+                                                                      },
+                                                                      "second_operand": true
+                                                                    }
+                                                                  }
+                                                                }
+                                                              },
+                                                              "value": "Buffering…"
+                                                            },
+                                                            {
+                                                              "value": {
+                                                                "{returns}": {
+                                                                  "either": [
+                                                                    {
+                                                                      "condition": {
+                                                                        "{returns}": {
+                                                                          "comparison": {
+                                                                            "equal": {
+                                                                              "first_operand": {
+                                                                                "{returns}": {
+                                                                                  "from": [
+                                                                                    "media",
+                                                                                    "song",
+                                                                                    "ended"
+                                                                                  ]
+                                                                                },
+                                                                                "default": false
+                                                                              },
+                                                                              "second_operand": true
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      },
+                                                                      "value": "Ended"
+                                                                    },
+                                                                    {
+                                                                      "value": ""
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              }
+                                                            }
+                                                          ]
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "spacing": "s",
+                                          "scroll": true,
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "button",
+                                                      "variant": "filled",
+                                                      "size": "small",
+                                                      "label": {
+                                                        "{returns}": {
+                                                          "either": [
+                                                            {
+                                                              "condition": {
+                                                                "{returns}": {
+                                                                  "comparison": {
+                                                                    "equal": {
+                                                                      "first_operand": {
+                                                                        "{returns}": {
+                                                                          "from": [
+                                                                            "media",
+                                                                            "song",
+                                                                            "playing"
+                                                                          ]
+                                                                        },
+                                                                        "default": false
+                                                                      },
+                                                                      "second_operand": true
+                                                                    }
+                                                                  }
+                                                                }
+                                                              },
+                                                              "value": "Pause"
+                                                            },
+                                                            {
+                                                              "value": "Play"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "onTap": {
+                                                        "do": [
+                                                          {
+                                                            "media": "toggle",
+                                                            "id": "song"
+                                                          }
+                                                        ]
+                                                      }
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "type": "button",
+                                                  "variant": "tonal",
+                                                  "size": "small",
+                                                  "label": "Restart",
+                                                  "onTap": {
+                                                    "do": [
+                                                      {
+                                                        "media": "seek",
+                                                        "id": "song",
+                                                        "to": 0
+                                                      },
+                                                      {
+                                                        "media": "play",
+                                                        "id": "song"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- For images, video and audio from the network. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application android:label="Conjure" android:theme="@android:style/Theme.Material.NoActionBar">
         <activity android:name=".android.MainActivity" android:exported="true">
             <intent-filter>

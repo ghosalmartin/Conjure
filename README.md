@@ -220,6 +220,7 @@ All of them take:
 - the palette and its opacities;
 - navigation: every transition, sheets, dialogs, deep links and the stack;
 - canvas: shapes, a chart and a donut from data, a clock and a flower from `repeat`, and SVG paths;
+- media: posters in a lazy row with blur-up, every fit and treatment, and a video and an audio driven by actions, showing their progress from the store;
 - persistence: an accent colour that survives a restart, along with where you were;
 - events: the live log of everything tracked, newest first.
 
