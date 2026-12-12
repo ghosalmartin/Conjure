@@ -332,6 +332,9 @@ private fun Map<*, *>.modifier(): Modifier {
     node.number("aspect")?.let { m = m.aspectRatio(it.toFloat()) }
     insets(node["insets"])?.let { m = m.windowInsetsPadding(it) }
     m = m.moving(visual, carried)
+    // Dragging and swiping move it, shadow, shape, background and all, so they come before them; see Gestures.
+    val gestures = carried?.values.orEmpty()
+    m = m.gestures(gestures, pending?.element ?: node, visual.disabled)
     val shape = look.shape(node["shape"], visual.corners?.value ?: node["corners"])
     // A shadow is an elevation, or {elevation, color} for a shadow that shows on dark backgrounds too.
     val shadow = node["shadow"]
@@ -354,8 +357,6 @@ private fun Map<*, *>.modifier(): Modifier {
     val tracked = pending?.tracked.orEmpty()
     m = m.tracking(tracked)
     m = m.accessible(node)
-    val gestures = carried?.values.orEmpty()
-    m = m.gestures(gestures, pending?.element ?: node, visual.disabled)
     val held = if (visual.disabled) null else gestures["onLongPress"]
     val twice = if (visual.disabled) null else gestures["onDoubleTap"]
     m = m.then(Modifier.component(node, pending?.target, element, action, tracked, interactions, held, twice))
