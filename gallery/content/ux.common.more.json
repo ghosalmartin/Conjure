@@ -1,0 +1,89 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "screen",
+      "depth": {
+        "{returns}": {
+          "item": [
+            "depth"
+          ]
+        },
+        "default": 0
+      },
+      "title": "More",
+      "subtitle": "Every screen has a link; these open by theirs.",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "type": "section",
+              "title": "Screens",
+              "children": [
+                {
+                  "type": "navRow",
+                  "title": "Events",
+                  "detail": "Everything tracked, live",
+                  "onTap": {
+                    "do": [
+                      {
+                        "open": "events"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "navRow",
+                  "title": "Network",
+                  "detail": "Requests, remote routes and a WebSocket",
+                  "onTap": {
+                    "do": [
+                      {
+                        "open": "network"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "navRow",
+                  "title": "Media",
+                  "detail": "Images, video and audio",
+                  "onTap": {
+                    "do": [
+                      {
+                        "open": "media"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "navRow",
+                  "title": "Forms",
+                  "detail": "Inputs, validation and focus",
+                  "onTap": {
+                    "do": [
+                      {
+                        "open": "forms"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "navRow",
+                  "title": "Platform",
+                  "detail": "Share, links, notifications and the device",
+                  "onTap": {
+                    "do": [
+                      {
+                        "open": "platform"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

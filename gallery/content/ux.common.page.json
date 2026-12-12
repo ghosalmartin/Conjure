@@ -56,9 +56,8 @@
                   "onTap": {
                     "do": [
                       {
-                        "push": "page",
+                        "open": "page/Another",
                         "with": {
-                          "title": "Another",
                           "how": "slide"
                         },
                         "transition": "slide"

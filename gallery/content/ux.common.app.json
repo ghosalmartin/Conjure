@@ -235,9 +235,9 @@
                         {
                           "{returns}": {
                             "object": {
-                              "id": "events",
-                              "label": "Events",
-                              "glyph": "≡",
+                              "id": "more",
+                              "label": "More",
+                              "glyph": "⋯",
                               "selected": {
                                 "{returns}": {
                                   "comparison": {
@@ -250,7 +250,7 @@
                                           ]
                                         }
                                       },
-                                      "second_operand": "events"
+                                      "second_operand": "more"
                                     }
                                   }
                                 }
@@ -258,7 +258,7 @@
                               "onTap": {
                                 "do": [
                                   {
-                                    "open": "tab/events"
+                                    "open": "tab/more"
                                   }
                                 ]
                               }

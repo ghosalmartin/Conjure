@@ -19,7 +19,9 @@
     {
       "path": "colour/{name}",
       "screen": "swatch",
-      "stack": ["tab/colours"]
+      "stack": [
+        "tab/colours"
+      ]
     },
     {
       "path": "page/{title}",
@@ -46,7 +48,10 @@
       "guard": {
         "if": {
           "{returns}": {
-            "from": ["session", "unlocked"]
+            "from": [
+              "session",
+              "unlocked"
+            ]
           },
           "default": false
         },

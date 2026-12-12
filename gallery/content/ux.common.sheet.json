@@ -57,9 +57,8 @@
                     "dismiss": true
                   },
                   {
-                    "push": "page",
+                    "open": "page/From%20a%20sheet",
                     "with": {
-                      "title": "From a sheet",
                       "how": "slideUp"
                     },
                     "transition": "slideUp"
