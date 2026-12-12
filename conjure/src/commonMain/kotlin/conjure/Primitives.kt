@@ -165,9 +165,10 @@ private fun LazyList(node: Map<*, *>) {
     val each = node["each"]?.toString()
     val look = LocalLook.current
     val lineage = LocalLineage.current
-    // Components marked `inline` give up their children to this list, so they are drawn lazily too; see Inline.
-    val inlining = each == null && node["onItemTap"] == null
-    val laid = remember(node["items"], look, lineage, inlining) {
+    // Components marked `inline` give up their children to this list, so they are drawn lazily too, in a column only,
+    // as that is how a component lays out its children; see Inline.
+    val inlining = each == null && node["onItemTap"] == null && node["direction"].let { it == null || it == "column" }
+    val laid = remember(node["items"], look, lineage, inlining, node["spacing"]) {
         val flat = flatten(node["items"])
         if (inlining) inlined(flat, look, lineage, node["spacing"]) else Laid(flat, null)
     }
@@ -181,7 +182,7 @@ private fun LazyList(node: Map<*, *>) {
             }
         }
     }
-    val ids = remember(items) { items.map { (it as? Map<*, *>)?.get("id") } }
+    val ids = remember(items) { items.map(::listKey) }
     // An element with an `id` keeps its place as others come and go, so it isn't drawn again; one without is known
     // by its position. If two share an id, every element is known by its position.
     val unique = remember(ids) { ids.filterNotNull().let { it.toSet().size == it.size } }
@@ -215,7 +216,7 @@ private fun LazyList(node: Map<*, *>) {
         } else null
         val item = ListItem(index, context)
         val swipes = (items[index] as? Map<*, *>)?.let { if ("dismissible" in it) it["dismissible"] else null } ?: dismissible
-        Dismissible(swipes, items[index], extra) { outer ->
+        Within(items[index]) { Dismissible(swipes, items[index], extra) { outer ->
             if (!sized) CompositionLocalProvider(LocalSlot provides InLazy(outer), LocalPending provides pending, LocalListItem provides item, LocalCarried provides null, LocalStagger provides Stagger(start, index)) { Render(child) }
             else {
                 var cell: Modifier = outer
@@ -224,7 +225,7 @@ private fun LazyList(node: Map<*, *>) {
                 cellAspect?.let { cell = cell.fillMaxWidth().aspectRatio(it.toFloat()) }
                 Box(cell) { CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides pending, LocalListItem provides item, LocalCarried provides null, LocalStagger provides Stagger(start, index)) { Render(child) } }
             }
-        }
+        } }
     }
 
     when (node["direction"]) {
