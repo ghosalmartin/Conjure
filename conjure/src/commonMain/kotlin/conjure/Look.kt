@@ -53,6 +53,9 @@ public class Look(internal val theme: Map<*, *>) {
     private val typography = theme["typography"] as? Map<*, *> ?: emptyMap<Any, Any>()
     private val transitions = theme["transitions"] as? Map<*, *> ?: emptyMap<Any, Any>()
 
+    /** The theme's `components`, by type, for [styled]. */
+    internal val styles: Map<String, List<Style>> by lazy { styles(theme["components"]) }
+
     /** Named transitions, for navigation: see [Navigator]. */
     internal fun transitions(): Map<*, *> = transitions
 

@@ -38,6 +38,8 @@ class ThemesTest {
         val notInOrder = listOf(mapOf("type" to "hero"), mapOf("type" to "card"))
         assertEquals("inverse", look.styled("button", mapOf("type" to "button"), notInOrder)["variant"])
         assertEquals("medium", look.styled("button", mapOf("type" to "button"), notInOrder)["size"], "card hero needs card outside hero")
+        assertEquals(listOf(emptyList(), listOf("hero"), listOf("card", "hero")), look.styles.getValue("button").map { it.ancestors }, "read once, by type, shorter first")
+        assertEquals(mapOf("type" to "text"), look.styled("text", mapOf("type" to "text"), inHero), "a type no selector ends in is left as it is")
     }
 
     @Test

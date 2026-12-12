@@ -31,8 +31,13 @@ internal class Themes(private val all: Map<*, *>, private val platform: String) 
     fun named(current: String?, dark: Boolean): String? =
         if (current != SYSTEM) current else (all[SYSTEM] as? Map<*, *>)?.get(if (dark) "dark" else "light")?.toString()
 
-    /** The look with [name] over the platform's, or the platform's when [name] is null. */
-    fun look(name: String?): Look = Look(theme(name))
+    private val looks = HashMap<String?, Look>()
+
+    /**
+     * The look with [name] over the platform's, or the platform's when [name] is null: made once for each name, as
+     * every component with a `theme`, and every element of a list inlined from one, asks for it again.
+     */
+    fun look(name: String?): Look = looks.getOrPut(name) { Look(theme(name)) }
 
     fun theme(name: String?): Map<*, *> {
         val base = deepMerged(all["common"] as? Map<*, *> ?: emptyMap<Any, Any>(), all[platform] as? Map<*, *> ?: emptyMap<Any, Any>())
@@ -69,16 +74,39 @@ internal fun Themed(name: String, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalLook provides look) { content() }
 }
 
+/** A selector in a theme's `components`: the types a component must be inside, in order, and the values it gives. */
+internal class Style(val ancestors: List<String>, val values: Map<*, *>)
+
+/**
+ * A theme's `components`, by the type each selector ends in, the shorter selectors first, so the longer win. Read once
+ * for each look, as every component drawn looks its type up here.
+ */
+internal fun styles(components: Any?): Map<String, List<Style>> {
+    val all = components as? Map<*, *> ?: return emptyMap()
+    val out = HashMap<String, MutableList<Style>>()
+    for ((selector, values) in all) {
+        if (values !is Map<*, *>) continue
+        val parts = selector.toString().split(' ').filter(String::isNotBlank)
+        val type = parts.lastOrNull() ?: continue
+        out.getOrPut(type) { ArrayList() } += Style(parts.dropLast(1), values)
+    }
+    for (list in out.values) list.sortBy { it.ancestors.size }
+    return out
+}
+
 /** [node] with the values the look's `components` give a component of [type] where it is, under its own. */
 internal fun Look.styled(type: String, node: Map<*, *>, lineage: List<Map<String, Any?>>): Map<*, *> {
-    val styles = theme["components"] as? Map<*, *> ?: return node
-    val ancestors = lineage.map { it["type"]?.toString() }
-    val matching = styles.entries
-        .mapNotNull { (selector, values) -> (values as? Map<*, *>)?.let { selector.toString().split(' ').filter(String::isNotBlank) to it } }
-        .filter { (parts, _) -> parts.lastOrNull() == type && inOrder(parts.dropLast(1), ancestors) }
-        .sortedBy { (parts, _) -> parts.size }
-    if (matching.isEmpty()) return node
-    return matching.fold(emptyMap<Any?, Any?>()) { values, (_, more) -> values + more } + node
+    val candidates = styles[type] ?: return node
+    var ancestors: List<String?>? = null
+    var values: Map<Any?, Any?>? = null
+    for (style in candidates) {
+        if (style.ancestors.isNotEmpty()) {
+            val types = ancestors ?: lineage.map { it["type"]?.toString() }.also { ancestors = it }
+            if (!inOrder(style.ancestors, types)) continue
+        }
+        values = (values ?: emptyMap()) + style.values
+    }
+    return if (values == null) node else values + node
 }
 
 /** Whether [wanted] all appear in [ancestors], in that order, not necessarily next to each other. */
