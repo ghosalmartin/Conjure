@@ -131,6 +131,7 @@ internal val primitives: Map<String, Renderer> = mapOf<String, Renderer>(
     "image" to { node -> ContentImage(node) },
     "video" to { node -> Video(node) },
     "audio" to { node -> Audio(node) },
+    "animation" to { node -> LottieAnimation(node) },
     "crossfade" to { node ->
         // What is drawn for each key, so the one going out keeps drawing what it drew.
         val drawn = remember { HashMap<Any?, Any?>() }

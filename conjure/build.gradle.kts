@@ -34,6 +34,8 @@ kotlin {
             implementation("io.ktor:ktor-client-websockets:3.6.2")
             // Lifecycle, for app.foreground and app.background; Compose UI brings it already.
             implementation("org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:2.9.6")
+            // Lottie animations, for the `animation` primitive.
+            implementation("io.github.alexzhirkevich:compottie:2.4.0")
         }
         androidMain.dependencies {
             // For asking for the notification permission from the activity.

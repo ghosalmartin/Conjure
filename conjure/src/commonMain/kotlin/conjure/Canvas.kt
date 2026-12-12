@@ -44,13 +44,15 @@ import androidx.compose.ui.text.rememberTextMeasurer
  * Positions and sizes are dp, or strings such as "50%": of the canvas's width for x and widths, its height for y and
  * heights, and the smaller of the two for radii. Every command takes `fill`, a colour or {colors, direction}, or
  * `stroke`, {width, color, cap: "round", "square" or "butt", dash: [on, off]}, and `alpha`. Lists in `draw` are
- * flattened and nulls dropped, so commands can be put together with expressions.
+ * flattened and nulls dropped, so commands can be put together with expressions. Commands can `animate`, and paths,
+ * points and lines can be `trim`med; see Animation.
  */
 @Composable
 internal fun ContentCanvas(node: Map<*, *>, modifier: Modifier) {
     val look = LocalLook.current
     val measurer = rememberTextMeasurer()
-    val commands = remember(node["draw"]) { flattened(node["draw"]) }
+    // Commands with `animate` move their numbers; see Animation.
+    val commands = moving(remember(node["draw"]) { flattened(node["draw"]) })
     Canvas(modifier) { for (command in commands) draw(command, look, measurer) }
 }
 
@@ -84,21 +86,21 @@ private fun DrawScope.draw(c: Map<*, *>, look: Look, measurer: TextMeasurer) {
         }
         "circle" -> drawCircle(brush, r(c["radius"] ?: "50%"), Offset(x(c["x"] ?: "50%"), y(c["y"] ?: "50%")), alpha = alpha, style = style)
         "oval" -> drawOval(brush, Offset(x(c["x"]), y(c["y"])), Size(x(c["width"] ?: "100%"), y(c["height"] ?: "100%")), alpha = alpha, style = style)
-        "line" -> drawLine(brush, point(c["from"]), point(c["to"]), (style as? Stroke)?.width ?: density, (style as? Stroke)?.cap ?: StrokeCap.Butt, (style as? Stroke)?.pathEffect, alpha)
+        "line" -> drawLine(brush, point(c["from"]), point(c["to"]).let { end -> (c["trim"] as? Number)?.toFloat()?.let { t -> point(c["from"]) + (end - point(c["from"])) * t.coerceIn(0f, 1f) } ?: end }, (style as? Stroke)?.width ?: density, (style as? Stroke)?.cap ?: StrokeCap.Butt, (style as? Stroke)?.pathEffect, alpha)
         "points" -> {
             val points = (c["points"] as? List<*>).orEmpty().map { point(it) }
-            if (points.size >= 2) drawPath(Path().apply {
+            if (points.size >= 2) drawPath(trimmed(Path().apply {
                 moveTo(points[0].x, points[0].y)
                 for (p in points.drop(1)) lineTo(p.x, p.y)
                 if (c["closed"] == true) close()
-            }, brush, alpha, style)
+            }, c["trim"]), brush, alpha, style)
         }
         "arc" -> drawArc(
             brush, (c["start"] as? Number)?.toFloat() ?: 0f, (c["sweep"] as? Number)?.toFloat() ?: 360f, c["center"] == true,
             Offset(x(c["x"]), y(c["y"])), Size(x(c["width"] ?: "100%"), y(c["height"] ?: "100%")), alpha, style,
         )
         "path" -> {
-            val path = runCatching { PathParser().parsePathString(c["d"]?.toString().orEmpty()).toPath() }.getOrNull() ?: return
+            val path = runCatching { PathParser().parsePathString(c["d"]?.toString().orEmpty()).toPath() }.getOrNull()?.let { trimmed(it, c["trim"]) } ?: return
             val box = c["viewBox"] as? List<*>
             val bw = (box?.getOrNull(0) as? Number)?.toFloat()
             val bh = (box?.getOrNull(1) as? Number)?.toFloat()
