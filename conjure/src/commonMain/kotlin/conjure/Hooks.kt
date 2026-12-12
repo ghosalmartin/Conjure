@@ -69,6 +69,11 @@ public class Spellbook(
     /** What every event carries about where it happened, which the app gives: device, OS, app version, locale... */
     public var device: Map<String, Any?> = emptyMap()
 
+    /** What `haptic` steps make the device do; the platform's haptic feedback unless the app gives its own. */
+    public var haptics: Haptics? = null
+
+    internal var feedback: Haptics = Haptics.None
+
     /** This run of the app, for events to say which run they belong to. */
     public val session: String = randomId()
 
@@ -146,7 +151,7 @@ public fun SpellbookProvider(spellbook: Spellbook, platform: String, debug: Bool
         val look = remember(themes, current) { themes.look(current) }
         DeviceTraits()
         Box(Modifier.fillMaxSize()) {
-            CompositionLocalProvider(LocalLook provides look, LocalThemes provides themes) { MotionPreferences(spellbook) { content() } }
+            CompositionLocalProvider(LocalLook provides look, LocalThemes provides themes) { MotionPreferences(spellbook) { PlatformHaptics(spellbook); content() } }
             if (inspector != null) InspectorSheet(inspector)
         }
     }
@@ -179,8 +184,14 @@ public fun rememberWrite(): (path: String, value: Any?) -> Unit {
 }
 
 @OptIn(ExperimentalFoundationApi::class)
-internal fun Modifier.clickable(onClick: () -> Unit, onLongClick: (() -> Unit)?, onClickLabel: String? = null, interactions: MutableInteractionSource? = null): Modifier =
-    if (interactions == null) combinedClickable(onClickLabel = onClickLabel, onClick = onClick, onLongClick = onLongClick)
-    else combinedClickable(interactions, null, onClickLabel = onClickLabel, onClick = onClick, onLongClick = onLongClick)
+internal fun Modifier.clickable(
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
+    onClickLabel: String? = null,
+    interactions: MutableInteractionSource? = null,
+    onDoubleClick: (() -> Unit)? = null,
+): Modifier =
+    if (interactions == null) combinedClickable(onClickLabel = onClickLabel, onClick = onClick, onLongClick = onLongClick, onDoubleClick = onDoubleClick)
+    else combinedClickable(interactions, null, onClickLabel = onClickLabel, onClick = onClick, onLongClick = onLongClick, onDoubleClick = onDoubleClick)
 
 

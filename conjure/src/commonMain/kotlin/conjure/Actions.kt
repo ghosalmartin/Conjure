@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -27,6 +28,8 @@ import spellbook.reactive.Computed
  * - Forms and focus: `submit`, `reset`, `focus` and `blur`; see Forms.
  * - The platform's: `share`, `copy`, `openUrl`, `notifications`, `notify` and `cancelNotification`; see [Host].
  * - An app's own, from [Spellbook.steps]; see [StepHandler].
+ * - `{"haptic": "light"}` makes the device respond: "light", "medium", "heavy", "selection", "success" or "warning".
+ * - `{"wait": 800}` waits that many milliseconds before the steps after it.
  *
  * Any step may have an `if`: it is done only if that computes to true.
  *

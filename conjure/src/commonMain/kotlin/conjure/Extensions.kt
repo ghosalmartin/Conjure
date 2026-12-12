@@ -95,6 +95,8 @@ internal val builtInSteps: Map<String, StepHandler> = buildMap {
         reactive.send(url, step["message"])
     })
     put("media", StepHandler { step, _ -> media(step) })
+    put("haptic", StepHandler { step, _ -> (haptics ?: feedback).perform(step["haptic"].toString()) })
+    put("wait", StepHandler { step, _ -> (step["wait"] as? Number)?.toLong()?.let { kotlinx.coroutines.delay(it) } })
     for (name in listOf("submit", "reset", "focus", "blur")) put(name, StepHandler { step, _ -> formStep(step) })
     for (name in NAVIGATION_STEPS) put(name, StepHandler { step, _ -> navigate(step) })
     putAll(platformSteps)

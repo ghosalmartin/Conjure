@@ -128,7 +128,8 @@ internal fun Navigator(node: Map<*, *>) {
                     visible = true,
                     enter = if (sheet) slideInVertically { it } + fadeIn() else scaleIn(initialScale = 0.9f) + fadeIn(),
                 ) {
-                    Box(Modifier.clickable(remember { MutableInteractionSource() }, null) {}) {
+                    // A sheet follows a drag down, and goes back if let go far or fast enough.
+                    Box((if (sheet) Modifier.dragToDismiss { perform(mapOf("back" to true), null) } else Modifier).clickable(remember { MutableInteractionSource() }, null) {}) {
                         CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null, LocalScreen provides overlay["screen"]) {
                             Render(drawn(overlay) + mapOf("presented" to present(overlay), "depth" to baseIndex + 2 + i))
                         }

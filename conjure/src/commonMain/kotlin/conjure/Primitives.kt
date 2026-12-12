@@ -311,7 +311,11 @@ private fun Map<*, *>.modifier(): Modifier {
     val tracked = pending?.tracked.orEmpty()
     m = m.tracking(tracked)
     m = m.accessible(node)
-    m = m.then(Modifier.component(node, pending?.target, element, action, tracked, interactions))
+    val gestures = carried?.values.orEmpty()
+    m = m.gestures(gestures, pending?.element ?: node, visual.disabled)
+    val held = if (visual.disabled) null else gestures["onLongPress"]
+    val twice = if (visual.disabled) null else gestures["onDoubleTap"]
+    m = m.then(Modifier.component(node, pending?.target, element, action, tracked, interactions, held, twice))
     if (interactions != null) m = m.hoverable(interactions).pressable(interactions, action == null)
     return m.padding(look.padding(node["padding"]))
 }
@@ -387,7 +391,7 @@ private fun arrangement(node: Map<*, *>, look: Look): Arrangement.HorizontalOrVe
  * Makes a drawn component respond as content says: a tap performs [action] with [element] as `item`, and in debug
  * builds a long press shows what is behind it: [target]'s route, the component, and what its template computes to.
  */
-private fun Modifier.component(node: Map<*, *>, target: Target?, element: Any?, action: Any?, tracked: List<Tracked> = emptyList(), interactions: MutableInteractionSource? = null): Modifier = composed {
+private fun Modifier.component(node: Map<*, *>, target: Target?, element: Any?, action: Any?, tracked: List<Tracked> = emptyList(), interactions: MutableInteractionSource? = null, held: Any? = null, twice: Any? = null): Modifier = composed {
     val perform = rememberPerform()
     val emit = rememberEmit()
     val screen = LocalScreen.current
@@ -400,7 +404,9 @@ private fun Modifier.component(node: Map<*, *>, target: Target?, element: Any?, 
         else -> null
     }
     val inspectable = inspector != null && (own != null || target != null)
-    if (action == null && !inspectable) this
+    // A long press or double tap performs its action with what was pressed as `item`, as a tap does.
+    val pressedOn = element ?: node
+    if (action == null && held == null && twice == null && !inspectable) this
     else clickable(
         onClickLabel = Accessible.of(node).hint,
         interactions = interactions,
@@ -410,7 +416,10 @@ private fun Modifier.component(node: Map<*, *>, target: Target?, element: Any?, 
                 perform(action, element)
             }
         },
-        onLongClick = if (inspectable) {
+        onDoubleClick = twice?.let { { tapped(emit, tappedIn, it, screen, node, pressedOn); perform(it, pressedOn) } },
+        onLongClick = if (held != null) {
+            { tapped(emit, tappedIn, held, screen, node, pressedOn); perform(held, pressedOn) }
+        } else if (inspectable) {
             { if (own != null) inspector!!.show(own, node, null) else inspector!!.show(target!!.route, target.value, target.element) }
         } else null,
     )
