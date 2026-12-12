@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +35,8 @@ import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.flow.first
 import spellbook.reactive.Computed
 import spellbook.reactive.Route
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /*
  * Navigation, kept in the store as data:
@@ -58,11 +61,21 @@ import spellbook.reactive.Route
 
 internal val STACK: Route = listOf("session", "stack")
 internal val TAB: Route = listOf("session", "tab")
-private val SCREEN: Route = listOf("session", "screen")
+internal val SCREEN: Route = listOf("session", "screen")
 private val WITH: Route = listOf("session", "with")
 
 /** Performs one navigation step, if [step] is one; false if it isn't. */
 internal suspend fun Spellbook.navigate(step: Map<*, *>): Boolean {
+    val before = read(SCREEN)
+    val kind = NAVIGATION_STEPS.firstOrNull { it in step } ?: return false
+    if (!move(step)) return false
+    emit("navigate", mapOf("step" to kind, "screen" to read(SCREEN), "from" to before))
+    return true
+}
+
+private val NAVIGATION_STEPS = listOf("push", "replace", "back", "dismiss", "popTo", "root", "tab", "open")
+
+private suspend fun Spellbook.move(step: Map<*, *>): Boolean {
     val stack = entries()
     val next: List<Map<String, Any?>> = when {
         "push" in step -> stack + entry(step["push"], step)
@@ -116,6 +129,9 @@ internal suspend fun Spellbook.read(route: Route): Any? =
 private suspend fun Spellbook.entries(): List<Map<String, Any?>> =
     (read(STACK) as? List<*>).orEmpty().filterIsInstance<Map<*, *>>().map { it as Map<String, Any?> }
 
+private fun screenValues(entry: Map<*, *>, presented: Any?): Map<String, Any?> =
+    mapOf("screen" to entry["screen"], "presented" to (presented ?: "screen"), "with" to entry["with"])
+
 /** What is drawn for an entry: the component of its screen's name, its arguments as its values. */
 private fun drawn(entry: Map<*, *>): Map<*, *> = ((entry["with"] as? Map<*, *>).orEmpty()) + ("type" to entry["screen"])
 
@@ -139,6 +155,16 @@ internal fun Navigator(node: Map<*, *>) {
     val base = if (baseIndex >= 0) Shown(baseIndex + 1, stack[baseIndex], tab) else Shown(0, mapOf("screen" to tab), tab)
     val overlays = stack.drop(baseIndex + 1)
 
+    // What is on top, shown and then hidden, as events.
+    val emit = rememberEmit()
+    val top = stack.lastOrNull() ?: mapOf("screen" to tab)
+    val showing = remember { arrayOfNulls<Pair<Map<*, *>, TimeMark>>(1) }
+    if (tab != null) LaunchedEffect(stack.size, top) {
+        showing[0]?.let { (entry, since) -> emit("screen.hidden", screenValues(entry, present(entry)) + ("shownFor" to since.elapsedNow().inWholeMilliseconds)) }
+        emit("screen.shown", screenValues(top, present(top)) + ("depth" to stack.size))
+        showing[0] = top to TimeSource.Monotonic.markNow()
+    }
+
     Box(node.modifierFor()) {
         if (tab != null || base.depth > 0) AnimatedContent(
             base,
@@ -154,7 +180,7 @@ internal fun Navigator(node: Map<*, *>) {
             },
         ) { shown ->
             Box(Modifier.fillMaxSize()) {
-                CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null) { Render(drawn(shown.entry) + ("depth" to shown.depth)) }
+                CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null, LocalScreen provides shown.entry["screen"]) { Render(drawn(shown.entry) + ("depth" to shown.depth)) }
             }
         }
         for ((i, overlay) in overlays.withIndex()) {
@@ -169,7 +195,7 @@ internal fun Navigator(node: Map<*, *>) {
                     enter = if (sheet) slideInVertically { it } + fadeIn() else scaleIn(initialScale = 0.9f) + fadeIn(),
                 ) {
                     Box(Modifier.clickable(remember { MutableInteractionSource() }, null) {}) {
-                        CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null) {
+                        CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null, LocalScreen provides overlay["screen"]) {
                             Render(drawn(overlay) + mapOf("presented" to present(overlay), "depth" to baseIndex + 2 + i))
                         }
                     }

@@ -31,6 +31,6 @@ fun main() = application {
             } else false
         },
     ) {
-        GalleryApp("desktop", debug = System.getProperty("conjure.debug") != "false") { now -> SideEffect { back[0] = now } }
+        GalleryApp("desktop", debug = System.getProperty("conjure.debug") != "false", device = mapOf("os" to "${System.getProperty("os.name")} ${System.getProperty("os.version")}", "locale" to java.util.Locale.getDefault().toLanguageTag(), "appVersion" to "0.1.0")) { now -> SideEffect { back[0] = now } }
     }
 }

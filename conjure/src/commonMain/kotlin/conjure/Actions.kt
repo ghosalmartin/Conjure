@@ -64,6 +64,6 @@ private fun returns(keyword: String, spec: Any?) = mapOf(Compute.RETURNS to mapO
 @Composable
 public fun rememberPerform(): (action: Any?, element: Any?) -> Unit {
     val spellbook = LocalSpellbook.current
-    val scope = rememberCoroutineScope()
+    val scope = LocalActionScope.current ?: rememberCoroutineScope()
     return remember(spellbook, scope) { { action, element -> scope.launch { spellbook.perform(action, element) } } }
 }

@@ -19,6 +19,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import conjure.Back
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.launch
+import conjure.Analytics
 import conjure.Persistence
 import conjure.Storage
 import conjure.fileStorage
@@ -51,13 +54,28 @@ object DebugPushes {
  * A store holding the content in ../content, one file per route, as it would be delivered, with what content lists
  * at `persist` put back from the last run and kept from now on.
  */
-suspend fun startGallery(scope: CoroutineScope, storage: Storage? = fileStorage("gallery.json")): Spellbook {
+suspend fun startGallery(scope: CoroutineScope, storage: Storage? = fileStorage("gallery.json"), device: Map<String, Any?> = emptyMap()): Spellbook {
     val store = Store(Dispatchers.Default)
     store.set(Route("session"), mapOf("tab" to "type", "screen" to "type", "stack" to emptyList<String>()))
     for ((path, json) in content) store.set(Route(*route(path).toTypedArray()), parseJson(json))
     val source = Source { route -> flow { emitAll(store.stream(Route(*route.toTypedArray()))) } }
     val reactive = Reactive(source, expressionsAt = { it.firstOrNull() == "ux" }, scope = scope)
-    val spellbook = Spellbook(reactive, source::stream, write = { route, value -> store.set(Route(*route.toTypedArray()), value) })
+    // Where tracked events go: here, the log, as the newest few at `log.events` for the Events tab to show, and the
+    // console. An app would send them to its analytics instead, or as well.
+    val log = ArrayDeque<Map<String, Any?>>()
+    val logLock = kotlinx.coroutines.sync.Mutex()
+    val analytics = Analytics { event, properties ->
+        println("event $event $properties")
+        scope.launch {
+            logLock.withLock {
+                log.addFirst(properties + ("event" to event))
+                while (log.size > LOGGED) log.removeLast()
+                store.set(Route("log", "events"), log.toList())
+            }
+        }
+    }
+    val spellbook = Spellbook(reactive, source::stream, write = { route, value -> store.set(Route(*route.toTypedArray()), value) }, analytics = analytics)
+    spellbook.device = device
     if (storage != null) Persistence(spellbook, storage).apply {
         restore()
         keep(scope)
@@ -65,18 +83,20 @@ suspend fun startGallery(scope: CoroutineScope, storage: Storage? = fileStorage(
     return spellbook
 }
 
+private const val LOGGED = 60
+
 /**
  * The whole app: it draws the component `app`, as content defines it for [platform]. It knows no screen, colour, type
  * style, shape or action. [debug] turns on the inspector, the performance overlay and pushes. [back] is given the way
  * to go back, for the platform to connect to its own back gesture, button or key.
  */
 @Composable
-fun GalleryApp(platform: String, debug: Boolean, back: @Composable (Back) -> Unit = {}) {
+fun GalleryApp(platform: String, debug: Boolean, device: Map<String, Any?> = emptyMap(), back: @Composable (Back) -> Unit = {}) {
     MaterialTheme(colorScheme = darkColorScheme()) {
         // The computing runs off the main thread, for as long as the app is showing.
         val work = remember { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
         DisposableEffect(work) { onDispose { work.cancel() } }
-        val spellbook by produceState<Spellbook?>(null, work) { value = startGallery(work) }
+        val spellbook by produceState<Spellbook?>(null, work) { value = startGallery(work, device = device) }
         when (val ready = spellbook) {
             null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             else -> {

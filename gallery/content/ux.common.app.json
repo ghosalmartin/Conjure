@@ -231,6 +231,39 @@
                               }
                             }
                           }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "id": "events",
+                              "label": "Events",
+                              "glyph": "≡",
+                              "selected": {
+                                "{returns}": {
+                                  "comparison": {
+                                    "equal": {
+                                      "first_operand": {
+                                        "{returns}": {
+                                          "from": [
+                                            "session",
+                                            "tab"
+                                          ]
+                                        }
+                                      },
+                                      "second_operand": "events"
+                                    }
+                                  }
+                                }
+                              },
+                              "onTap": {
+                                "do": [
+                                  {
+                                    "tab": "events"
+                                  }
+                                ]
+                              }
+                            }
+                          }
                         }
                       ]
                     }

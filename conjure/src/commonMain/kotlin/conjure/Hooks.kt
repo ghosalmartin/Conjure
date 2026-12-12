@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -37,6 +38,18 @@ public class Spellbook(
 
     /** What the store holds at [route], expressions uncomputed. */
     public fun stored(route: Route): Flow<Any?> = stored.invoke(route)
+
+    /** The platform the app runs on, which [SpellbookProvider] sets, for events to carry. */
+    public var platform: String? = null
+        internal set
+
+    /** What every event carries about where it happened, which the app gives: device, OS, app version, locale... */
+    public var device: Map<String, Any?> = emptyMap()
+
+    /** This run of the app, for events to say which run they belong to. */
+    public val session: String = randomId()
+
+    internal var sequence: Long = 0
 }
 
 /**
@@ -91,7 +104,9 @@ public fun SpellbookProvider(spellbook: Spellbook, platform: String, debug: Bool
     val inspector = remember(debug) { if (debug) Inspector() else null }
     val scope = rememberCoroutineScope()
     val templates = remember(spellbook, platform, scope) { Templates(spellbook, platform, scope) }
-    CompositionLocalProvider(LocalSpellbook provides spellbook, LocalInspector provides inspector, LocalTemplates provides templates) {
+    spellbook.platform = platform
+    LaunchedEffect(spellbook) { spellbook.emit("app.start", mapOf("debug" to debug)) }
+    CompositionLocalProvider(LocalSpellbook provides spellbook, LocalInspector provides inspector, LocalTemplates provides templates, LocalActionScope provides scope) {
         // The tokens at `themes.common`, with those at `themes.<platform>` over them, section by section, and over both,
         // `themes.overrides`, for what the user chooses, or new content sets, while the app runs.
         val common = valueAt("themes.common") as? Map<*, *>

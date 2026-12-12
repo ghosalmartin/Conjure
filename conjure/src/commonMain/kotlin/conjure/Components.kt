@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
@@ -35,7 +36,7 @@ public class Target(public val route: Route?, public val value: Any?, public val
  * and from the list it is an element of, the [action] to perform when tapped and the one to perform when it [appear]s,
  * [after] it has stayed drawn that many milliseconds, each with [element] as `item`.
  */
-internal class Pending(val target: Target?, val action: Any?, val element: Any?, val appear: Any? = null, val after: Long = 0)
+internal class Pending(val target: Target?, val action: Any?, val element: Any?, val appear: Any? = null, val after: Long = 0, val tracked: List<Tracked> = emptyList())
 
 internal val LocalPending = compositionLocalOf<Pending?> { null }
 private val LocalDepth = compositionLocalOf { 0 }
@@ -128,10 +129,21 @@ private fun Expand(type: String, node: Map<*, *>) {
             }
             val pending = LocalPending.current
             val target = Target(inspect ?: template.route, node, if (inspect == null) node else null)
-            CompositionLocalProvider(LocalDepth provides depth + 1, LocalPending provides Pending(target, pending?.action, pending?.element, pending?.appear, pending?.after ?: 0)) {
+            val (me, lineage) = tracked(type, node)
+            CompositionLocalProvider(
+                LocalDepth provides depth + 1,
+                LocalLineage provides lineage,
+                LocalTracked provides me,
+                LocalListItem provides null,
+                LocalPending provides Pending(target, pending?.action, pending?.element, pending?.appear, pending?.after ?: 0, pending?.tracked.orEmpty() + me),
+            ) {
                 when (val c = computed) {
                     is Computed.Value -> Render(c.value)
-                    is Computed.Failed -> Problem("\"$type\" failed: ${c.exception.message}")
+                    is Computed.Failed -> {
+                        val emit = rememberEmit()
+                        LaunchedEffect(c) { emit("error", mapOf("type" to type, "message" to c.exception.message)) }
+                        Problem("\"$type\" failed: ${c.exception.message}")
+                    }
                     else -> Unit
                 }
             }

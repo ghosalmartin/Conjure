@@ -205,13 +205,14 @@ private fun LazyList(node: Map<*, *>) {
             }
             Pending(null, action, element, appear, after)
         } else null
-        if (!sized) CompositionLocalProvider(LocalSlot provides Slot.None, LocalPending provides pending) { Render(child) }
+        val item = ListItem(index, context)
+        if (!sized) CompositionLocalProvider(LocalSlot provides Slot.None, LocalPending provides pending, LocalListItem provides item) { Render(child) }
         else {
             var cell: Modifier = Modifier
             cellWidth?.let { cell = cell.width(it) }
             cellHeight?.let { cell = cell.height(it) }
             cellAspect?.let { cell = cell.fillMaxWidth().aspectRatio(it.toFloat()) }
-            Box(cell) { CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides pending) { Render(child) } }
+            Box(cell) { CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides pending, LocalListItem provides item) { Render(child) } }
         }
     }
 
@@ -314,7 +315,9 @@ private fun Map<*, *>.modifier(): Modifier {
     val element = if (node["onTap"] != null) node else pending?.element
     val appear = node["onAppear"] ?: pending?.appear
     if (appear != null) Appear(appear, if (node["onAppear"] != null) node else pending?.element, node.number("appearAfter")?.toLong() ?: pending?.after ?: 0L)
-    m = m.then(Modifier.component(node, pending?.target, element, action))
+    val tracked = pending?.tracked.orEmpty()
+    m = m.tracking(tracked)
+    m = m.then(Modifier.component(node, pending?.target, element, action, tracked))
     return m.padding(look.padding(node["padding"]))
 }
 
@@ -389,8 +392,12 @@ private fun arrangement(node: Map<*, *>, look: Look): Arrangement.HorizontalOrVe
  * Makes a drawn component respond as content says: a tap performs [action] with [element] as `item`, and in debug
  * builds a long press shows what is behind it: [target]'s route, the component, and what its template computes to.
  */
-private fun Modifier.component(node: Map<*, *>, target: Target?, element: Any?, action: Any?): Modifier = composed {
+private fun Modifier.component(node: Map<*, *>, target: Target?, element: Any?, action: Any?, tracked: List<Tracked> = emptyList()): Modifier = composed {
     val perform = rememberPerform()
+    val emit = rememberEmit()
+    val screen = LocalScreen.current
+    // A tap inside a component, not on its outermost primitive, is still that component's.
+    val tappedIn = tracked.ifEmpty { listOfNotNull(LocalTracked.current) }
     val inspector = LocalInspector.current
     val own = when (val inspect = node["inspect"]) {
         is String -> route(inspect)
@@ -400,7 +407,12 @@ private fun Modifier.component(node: Map<*, *>, target: Target?, element: Any?, 
     val inspectable = inspector != null && (own != null || target != null)
     if (action == null && !inspectable) this
     else clickable(
-        onClick = { if (action != null) perform(action, element) },
+        onClick = {
+            if (action != null) {
+                tapped(emit, tappedIn, action, screen, node, element)
+                perform(action, element)
+            }
+        },
         onLongClick = if (inspectable) {
             { if (own != null) inspector!!.show(own, node, null) else inspector!!.show(target!!.route, target.value, target.element) }
         } else null,

@@ -44,7 +44,18 @@ class MainActivity : ComponentActivity() {
             listening = true
         }
         // Back goes back through content's screens while there are any, and otherwise leaves the app, as usual.
-        setContent { GalleryApp("android", debug) { back -> BackHandler(back.possible, back.go) } }
+        val device = mapOf(
+            "os" to "Android ${Build.VERSION.RELEASE}",
+            "api" to Build.VERSION.SDK_INT,
+            "model" to "${Build.MANUFACTURER} ${Build.MODEL}",
+            "appVersion" to packageManager.getPackageInfo(packageName, 0).versionName,
+            "locale" to resources.configuration.locales[0].toLanguageTag(),
+            "screenWidth" to resources.configuration.screenWidthDp,
+            "screenHeight" to resources.configuration.screenHeightDp,
+            "fontScale" to resources.configuration.fontScale,
+            "darkMode" to ((resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES),
+        )
+        setContent { GalleryApp("android", debug, device) { back -> BackHandler(back.possible, back.go) } }
     }
 
     override fun onDestroy() {

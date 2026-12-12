@@ -1,4 +1,5 @@
 [
   "session",
-  "themes.overrides"
+  "themes.overrides",
+  "events.install"
 ]

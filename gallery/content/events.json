@@ -1,0 +1,35 @@
+{
+  "on": [
+    {
+      "on": "*",
+      "do": {
+        "track": {
+          "{returns}": {
+            "item": []
+          }
+        }
+      }
+    }
+  ],
+  "context": {
+    "{returns}": {
+      "object": {
+        "accent": {
+          "{returns}": {
+            "from": [
+              "themes",
+              "overrides",
+              "colors",
+              "accent"
+            ]
+          },
+          "default": "default"
+        }
+      }
+    }
+  },
+  "appear": {
+    "visible": 0.5,
+    "after": 500
+  }
+}

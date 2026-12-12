@@ -41,6 +41,38 @@ Actions navigate with these steps:
   - Or a name from the theme's `transitions`, or a spec: `{type, from, duration, easing}`.
   - Chosen in this order: the push itself, then `nav.screens.<screen>`, then the theme's `transitions.push` (or `transitions.tab` when switching tabs).
 
+## Events
+
+Things happen, and content decides what to do about them. Every component is tracked with nothing added to content:
+
+| Event | When | Also carries |
+|---|---|---|
+| `app.start` | once a run | `debug` |
+| `screen.shown`, `screen.hidden` | what is on top changes | `presented`, `with`, and for hidden, `shownFor` ms |
+| `navigate` | a navigation step | `step`, `from` |
+| `component.appear` | a component has been at least `events.appear.visible` of itself on screen (0.5) for `events.appear.after` ms (500) | |
+| `component.disappear` | it leaves the screen, or goes | `shownFor` ms |
+| `component.tap` | a tap inside it performs an action | `action`, `label` (the text tapped), `item` (its data) |
+| `error` | a component's template fails | `type`, `message` |
+
+Component events carry `component` (its type), `id` (its own or its data's), `values`, `path` such as `app/home/rail[2]/poster[5]`, `lineage`, and `index` and `list` inside a list. Every event carries:
+- `install`, kept at `events.install` (persist it), `session` for the run, `sequence` and `at`;
+- `platform`, and the `device` the app gives, such as OS, model, app version, locale and screen;
+- where it happened: `screen`, `tab`, `depth` and `with`;
+- what `events.context` computes to, for anything content wants on every event.
+
+Rules at `events.on` say what each event does, with the event as `item`. `on` is a name, a list, a prefix such as `component.*`, or `*`; `if` is an optional condition; `do` is any action:
+
+```json
+{"events": {"on": [
+  {"on": "*", "do": {"track": {"{returns}": {"item": []}}}},
+  {"on": "screen.shown", "if": {"{returns}": {"comparison": {"equal": {"first_operand": {"{returns}": {"item": ["screen"]}}, "second_operand": "paywall"}}}},
+   "do": {"set": "seen.paywall", "to": true}}
+]}}
+```
+
+Apps emit their own with `spellbook.emit(name, properties)`, such as `app.background`. Actions run in the provider's scope, so a tap that navigates away still finishes.
+
 ## Persistence
 
 Content lists the routes to keep between runs at `persist`, e.g. `["session", "themes.overrides"]`. `Persistence` restores them at start, over whatever the store holds there, and saves them a moment after they change. It writes through a `Storage`; `fileStorage(name)` keeps a file in the platform's place for an app's own files:
@@ -137,7 +169,8 @@ All of them take:
 - the palette and its opacities;
 - navigation: every transition, sheets, dialogs, deep links and the stack;
 - canvas: shapes, a chart and a donut from data, a clock and a flower from `repeat`, and SVG paths;
-- persistence: an accent colour that survives a restart, along with where you were.
+- persistence: an accent colour that survives a restart, along with where you were;
+- events: the live log of everything tracked, newest first.
 
 A screen's name mustn't be a primitive's: a screen called `canvas` would be drawn as an empty canvas.
 
