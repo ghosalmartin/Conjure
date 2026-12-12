@@ -32,10 +32,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -152,7 +152,8 @@ internal val primitives: Map<String, Renderer> = mapOf<String, Renderer>(
  * on one performs `onItemTap` with the element as `item`, and one scrolling into view performs `onItemAppear`, once
  * it has stayed `itemAppearAfter` milliseconds, at most once for each element. With a `context`, the element is given
  * it as `context`, so its actions can say which list it was in. Nested lists are flattened and nulls dropped, so a list can
- * be put together from parts.
+ * be put together from parts. It also takes `animateItems`, `scrollState`, `snap`, `onEndReached`, `onRefresh` and
+ * `dismissible`, and its elements `sticky`: see Lists.
  */
 @Composable
 private fun LazyList(node: Map<*, *>) {
@@ -186,8 +187,13 @@ private fun LazyList(node: Map<*, *>) {
     val cellAspect = node.number("itemAspect")
     val sized = cellWidth != null || cellHeight != null || cellAspect != null
 
+    // Motion: see Lists.
+    val animate = node["animateItems"] == true && unique
+    val dismissible = node["dismissible"]
+    val start = rememberStart()
+
     @Composable
-    fun Item(index: Int, child: Any?) {
+    fun Item(index: Int, child: Any?, extra: Modifier) {
         val pending = if (action != null || appear != null) {
             val element = items[index].let { e ->
                 if (context == null) e else if (e is Map<*, *>) e + ("context" to context) else mapOf("value" to e, "context" to context)
@@ -195,28 +201,50 @@ private fun LazyList(node: Map<*, *>) {
             Pending(null, action, element, appear, after)
         } else null
         val item = ListItem(index, context)
-        if (!sized) CompositionLocalProvider(LocalSlot provides Slot.None, LocalPending provides pending, LocalListItem provides item) { Render(child) }
-        else {
-            var cell: Modifier = Modifier
-            cellWidth?.let { cell = cell.width(it) }
-            cellHeight?.let { cell = cell.height(it) }
-            cellAspect?.let { cell = cell.fillMaxWidth().aspectRatio(it.toFloat()) }
-            Box(cell) { CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides pending, LocalListItem provides item) { Render(child) } }
+        val swipes = (items[index] as? Map<*, *>)?.let { if ("dismissible" in it) it["dismissible"] else null } ?: dismissible
+        Dismissible(swipes, items[index], extra) { outer ->
+            if (!sized) CompositionLocalProvider(LocalSlot provides InLazy(outer), LocalPending provides pending, LocalListItem provides item, LocalCarried provides null, LocalStagger provides Stagger(start, index)) { Render(child) }
+            else {
+                var cell: Modifier = outer
+                cellWidth?.let { cell = cell.width(it) }
+                cellHeight?.let { cell = cell.height(it) }
+                cellAspect?.let { cell = cell.fillMaxWidth().aspectRatio(it.toFloat()) }
+                Box(cell) { CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides pending, LocalListItem provides item, LocalCarried provides null, LocalStagger provides Stagger(start, index)) { Render(child) } }
+            }
         }
     }
 
     when (node["direction"]) {
-        "row" -> LazyRow(node.modifier(), contentPadding = padding, horizontalArrangement = Arrangement.spacedBy(spacing), verticalAlignment = vertical(node["align"])) {
-            itemsIndexed(nodes, key = key, contentType = contentType) { i, child -> Item(i, child) }
+        "row" -> {
+            val state = rememberLazyListState()
+            val scrolling = remember(state) { state.scrolling() }
+            ListEffects(node, scrolling)
+            Refreshable(node, node.modifier()) { modifier ->
+                LazyRow(modifier, state, contentPadding = padding, horizontalArrangement = Arrangement.spacedBy(spacing), verticalAlignment = vertical(node["align"]), flingBehavior = fling(node, state)) {
+                    elements(nodes, key, contentType, animate) { i, child, extra -> Scrolled(scrolling.position(false)) { Item(i, child, extra) } }
+                }
+            }
         }
         "grid" -> {
             val cells = node.number("columns")?.let { GridCells.Fixed(it.toInt().coerceAtLeast(1)) } ?: GridCells.Adaptive(look.dp(node["minWidth"]) ?: 120.dp)
-            LazyVerticalGrid(cells, node.modifier(), contentPadding = padding, horizontalArrangement = Arrangement.spacedBy(spacing), verticalArrangement = Arrangement.spacedBy(spacing)) {
-                itemsIndexed(nodes, key = key, contentType = contentType) { i, child -> Item(i, child) }
+            val state = rememberLazyGridState()
+            val scrolling = remember(state) { state.scrolling() }
+            ListEffects(node, scrolling)
+            Refreshable(node, node.modifier()) { modifier ->
+                LazyVerticalGrid(cells, modifier, state, contentPadding = padding, horizontalArrangement = Arrangement.spacedBy(spacing), verticalArrangement = Arrangement.spacedBy(spacing)) {
+                    elements(nodes, key, contentType, animate) { i, child, extra -> Scrolled(scrolling.position(true)) { Item(i, child, extra) } }
+                }
             }
         }
-        else -> LazyColumn(node.modifier(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(spacing), horizontalAlignment = horizontal(node["align"])) {
-            itemsIndexed(nodes, key = key, contentType = contentType) { i, child -> Item(i, child) }
+        else -> {
+            val state = rememberLazyListState()
+            val scrolling = remember(state) { state.scrolling() }
+            ListEffects(node, scrolling)
+            Refreshable(node, node.modifier()) { modifier ->
+                LazyColumn(modifier, state, contentPadding = padding, verticalArrangement = Arrangement.spacedBy(spacing), horizontalAlignment = horizontal(node["align"]), flingBehavior = fling(node, state)) {
+                    elements(nodes, key, contentType, animate) { i, child, extra -> Scrolled(scrolling.position(true)) { Item(i, child, extra) } }
+                }
+            }
         }
     }
 }
