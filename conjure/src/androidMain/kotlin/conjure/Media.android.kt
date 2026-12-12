@@ -13,6 +13,7 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player as Media3Player
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 
 internal actual val playsMedia: Boolean = true
@@ -28,13 +29,16 @@ internal actual fun rememberPlayer(url: String, options: PlayerOptions): Player 
 
 /** On Android, Media3's PlayerView, with its own controls if asked. */
 @Composable
-internal actual fun PlayerSurface(player: Player, controls: Boolean, modifier: Modifier) {
+internal actual fun PlayerSurface(player: Player, controls: Boolean, cover: Boolean, modifier: Modifier) {
     val exo = (player as ExoPlayerPlayer).exo
     // A view for each player: a new url makes a new player, and the view must show it rather than the one released.
     key(player) {
         AndroidView(
             factory = { PlayerView(it).apply { this.player = exo } },
-            update = { it.useController = controls },
+            update = {
+                it.useController = controls
+                it.resizeMode = if (cover) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
+            },
             onRelease = { it.player = null },
             modifier = modifier,
         )

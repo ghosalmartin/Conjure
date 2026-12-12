@@ -207,4 +207,12 @@ class MediaTest {
         assertEquals(0.0, values["progress"])
         assertNull(values["total"])
     }
+
+    @Test
+    fun `a player starts as its play says, whatever autoplay says, and as autoplay does without one`() {
+        assertEquals(false, playerOptions(mapOf("play" to false, "autoplay" to true)).autoplay)
+        assertEquals(true, playerOptions(mapOf("play" to true)).autoplay)
+        assertEquals(true, playerOptions(mapOf("autoplay" to true)).autoplay)
+        assertEquals(PlayerOptions(autoplay = false, loop = true, muted = true), playerOptions(mapOf("loop" to true, "muted" to true)))
+    }
 }

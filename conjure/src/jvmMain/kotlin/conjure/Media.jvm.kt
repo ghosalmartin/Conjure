@@ -12,7 +12,7 @@ internal actual val playsMedia: Boolean = false
 internal actual fun rememberPlayer(url: String, options: PlayerOptions): Player = remember(url) { Silent }
 
 @Composable
-internal actual fun PlayerSurface(player: Player, controls: Boolean, modifier: Modifier) {
+internal actual fun PlayerSurface(player: Player, controls: Boolean, cover: Boolean, modifier: Modifier) {
     Box(modifier)
 }
 

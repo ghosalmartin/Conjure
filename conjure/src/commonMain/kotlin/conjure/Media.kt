@@ -26,8 +26,12 @@ import kotlin.math.roundToLong
  *   `buffering` and `ended`, true or false; `position` and `duration`, in seconds; `progress`, from 0 to 1; and
  *   `elapsed` and `total`, the same as text, such as "1:05", for content to show as it is.
  *
- * A video also takes `controls`, to show the platform's own, and `poster`, an image shown over it until it first plays;
- * a tap on the poster plays it. Without a height or an `aspect`, a video is 16:9. On desktop there is no player: the
+ * `play`, true or false, plays or pauses it whenever it changes, as when only the video on the page scrolled to should
+ * play; it starts as `play` says, whatever `autoplay` says.
+ *
+ * A video also takes `controls`, to show the platform's own; `fit`, "contain", the default, to show all of the picture,
+ * or "cover", to fill its box and crop what is over; and `poster`, an image shown over it until it first plays; a tap
+ * on the poster plays it. Without a height or an `aspect`, a video is 16:9. On desktop there is no player: the
  * poster is shown, with a message, and actions do nothing.
  *
  * An audio draws its `children`, if it has any, so content can put its own controls around it.
@@ -220,7 +224,11 @@ internal class PlaybackReporter(
 }
 
 /** How a player is to start: everything it is told once, when it is made for its url. */
-internal class PlayerOptions(val autoplay: Boolean, val loop: Boolean, val muted: Boolean)
+internal data class PlayerOptions(val autoplay: Boolean, val loop: Boolean, val muted: Boolean)
+
+/** How a player for [node] starts: as its `play` says, if it says, or else as `autoplay` does. */
+internal fun playerOptions(node: Map<*, *>): PlayerOptions =
+    PlayerOptions(autoplay = (node["play"] as? Boolean) ?: (node["autoplay"] == true), loop = node["loop"] == true, muted = node["muted"] == true)
 
 /** A player on this platform, which plays and is released when it is no longer drawn. */
 internal interface Player : MediaController {
@@ -231,9 +239,9 @@ internal interface Player : MediaController {
 @Composable
 internal expect fun rememberPlayer(url: String, options: PlayerOptions): Player
 
-/** Where [player] draws its picture, with the platform's own controls if [controls]. */
+/** Where [player] draws its picture, with the platform's own controls if [controls], filling its box and cropping if [cover]. */
 @Composable
-internal expect fun PlayerSurface(player: Player, controls: Boolean, modifier: Modifier)
+internal expect fun PlayerSurface(player: Player, controls: Boolean, cover: Boolean, modifier: Modifier)
 
 /** Whether this platform plays media; without it, a video shows its poster and a message. */
 internal expect val playsMedia: Boolean
@@ -258,7 +266,7 @@ internal fun Video(node: Map<*, *>) {
         }
     }
     Box(modifier) {
-        PlayerSurface(player, node["controls"] == true, Modifier.fillMaxSize())
+        PlayerSurface(player, node["controls"] == true, node["fit"] == "cover", Modifier.fillMaxSize())
         if (!started && node["poster"] != null) Poster(node, player)
     }
 }
@@ -299,8 +307,10 @@ internal fun Audio(node: Map<*, *>) {
  */
 @Composable
 private fun Playing(node: Map<*, *>, url: String): Player {
-    val options = PlayerOptions(autoplay = node["autoplay"] == true, loop = node["loop"] == true, muted = node["muted"] == true)
+    val play = node["play"] as? Boolean
+    val options = playerOptions(node)
     val player = rememberPlayer(url, options)
+    if (play != null) LaunchedEffect(player, play) { if (play) player.play() else player.pause() }
     val spellbook = LocalSpellbook.current
     val emit = rememberEmit()
     val id = node["id"]?.toString()

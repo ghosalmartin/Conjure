@@ -10,6 +10,8 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import platform.AVFAudio.AVAudioSession
 import platform.AVFAudio.AVAudioSessionCategoryPlayback
 import platform.AVFAudio.setActive
+import platform.AVFoundation.AVLayerVideoGravityResizeAspect
+import platform.AVFoundation.AVLayerVideoGravityResizeAspectFill
 import platform.AVFoundation.AVPlayer
 import platform.AVFoundation.AVPlayerItemDidPlayToEndTimeNotification
 import platform.AVFoundation.AVPlayerTimeControlStatusPaused
@@ -45,14 +47,17 @@ internal actual fun rememberPlayer(url: String, options: PlayerOptions): Player 
 
 /** On iOS, an AVPlayerViewController, with its own controls if asked. */
 @Composable
-internal actual fun PlayerSurface(player: Player, controls: Boolean, modifier: Modifier) {
+internal actual fun PlayerSurface(player: Player, controls: Boolean, cover: Boolean, modifier: Modifier) {
     val av = (player as AVPlayerPlayer).av
     // A view for each player: a new url makes a new player, and the view must show it rather than the one released.
     key(player) {
         UIKitViewController(
             factory = { AVPlayerViewController().apply { this.player = av } },
             modifier = modifier,
-            update = { it.showsPlaybackControls = controls },
+            update = {
+                it.showsPlaybackControls = controls
+                it.videoGravity = if (cover) AVLayerVideoGravityResizeAspectFill else AVLayerVideoGravityResizeAspect
+            },
             onRelease = { it.player = null },
         )
     }
