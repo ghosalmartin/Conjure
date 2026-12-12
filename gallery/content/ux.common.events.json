@@ -35,463 +35,486 @@
               }
             },
             {
+              "type": "text",
+              "text": "Latest, newest first",
+              "style": "overline",
+              "padding": {
+                "horizontal": "gutter"
+              }
+            },
+            {
               "{returns}": {
-                "object": {
-                  "type": "section",
-                  "title": "Latest, newest first",
-                  "children": {
+                "array_map": {
+                  "over": {
                     "{returns}": {
-                      "list": [
-                        {
-                          "{returns}": {
-                            "object": {
-                              "type": "column",
-                              "spacing": "xs",
-                              "children": {
-                                "{returns}": {
-                                  "array_map": {
-                                    "over": {
-                                      "{returns}": {
-                                        "from": [
-                                          "log",
-                                          "events"
-                                        ]
-                                      },
-                                      "default": []
-                                    },
-                                    "copy": [
-                                      {
-                                        "value": "column",
-                                        "to": [
-                                          "type"
-                                        ]
-                                      },
-                                      {
-                                        "value": {
+                      "from": [
+                        "log",
+                        "events"
+                      ]
+                    },
+                    "default": []
+                  },
+                  "copy": [
+                    {
+                      "value": "column",
+                      "to": [
+                        "type"
+                      ]
+                    },
+                    {
+                      "value": {
+                        "{returns}": {
+                          "list": [
+                            "event-",
+                            {
+                              "{returns}": {
+                                "item": [
+                                  "session"
+                                ]
+                              },
+                              "default": ""
+                            },
+                            "-",
+                            {
+                              "{returns}": {
+                                "item": [
+                                  "sequence"
+                                ]
+                              },
+                              "default": ""
+                            }
+                          ]
+                        }
+                      },
+                      "to": [
+                        "id"
+                      ]
+                    },
+                    {
+                      "value": {
+                        "horizontal": "gutter"
+                      },
+                      "to": [
+                        "padding"
+                      ]
+                    },
+                    {
+                      "value": {
+                        "{returns}": {
+                          "list": [
+                            {
+                              "{returns}": {
+                                "object": {
+                                  "type": "column",
+                                  "spacing": "xxs",
+                                  "fill": "width",
+                                  "padding": {
+                                    "horizontal": "m",
+                                    "vertical": "s"
+                                  },
+                                  "shape": "small",
+                                  "background": "surface",
+                                  "children": {
+                                    "{returns}": {
+                                      "list": [
+                                        {
                                           "{returns}": {
-                                            "list": [
-                                              {
+                                            "object": {
+                                              "type": "row",
+                                              "spacing": "s",
+                                              "align": "center",
+                                              "children": {
                                                 "{returns}": {
-                                                  "object": {
-                                                    "type": "column",
-                                                    "spacing": "xxs",
-                                                    "fill": "width",
-                                                    "padding": {
-                                                      "horizontal": "m",
-                                                      "vertical": "s"
-                                                    },
-                                                    "shape": "small",
-                                                    "background": "surface",
-                                                    "children": {
+                                                  "list": [
+                                                    {
                                                       "{returns}": {
-                                                        "list": [
-                                                          {
+                                                        "object": {
+                                                          "type": "text",
+                                                          "text": {
                                                             "{returns}": {
-                                                              "object": {
-                                                                "type": "row",
-                                                                "spacing": "s",
-                                                                "align": "center",
-                                                                "children": {
-                                                                  "{returns}": {
-                                                                    "list": [
-                                                                      {
-                                                                        "{returns}": {
-                                                                          "object": {
-                                                                            "type": "text",
-                                                                            "text": {
-                                                                              "{returns}": {
-                                                                                "item": [
-                                                                                  "event"
-                                                                                ]
-                                                                              }
-                                                                            },
-                                                                            "style": "label",
-                                                                            "color": {
-                                                                              "{returns}": {
-                                                                                "either": [
-                                                                                  {
-                                                                                    "condition": {
-                                                                                      "{returns}": {
-                                                                                        "comparison": {
-                                                                                          "equal": {
-                                                                                            "first_operand": {
-                                                                                              "{returns}": {
-                                                                                                "item": [
-                                                                                                  "event"
-                                                                                                ]
-                                                                                              }
-                                                                                            },
-                                                                                            "second_operand": "component.tap"
-                                                                                          }
-                                                                                        }
-                                                                                      }
-                                                                                    },
-                                                                                    "value": "accent"
-                                                                                  },
-                                                                                  {
-                                                                                    "value": "text"
-                                                                                  }
-                                                                                ]
-                                                                              }
-                                                                            }
-                                                                          }
-                                                                        }
-                                                                      },
-                                                                      {
-                                                                        "{returns}": {
-                                                                          "object": {
-                                                                            "type": "text",
-                                                                            "text": {
-                                                                              "{returns}": {
-                                                                                "list": [
-                                                                                  "#",
-                                                                                  {
-                                                                                    "{returns}": {
-                                                                                      "item": [
-                                                                                        "sequence"
-                                                                                      ]
-                                                                                    },
-                                                                                    "default": ""
-                                                                                  }
-                                                                                ]
-                                                                              }
-                                                                            },
-                                                                            "style": "caption"
-                                                                          }
-                                                                        }
-                                                                      }
-                                                                    ]
-                                                                  }
-                                                                }
-                                                              }
+                                                              "item": [
+                                                                "event"
+                                                              ]
                                                             }
                                                           },
-                                                          {
+                                                          "style": "label",
+                                                          "color": {
                                                             "{returns}": {
                                                               "either": [
                                                                 {
                                                                   "condition": {
                                                                     "{returns}": {
-                                                                      "exists": {
-                                                                        "value": {
-                                                                          "{returns}": {
-                                                                            "item": [
-                                                                              "component"
-                                                                            ]
-                                                                          }
+                                                                      "comparison": {
+                                                                        "equal": {
+                                                                          "first_operand": {
+                                                                            "{returns}": {
+                                                                              "item": [
+                                                                                "event"
+                                                                              ]
+                                                                            }
+                                                                          },
+                                                                          "second_operand": "component.tap"
                                                                         }
                                                                       }
                                                                     }
                                                                   },
-                                                                  "value": {
-                                                                    "{returns}": {
-                                                                      "object": {
-                                                                        "type": "text",
-                                                                        "text": {
-                                                                          "{returns}": {
-                                                                            "item": [
-                                                                              "path"
-                                                                            ]
-                                                                          },
-                                                                          "default": ""
-                                                                        },
-                                                                        "style": "code",
-                                                                        "size": 11
-                                                                      }
-                                                                    }
-                                                                  }
+                                                                  "value": "accent"
                                                                 },
                                                                 {
-                                                                  "value": null
+                                                                  "value": "text"
+                                                                }
+                                                              ]
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    },
+                                                    {
+                                                      "{returns}": {
+                                                        "object": {
+                                                          "type": "text",
+                                                          "text": {
+                                                            "{returns}": {
+                                                              "list": [
+                                                                "#",
+                                                                {
+                                                                  "{returns}": {
+                                                                    "item": [
+                                                                      "sequence"
+                                                                    ]
+                                                                  },
+                                                                  "default": ""
                                                                 }
                                                               ]
                                                             }
                                                           },
-                                                          {
-                                                            "{returns}": {
-                                                              "object": {
-                                                                "type": "text",
-                                                                "text": {
-                                                                  "{returns}": {
-                                                                    "list": [
-                                                                      "on ",
-                                                                      {
-                                                                        "{returns}": {
-                                                                          "item": [
-                                                                            "screen"
-                                                                          ]
-                                                                        },
-                                                                        "default": "?"
-                                                                      },
-                                                                      {
-                                                                        "{returns}": {
-                                                                          "either": [
-                                                                            {
-                                                                              "condition": {
-                                                                                "{returns}": {
-                                                                                  "exists": {
-                                                                                    "value": {
-                                                                                      "{returns}": {
-                                                                                        "item": [
-                                                                                          "id"
-                                                                                        ]
-                                                                                      }
-                                                                                    }
-                                                                                  }
-                                                                                }
-                                                                              },
-                                                                              "value": {
-                                                                                "{returns}": {
-                                                                                  "list": [
-                                                                                    " · id ",
-                                                                                    {
-                                                                                      "{returns}": {
-                                                                                        "item": [
-                                                                                          "id"
-                                                                                        ]
-                                                                                      }
-                                                                                    }
-                                                                                  ]
-                                                                                }
-                                                                              }
-                                                                            },
-                                                                            {
-                                                                              "value": null
-                                                                            }
-                                                                          ]
-                                                                        }
-                                                                      },
-                                                                      {
-                                                                        "{returns}": {
-                                                                          "either": [
-                                                                            {
-                                                                              "condition": {
-                                                                                "{returns}": {
-                                                                                  "exists": {
-                                                                                    "value": {
-                                                                                      "{returns}": {
-                                                                                        "item": [
-                                                                                          "index"
-                                                                                        ]
-                                                                                      }
-                                                                                    }
-                                                                                  }
-                                                                                }
-                                                                              },
-                                                                              "value": {
-                                                                                "{returns}": {
-                                                                                  "list": [
-                                                                                    " · index ",
-                                                                                    {
-                                                                                      "{returns}": {
-                                                                                        "item": [
-                                                                                          "index"
-                                                                                        ]
-                                                                                      }
-                                                                                    }
-                                                                                  ]
-                                                                                }
-                                                                              }
-                                                                            },
-                                                                            {
-                                                                              "value": null
-                                                                            }
-                                                                          ]
-                                                                        }
-                                                                      },
-                                                                      {
-                                                                        "{returns}": {
-                                                                          "either": [
-                                                                            {
-                                                                              "condition": {
-                                                                                "{returns}": {
-                                                                                  "exists": {
-                                                                                    "value": {
-                                                                                      "{returns}": {
-                                                                                        "item": [
-                                                                                          "action"
-                                                                                        ]
-                                                                                      }
-                                                                                    }
-                                                                                  }
-                                                                                }
-                                                                              },
-                                                                              "value": {
-                                                                                "{returns}": {
-                                                                                  "list": [
-                                                                                    " · ",
-                                                                                    {
-                                                                                      "{returns}": {
-                                                                                        "item": [
-                                                                                          "action"
-                                                                                        ]
-                                                                                      }
-                                                                                    }
-                                                                                  ]
-                                                                                }
-                                                                              }
-                                                                            },
-                                                                            {
-                                                                              "value": null
-                                                                            }
-                                                                          ]
-                                                                        }
-                                                                      },
-                                                                      {
-                                                                        "{returns}": {
-                                                                          "either": [
-                                                                            {
-                                                                              "condition": {
-                                                                                "{returns}": {
-                                                                                  "exists": {
-                                                                                    "value": {
-                                                                                      "{returns}": {
-                                                                                        "item": [
-                                                                                          "label"
-                                                                                        ]
-                                                                                      }
-                                                                                    }
-                                                                                  }
-                                                                                }
-                                                                              },
-                                                                              "value": {
-                                                                                "{returns}": {
-                                                                                  "list": [
-                                                                                    " · “",
-                                                                                    {
-                                                                                      "{returns}": {
-                                                                                        "item": [
-                                                                                          "label"
-                                                                                        ]
-                                                                                      }
-                                                                                    },
-                                                                                    "”"
-                                                                                  ]
-                                                                                }
-                                                                              }
-                                                                            },
-                                                                            {
-                                                                              "value": null
-                                                                            }
-                                                                          ]
-                                                                        }
-                                                                      },
-                                                                      {
-                                                                        "{returns}": {
-                                                                          "either": [
-                                                                            {
-                                                                              "condition": {
-                                                                                "{returns}": {
-                                                                                  "exists": {
-                                                                                    "value": {
-                                                                                      "{returns}": {
-                                                                                        "item": [
-                                                                                          "step"
-                                                                                        ]
-                                                                                      }
-                                                                                    }
-                                                                                  }
-                                                                                }
-                                                                              },
-                                                                              "value": {
-                                                                                "{returns}": {
-                                                                                  "list": [
-                                                                                    " · ",
-                                                                                    {
-                                                                                      "{returns}": {
-                                                                                        "item": [
-                                                                                          "step"
-                                                                                        ]
-                                                                                      }
-                                                                                    },
-                                                                                    " from ",
-                                                                                    {
-                                                                                      "{returns}": {
-                                                                                        "item": [
-                                                                                          "from"
-                                                                                        ]
-                                                                                      },
-                                                                                      "default": ""
-                                                                                    }
-                                                                                  ]
-                                                                                }
-                                                                              }
-                                                                            },
-                                                                            {
-                                                                              "value": null
-                                                                            }
-                                                                          ]
-                                                                        }
-                                                                      },
-                                                                      {
-                                                                        "{returns}": {
-                                                                          "either": [
-                                                                            {
-                                                                              "condition": {
-                                                                                "{returns}": {
-                                                                                  "exists": {
-                                                                                    "value": {
-                                                                                      "{returns}": {
-                                                                                        "item": [
-                                                                                          "shownFor"
-                                                                                        ]
-                                                                                      }
-                                                                                    }
-                                                                                  }
-                                                                                }
-                                                                              },
-                                                                              "value": {
-                                                                                "{returns}": {
-                                                                                  "list": [
-                                                                                    " · ",
-                                                                                    {
-                                                                                      "{returns}": {
-                                                                                        "item": [
-                                                                                          "shownFor"
-                                                                                        ]
-                                                                                      }
-                                                                                    },
-                                                                                    " ms"
-                                                                                  ]
-                                                                                }
-                                                                              }
-                                                                            },
-                                                                            {
-                                                                              "value": null
-                                                                            }
-                                                                          ]
-                                                                        }
-                                                                      }
-                                                                    ]
-                                                                  }
-                                                                },
-                                                                "style": "caption"
-                                                              }
-                                                            }
-                                                          }
-                                                        ]
+                                                          "style": "caption"
+                                                        }
+                                                      }
+                                                    }
+                                                  ]
+                                                }
+                                              }
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "{returns}": {
+                                            "either": [
+                                              {
+                                                "condition": {
+                                                  "{returns}": {
+                                                    "exists": {
+                                                      "value": {
+                                                        "{returns}": {
+                                                          "item": [
+                                                            "component"
+                                                          ]
+                                                        }
                                                       }
                                                     }
                                                   }
+                                                },
+                                                "value": {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "item": [
+                                                            "path"
+                                                          ]
+                                                        },
+                                                        "default": ""
+                                                      },
+                                                      "style": "code",
+                                                      "size": 11
+                                                    }
+                                                  }
                                                 }
+                                              },
+                                              {
+                                                "value": null
                                               }
                                             ]
                                           }
                                         },
-                                        "to": [
-                                          "children"
-                                        ]
-                                      }
-                                    ]
+                                        {
+                                          "{returns}": {
+                                            "object": {
+                                              "type": "text",
+                                              "text": {
+                                                "{returns}": {
+                                                  "list": [
+                                                    "on ",
+                                                    {
+                                                      "{returns}": {
+                                                        "item": [
+                                                          "screen"
+                                                        ]
+                                                      },
+                                                      "default": "?"
+                                                    },
+                                                    {
+                                                      "{returns}": {
+                                                        "either": [
+                                                          {
+                                                            "condition": {
+                                                              "{returns}": {
+                                                                "exists": {
+                                                                  "value": {
+                                                                    "{returns}": {
+                                                                      "item": [
+                                                                        "id"
+                                                                      ]
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            },
+                                                            "value": {
+                                                              "{returns}": {
+                                                                "list": [
+                                                                  " · id ",
+                                                                  {
+                                                                    "{returns}": {
+                                                                      "item": [
+                                                                        "id"
+                                                                      ]
+                                                                    }
+                                                                  }
+                                                                ]
+                                                              }
+                                                            }
+                                                          },
+                                                          {
+                                                            "value": null
+                                                          }
+                                                        ]
+                                                      }
+                                                    },
+                                                    {
+                                                      "{returns}": {
+                                                        "either": [
+                                                          {
+                                                            "condition": {
+                                                              "{returns}": {
+                                                                "exists": {
+                                                                  "value": {
+                                                                    "{returns}": {
+                                                                      "item": [
+                                                                        "index"
+                                                                      ]
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            },
+                                                            "value": {
+                                                              "{returns}": {
+                                                                "list": [
+                                                                  " · index ",
+                                                                  {
+                                                                    "{returns}": {
+                                                                      "item": [
+                                                                        "index"
+                                                                      ]
+                                                                    }
+                                                                  }
+                                                                ]
+                                                              }
+                                                            }
+                                                          },
+                                                          {
+                                                            "value": null
+                                                          }
+                                                        ]
+                                                      }
+                                                    },
+                                                    {
+                                                      "{returns}": {
+                                                        "either": [
+                                                          {
+                                                            "condition": {
+                                                              "{returns}": {
+                                                                "exists": {
+                                                                  "value": {
+                                                                    "{returns}": {
+                                                                      "item": [
+                                                                        "action"
+                                                                      ]
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            },
+                                                            "value": {
+                                                              "{returns}": {
+                                                                "list": [
+                                                                  " · ",
+                                                                  {
+                                                                    "{returns}": {
+                                                                      "item": [
+                                                                        "action"
+                                                                      ]
+                                                                    }
+                                                                  }
+                                                                ]
+                                                              }
+                                                            }
+                                                          },
+                                                          {
+                                                            "value": null
+                                                          }
+                                                        ]
+                                                      }
+                                                    },
+                                                    {
+                                                      "{returns}": {
+                                                        "either": [
+                                                          {
+                                                            "condition": {
+                                                              "{returns}": {
+                                                                "exists": {
+                                                                  "value": {
+                                                                    "{returns}": {
+                                                                      "item": [
+                                                                        "label"
+                                                                      ]
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            },
+                                                            "value": {
+                                                              "{returns}": {
+                                                                "list": [
+                                                                  " · “",
+                                                                  {
+                                                                    "{returns}": {
+                                                                      "item": [
+                                                                        "label"
+                                                                      ]
+                                                                    }
+                                                                  },
+                                                                  "”"
+                                                                ]
+                                                              }
+                                                            }
+                                                          },
+                                                          {
+                                                            "value": null
+                                                          }
+                                                        ]
+                                                      }
+                                                    },
+                                                    {
+                                                      "{returns}": {
+                                                        "either": [
+                                                          {
+                                                            "condition": {
+                                                              "{returns}": {
+                                                                "exists": {
+                                                                  "value": {
+                                                                    "{returns}": {
+                                                                      "item": [
+                                                                        "step"
+                                                                      ]
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            },
+                                                            "value": {
+                                                              "{returns}": {
+                                                                "list": [
+                                                                  " · ",
+                                                                  {
+                                                                    "{returns}": {
+                                                                      "item": [
+                                                                        "step"
+                                                                      ]
+                                                                    }
+                                                                  },
+                                                                  " from ",
+                                                                  {
+                                                                    "{returns}": {
+                                                                      "item": [
+                                                                        "from"
+                                                                      ]
+                                                                    },
+                                                                    "default": ""
+                                                                  }
+                                                                ]
+                                                              }
+                                                            }
+                                                          },
+                                                          {
+                                                            "value": null
+                                                          }
+                                                        ]
+                                                      }
+                                                    },
+                                                    {
+                                                      "{returns}": {
+                                                        "either": [
+                                                          {
+                                                            "condition": {
+                                                              "{returns}": {
+                                                                "exists": {
+                                                                  "value": {
+                                                                    "{returns}": {
+                                                                      "item": [
+                                                                        "shownFor"
+                                                                      ]
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            },
+                                                            "value": {
+                                                              "{returns}": {
+                                                                "list": [
+                                                                  " · ",
+                                                                  {
+                                                                    "{returns}": {
+                                                                      "item": [
+                                                                        "shownFor"
+                                                                      ]
+                                                                    }
+                                                                  },
+                                                                  " ms"
+                                                                ]
+                                                              }
+                                                            }
+                                                          },
+                                                          {
+                                                            "value": null
+                                                          }
+                                                        ]
+                                                      }
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              "style": "caption"
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
                                   }
                                 }
                               }
                             }
-                          }
+                          ]
                         }
+                      },
+                      "to": [
+                        "children"
                       ]
                     }
-                  }
+                  ]
                 }
               }
             }

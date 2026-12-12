@@ -165,8 +165,10 @@ private fun LazyList(node: Map<*, *>) {
         }
     }
     val ids = remember(items) { items.map { (it as? Map<*, *>)?.get("id") } }
-    val unique = remember(ids) { ids.none { it == null } && ids.toSet().size == ids.size }
-    val key: (Int, Any?) -> Any = { i, _ -> if (unique) ids[i]!! else i }
+    // An element with an `id` keeps its place as others come and go, so it isn't drawn again; one without is known
+    // by its position. If two share an id, every element is known by its position.
+    val unique = remember(ids) { ids.filterNotNull().let { it.toSet().size == it.size } }
+    val key: (Int, Any?) -> Any = { i, _ -> ids[i]?.takeIf { unique }?.let { "id:$it" } ?: "at:$i" }
     val contentType: (Int, Any?) -> Any? = { _, n -> (n as? Map<*, *>)?.get("type") }
     val look = LocalLook.current
     val spacing = look.dp(node["spacing"]) ?: 0.dp

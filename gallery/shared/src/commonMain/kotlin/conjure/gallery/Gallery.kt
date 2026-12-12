@@ -22,6 +22,7 @@ import conjure.Back
 import conjure.Network
 import conjure.emit
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import conjure.Analytics
 import conjure.Persistence
@@ -71,16 +72,23 @@ suspend fun startGallery(scope: CoroutineScope, storage: Storage? = fileStorage(
     )
     // Where tracked events go: here, the log, as the newest few at `log.events` for the Events tab to show, and the
     // console. An app would send them to its analytics instead, or as well.
+    // Events come in bursts, as a scroll shows and hides rows, so the log is written at most every LOG_EVERY ms
+    // rather than once an event, which would compute the Events screen again for each.
     val log = ArrayDeque<Map<String, Any?>>()
     val logLock = kotlinx.coroutines.sync.Mutex()
+    var writing = false
     val analytics = Analytics { event, properties ->
         println("event $event $properties")
         scope.launch {
-            logLock.withLock {
+            val first = logLock.withLock {
                 log.addFirst(properties + ("event" to event))
                 while (log.size > LOGGED) log.removeLast()
-                store.set(Route("log", "events"), log.toList())
+                !writing.also { writing = true }
             }
+            if (!first) return@launch
+            delay(LOG_EVERY)
+            val now = logLock.withLock { writing = false; log.toList() }
+            store.set(Route("log", "events"), now)
         }
     }
     val spellbook = Spellbook(reactive, source::stream, write = { route, value -> store.set(Route(*route.toTypedArray()), value) }, analytics = analytics)
@@ -94,6 +102,7 @@ suspend fun startGallery(scope: CoroutineScope, storage: Storage? = fileStorage(
 }
 
 private const val LOGGED = 60
+private const val LOG_EVERY = 400L
 
 /**
  * The whole app: it draws the component `app`, as content defines it for [platform]. It knows no screen, colour, type
