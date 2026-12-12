@@ -145,9 +145,11 @@ private fun Modifier.swipe(spec: Map<*, *>, element: Any?): Modifier {
     val perform = rememberPerform()
     val look = LocalLook.current
     val scope = rememberCoroutineScope()
+    // Read when a drag ends, not when it began: the gesture outlives compositions with newer values.
     val current by rememberUpdatedState(spec)
-    val threshold = (look.dp(spec["threshold"]) ?: 56.dp).value
-    val follow = spec["follow"] != false
+    val item by rememberUpdatedState(element)
+    val threshold by rememberUpdatedState((look.dp(spec["threshold"]) ?: 56.dp).value)
+    val follow by rememberUpdatedState(spec["follow"] != false)
     val tilt = (spec["tilt"] as? Number)?.toFloat() ?: 0f
     val sideways = "onSwipeLeft" in spec || "onSwipeRight" in spec
     val upright = "onSwipeUp" in spec || "onSwipeDown" in spec
@@ -165,7 +167,7 @@ private fun Modifier.swipe(spec: Map<*, *>, element: Any?): Modifier {
                 val d = total[0]
                 val direction = swipeDirection(d.x / density, d.y / density, v.x / density, v.y / density, threshold)
                 val action = direction?.let { current["onSwipe$it"] }
-                if (action != null) perform(action, element)
+                if (action != null) perform(action, item)
                 scope.launch {
                     if (action != null && current["away"] == true) {
                         val far = when (direction) {
@@ -197,6 +199,7 @@ private fun Modifier.draggable(spec: Map<*, *>, element: Any?): Modifier {
     val spellbook = LocalSpellbook.current
     val scope = rememberCoroutineScope()
     val current by rememberUpdatedState(spec)
+    val item by rememberUpdatedState(element)
     val axis = spec["axis"]?.toString() ?: "both"
     val path = spec["route"]?.toString()
     val stored = if (path != null) valueAt(path) else null
@@ -204,6 +207,8 @@ private fun Modifier.draggable(spec: Map<*, *>, element: Any?): Modifier {
     val scale = LocalDensity.current.density
     var dragging by remember { mutableStateOf(false) }
     val tracker = remember { VelocityTracker() }
+    // How far it has been dragged: positions inside it move with it, so its speed is tracked from this instead.
+    val dragged = remember { arrayOf(Offset.Zero) }
     val settle = spring<Offset>(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow)
     // Whatever the store says, it goes to, when not being dragged.
     LaunchedEffect(stored) {
@@ -213,7 +218,7 @@ private fun Modifier.draggable(spec: Map<*, *>, element: Any?): Modifier {
     return offset { IntOffset(offset.value.x.roundToInt(), offset.value.y.roundToInt()) }.pointerInput(axis) {
         drag(
             axis,
-            start = { tracker.resetTracking(); dragging = true },
+            start = { tracker.resetTracking(); dragged[0] = Offset.Zero; dragging = true },
             end = {
                 dragging = false
                 val v = tracker.calculateVelocity()
@@ -224,10 +229,11 @@ private fun Modifier.draggable(spec: Map<*, *>, element: Any?): Modifier {
                 scope.launch { offset.animateTo(rest * density, settle) }
                 val position = mapOf("x" to rest.x.toDouble(), "y" to rest.y.toDouble(), "index" to index.takeIf { it >= 0 })
                 current["route"]?.toString()?.let { scope.launch { spellbook.set(route(it), position) } }
-                current["onRelease"]?.let { perform(it, ((element as? Map<*, *>).orEmpty()) + ("position" to position)) }
+                current["onRelease"]?.let { perform(it, ((item as? Map<*, *>).orEmpty()) + ("position" to position)) }
             },
         ) { change, amount ->
-            tracker.addPosition(change.uptimeMillis, change.position)
+            dragged[0] += amount
+            tracker.addPosition(change.uptimeMillis, dragged[0])
             scope.launch { offset.snapTo(offset.value + amount) }
         }
     }
