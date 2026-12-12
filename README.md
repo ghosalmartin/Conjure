@@ -507,7 +507,8 @@ All of them take:
 - the platform: share, copy, open a URL, links from outside, guards, notifications, and live readouts of `device`, `app.state` and the content in use;
 - motion: values that spring, interaction states, entrances and exits, swaps, loops, a timeline, gestures, Lottie, a
   shared element to a detail screen, a collapsing header, swipe to remove, pull to refresh and paging;
-- payments: what the device can pay with, a pay button for a £12.99 order, and how it ended.
+- payments: what the device can pay with, a pay button for a £12.99 order, and how it ended;
+- a shop, end to end: products from an API by remote routes, a product page by its link, a basket counted with `add` and kept across restarts, totals and delivery worked out with `math` and written with `text`, a checkout form checked by rules, Google Pay or Apple Pay for the total, and the order, every step tracked. `conjure://product/12` opens a product from outside.
 
 A screen's name mustn't be a primitive's: a screen called `canvas` would be drawn as an empty canvas.
 

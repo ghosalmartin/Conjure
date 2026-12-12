@@ -1,0 +1,313 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "row",
+      "fill": "width",
+      "align": "center",
+      "spacing": "m",
+      "padding": "m",
+      "shape": "medium",
+      "background": "surface",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "{returns}": {
+                "object": {
+                  "type": "image",
+                  "url": {
+                    "{returns}": {
+                      "item": [
+                        "line",
+                        "thumbnail"
+                      ]
+                    }
+                  },
+                  "width": 56,
+                  "height": 56,
+                  "shape": "small",
+                  "background": "raised",
+                  "fit": "cover",
+                  "alt": {
+                    "{returns}": {
+                      "item": [
+                        "line",
+                        "title"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "column",
+                  "weight": 1,
+                  "spacing": "xxs",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "text": {
+                                "{returns}": {
+                                  "item": [
+                                    "line",
+                                    "title"
+                                  ]
+                                }
+                              },
+                              "style": "label",
+                              "lines": 2
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "text": {
+                                "{returns}": {
+                                  "text": {
+                                    "join": {
+                                      "array": {
+                                        "{returns}": {
+                                          "list": [
+                                            {
+                                              "{returns}": {
+                                                "text": {
+                                                  "price": {
+                                                    "amount": {
+                                                      "{returns}": {
+                                                        "item": [
+                                                          "line",
+                                                          "price"
+                                                        ]
+                                                      }
+                                                    },
+                                                    "currency": "USD"
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            " each"
+                                          ]
+                                        }
+                                      },
+                                      "separator": ""
+                                    }
+                                  }
+                                }
+                              },
+                              "style": "caption",
+                              "color": "muted"
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "text": {
+                                "{returns}": {
+                                  "text": {
+                                    "price": {
+                                      "amount": {
+                                        "{returns}": {
+                                          "math": {
+                                            "multiply": [
+                                              {
+                                                "{returns}": {
+                                                  "item": [
+                                                    "line",
+                                                    "price"
+                                                  ]
+                                                }
+                                              },
+                                              {
+                                                "{returns}": {
+                                                  "item": [
+                                                    "line",
+                                                    "quantity"
+                                                  ]
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      "currency": "USD"
+                                    }
+                                  }
+                                }
+                              },
+                              "style": "subtitle"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "row",
+                  "align": "center",
+                  "spacing": "xs",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "button",
+                              "label": "−",
+                              "variant": "outlined",
+                              "size": "small",
+                              "line": {
+                                "{returns}": {
+                                  "item": [
+                                    "line"
+                                  ]
+                                }
+                              },
+                              "a11y": {
+                                "label": "One fewer"
+                              },
+                              "onTap": {
+                                "do": [
+                                  {
+                                    "add": "shop.basket",
+                                    "value": {
+                                      "{returns}": {
+                                        "item": [
+                                          "line"
+                                        ]
+                                      }
+                                    },
+                                    "key": "id",
+                                    "count": "quantity",
+                                    "by": -1
+                                  },
+                                  {
+                                    "haptic": "selection"
+                                  },
+                                  {
+                                    "emit": "shop.quantity",
+                                    "with": {
+                                      "id": {
+                                        "{returns}": {
+                                          "item": [
+                                            "line",
+                                            "id"
+                                          ]
+                                        }
+                                      },
+                                      "by": -1
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "text": {
+                                "{returns}": {
+                                  "string": {
+                                    "from_number": {
+                                      "number": {
+                                        "{returns}": {
+                                          "item": [
+                                            "line",
+                                            "quantity"
+                                          ]
+                                        }
+                                      },
+                                      "places": 0
+                                    }
+                                  }
+                                }
+                              },
+                              "style": "label",
+                              "a11y": {
+                                "live": "polite"
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "button",
+                              "label": "+",
+                              "variant": "outlined",
+                              "size": "small",
+                              "line": {
+                                "{returns}": {
+                                  "item": [
+                                    "line"
+                                  ]
+                                }
+                              },
+                              "a11y": {
+                                "label": "One more"
+                              },
+                              "onTap": {
+                                "do": [
+                                  {
+                                    "add": "shop.basket",
+                                    "value": {
+                                      "{returns}": {
+                                        "item": [
+                                          "line"
+                                        ]
+                                      }
+                                    },
+                                    "key": "id",
+                                    "count": "quantity",
+                                    "by": 1
+                                  },
+                                  {
+                                    "haptic": "selection"
+                                  },
+                                  {
+                                    "emit": "shop.quantity",
+                                    "with": {
+                                      "id": {
+                                        "{returns}": {
+                                          "item": [
+                                            "line",
+                                            "id"
+                                          ]
+                                        }
+                                      },
+                                      "by": 1
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

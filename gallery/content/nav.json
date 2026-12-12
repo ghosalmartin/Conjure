@@ -57,6 +57,64 @@
         },
         "else": "page/Locked?how=a%20guard"
       }
+    },
+    {
+      "path": "shop",
+      "screen": "shop"
+    },
+    {
+      "path": "product/{id}",
+      "screen": "product",
+      "stack": [
+        "tab/more",
+        "shop"
+      ]
+    },
+    {
+      "path": "basket",
+      "screen": "basket",
+      "stack": [
+        "tab/more",
+        "shop"
+      ]
+    },
+    {
+      "path": "checkout",
+      "screen": "checkout",
+      "guard": {
+        "if": {
+          "{returns}": {
+            "comparison": {
+              "greater": {
+                "first_operand": {
+                  "{returns}": {
+                    "count": {
+                      "of": {
+                        "{returns}": {
+                          "from": [
+                            "shop",
+                            "basket"
+                          ]
+                        },
+                        "default": []
+                      }
+                    }
+                  }
+                },
+                "second_operand": 0
+              }
+            }
+          }
+        },
+        "else": "basket"
+      }
+    },
+    {
+      "path": "order/{number}",
+      "screen": "order",
+      "stack": [
+        "tab/more"
+      ]
     }
   ]
 }

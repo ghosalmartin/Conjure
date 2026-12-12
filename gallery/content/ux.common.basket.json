@@ -1,0 +1,1295 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "screen",
+      "depth": {
+        "{returns}": {
+          "item": [
+            "depth"
+          ]
+        },
+        "default": 0
+      },
+      "title": "Basket",
+      "subtitle": "Kept in the store and persisted. Swipe a line away to remove it.",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "{returns}": {
+                "either": [
+                  {
+                    "condition": {
+                      "{returns}": {
+                        "comparison": {
+                          "greater": {
+                            "first_operand": {
+                              "{returns}": {
+                                "count": {
+                                  "of": {
+                                    "{returns}": {
+                                      "from": [
+                                        "shop",
+                                        "basket"
+                                      ]
+                                    },
+                                    "default": []
+                                  }
+                                }
+                              }
+                            },
+                            "second_operand": 0
+                          }
+                        }
+                      }
+                    },
+                    "value": {
+                      "{returns}": {
+                        "list": [
+                          {
+                            "{returns}": {
+                              "object": {
+                                "type": "section",
+                                "title": {
+                                  "{returns}": {
+                                    "either": [
+                                      {
+                                        "condition": {
+                                          "{returns}": {
+                                            "comparison": {
+                                              "equal": {
+                                                "first_operand": {
+                                                  "{returns}": {
+                                                    "math": {
+                                                      "sum": {
+                                                        "array": {
+                                                          "{returns}": {
+                                                            "from": [
+                                                              "shop",
+                                                              "basket"
+                                                            ]
+                                                          },
+                                                          "default": []
+                                                        },
+                                                        "key_path": [
+                                                          "quantity"
+                                                        ]
+                                                      }
+                                                    }
+                                                  }
+                                                },
+                                                "second_operand": 1
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "value": "1 item"
+                                      },
+                                      {
+                                        "value": {
+                                          "{returns}": {
+                                            "text": {
+                                              "join": {
+                                                "array": {
+                                                  "{returns}": {
+                                                    "list": [
+                                                      {
+                                                        "{returns}": {
+                                                          "string": {
+                                                            "from_number": {
+                                                              "number": {
+                                                                "{returns}": {
+                                                                  "math": {
+                                                                    "sum": {
+                                                                      "array": {
+                                                                        "{returns}": {
+                                                                          "from": [
+                                                                            "shop",
+                                                                            "basket"
+                                                                          ]
+                                                                        },
+                                                                        "default": []
+                                                                      },
+                                                                      "key_path": [
+                                                                        "quantity"
+                                                                      ]
+                                                                    }
+                                                                  }
+                                                                }
+                                                              },
+                                                              "places": 0
+                                                            }
+                                                          }
+                                                        }
+                                                      },
+                                                      " items"
+                                                    ]
+                                                  }
+                                                },
+                                                "separator": ""
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "children": {
+                                  "{returns}": {
+                                    "array_map": {
+                                      "over": {
+                                        "{returns}": {
+                                          "from": [
+                                            "shop",
+                                            "basket"
+                                          ]
+                                        },
+                                        "default": []
+                                      },
+                                      "copy": [
+                                        {
+                                          "value": "basketLine",
+                                          "to": [
+                                            "type"
+                                          ]
+                                        },
+                                        {
+                                          "value": {
+                                            "{returns}": {
+                                              "item": []
+                                            }
+                                          },
+                                          "to": [
+                                            "line"
+                                          ]
+                                        },
+                                        {
+                                          "value": {
+                                            "{returns}": {
+                                              "text": {
+                                                "join": {
+                                                  "array": {
+                                                    "{returns}": {
+                                                      "list": [
+                                                        "line-",
+                                                        {
+                                                          "{returns}": {
+                                                            "string": {
+                                                              "from_number": {
+                                                                "number": {
+                                                                  "{returns}": {
+                                                                    "item": [
+                                                                      "id"
+                                                                    ]
+                                                                  }
+                                                                },
+                                                                "places": 0
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  "separator": ""
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "to": [
+                                            "id"
+                                          ]
+                                        },
+                                        {
+                                          "value": "basketLine",
+                                          "to": [
+                                            "recycle"
+                                          ]
+                                        },
+                                        {
+                                          "value": {
+                                            "{returns}": {
+                                              "object": {
+                                                "onDismiss": {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "do": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "{returns}": {
+                                                                "object": {
+                                                                  "remove": "shop.basket",
+                                                                  "key": "id",
+                                                                  "value": {
+                                                                    "{returns}": {
+                                                                      "item": [
+                                                                        "id"
+                                                                      ]
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            },
+                                                            {
+                                                              "{returns}": {
+                                                                "object": {
+                                                                  "emit": "shop.removed",
+                                                                  "with": {
+                                                                    "{returns}": {
+                                                                      "object": {
+                                                                        "id": {
+                                                                          "{returns}": {
+                                                                            "item": [
+                                                                              "id"
+                                                                            ]
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          ]
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "to": [
+                                            "dismissible"
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "{returns}": {
+                              "object": {
+                                "type": "section",
+                                "title": "Total",
+                                "children": {
+                                  "{returns}": {
+                                    "list": [
+                                      {
+                                        "{returns}": {
+                                          "object": {
+                                            "type": "card",
+                                            "children": {
+                                              "{returns}": {
+                                                "list": [
+                                                  {
+                                                    "{returns}": {
+                                                      "object": {
+                                                        "type": "row",
+                                                        "fill": "width",
+                                                        "children": {
+                                                          "{returns}": {
+                                                            "list": [
+                                                              {
+                                                                "{returns}": {
+                                                                  "object": {
+                                                                    "type": "text",
+                                                                    "text": "Subtotal",
+                                                                    "style": "body",
+                                                                    "weight": 1
+                                                                  }
+                                                                }
+                                                              },
+                                                              {
+                                                                "{returns}": {
+                                                                  "object": {
+                                                                    "type": "text",
+                                                                    "text": {
+                                                                      "{returns}": {
+                                                                        "text": {
+                                                                          "price": {
+                                                                            "amount": {
+                                                                              "{returns}": {
+                                                                                "math": {
+                                                                                  "round": {
+                                                                                    "value": {
+                                                                                      "{returns}": {
+                                                                                        "math": {
+                                                                                          "sum": {
+                                                                                            "array": {
+                                                                                              "{returns}": {
+                                                                                                "array_map": {
+                                                                                                  "over": {
+                                                                                                    "{returns}": {
+                                                                                                      "from": [
+                                                                                                        "shop",
+                                                                                                        "basket"
+                                                                                                      ]
+                                                                                                    },
+                                                                                                    "default": []
+                                                                                                  },
+                                                                                                  "copy": [
+                                                                                                    {
+                                                                                                      "value": {
+                                                                                                        "{returns}": {
+                                                                                                          "math": {
+                                                                                                            "multiply": [
+                                                                                                              {
+                                                                                                                "{returns}": {
+                                                                                                                  "item": [
+                                                                                                                    "price"
+                                                                                                                  ]
+                                                                                                                }
+                                                                                                              },
+                                                                                                              {
+                                                                                                                "{returns}": {
+                                                                                                                  "item": [
+                                                                                                                    "quantity"
+                                                                                                                  ]
+                                                                                                                }
+                                                                                                              }
+                                                                                                            ]
+                                                                                                          }
+                                                                                                        }
+                                                                                                      },
+                                                                                                      "to": [
+                                                                                                        "t"
+                                                                                                      ]
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              }
+                                                                                            },
+                                                                                            "key_path": [
+                                                                                              "t"
+                                                                                            ]
+                                                                                          }
+                                                                                        }
+                                                                                      }
+                                                                                    },
+                                                                                    "places": 2
+                                                                                  }
+                                                                                }
+                                                                              }
+                                                                            },
+                                                                            "currency": "USD"
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    },
+                                                                    "style": "body"
+                                                                  }
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "{returns}": {
+                                                      "object": {
+                                                        "type": "row",
+                                                        "fill": "width",
+                                                        "children": {
+                                                          "{returns}": {
+                                                            "list": [
+                                                              {
+                                                                "{returns}": {
+                                                                  "object": {
+                                                                    "type": "text",
+                                                                    "text": "Delivery",
+                                                                    "style": "body",
+                                                                    "weight": 1
+                                                                  }
+                                                                }
+                                                              },
+                                                              {
+                                                                "{returns}": {
+                                                                  "object": {
+                                                                    "type": "text",
+                                                                    "text": {
+                                                                      "{returns}": {
+                                                                        "either": [
+                                                                          {
+                                                                            "condition": {
+                                                                              "{returns}": {
+                                                                                "comparison": {
+                                                                                  "equal": {
+                                                                                    "first_operand": {
+                                                                                      "{returns}": {
+                                                                                        "either": [
+                                                                                          {
+                                                                                            "condition": {
+                                                                                              "{returns}": {
+                                                                                                "comparison": {
+                                                                                                  "equal": {
+                                                                                                    "first_operand": {
+                                                                                                      "{returns}": {
+                                                                                                        "from": [
+                                                                                                          "forms",
+                                                                                                          "checkout",
+                                                                                                          "values",
+                                                                                                          "delivery"
+                                                                                                        ]
+                                                                                                      },
+                                                                                                      "default": "standard"
+                                                                                                    },
+                                                                                                    "second_operand": "express"
+                                                                                                  }
+                                                                                                }
+                                                                                              }
+                                                                                            },
+                                                                                            "value": 9.99
+                                                                                          },
+                                                                                          {
+                                                                                            "condition": {
+                                                                                              "{returns}": {
+                                                                                                "comparison": {
+                                                                                                  "equal": {
+                                                                                                    "first_operand": {
+                                                                                                      "{returns}": {
+                                                                                                        "math": {
+                                                                                                          "sum": {
+                                                                                                            "array": {
+                                                                                                              "{returns}": {
+                                                                                                                "from": [
+                                                                                                                  "shop",
+                                                                                                                  "basket"
+                                                                                                                ]
+                                                                                                              },
+                                                                                                              "default": []
+                                                                                                            },
+                                                                                                            "key_path": [
+                                                                                                              "quantity"
+                                                                                                            ]
+                                                                                                          }
+                                                                                                        }
+                                                                                                      }
+                                                                                                    },
+                                                                                                    "second_operand": 0
+                                                                                                  }
+                                                                                                }
+                                                                                              }
+                                                                                            },
+                                                                                            "value": 0
+                                                                                          },
+                                                                                          {
+                                                                                            "condition": {
+                                                                                              "{returns}": {
+                                                                                                "comparison": {
+                                                                                                  "less": {
+                                                                                                    "first_operand": {
+                                                                                                      "{returns}": {
+                                                                                                        "math": {
+                                                                                                          "round": {
+                                                                                                            "value": {
+                                                                                                              "{returns}": {
+                                                                                                                "math": {
+                                                                                                                  "sum": {
+                                                                                                                    "array": {
+                                                                                                                      "{returns}": {
+                                                                                                                        "array_map": {
+                                                                                                                          "over": {
+                                                                                                                            "{returns}": {
+                                                                                                                              "from": [
+                                                                                                                                "shop",
+                                                                                                                                "basket"
+                                                                                                                              ]
+                                                                                                                            },
+                                                                                                                            "default": []
+                                                                                                                          },
+                                                                                                                          "copy": [
+                                                                                                                            {
+                                                                                                                              "value": {
+                                                                                                                                "{returns}": {
+                                                                                                                                  "math": {
+                                                                                                                                    "multiply": [
+                                                                                                                                      {
+                                                                                                                                        "{returns}": {
+                                                                                                                                          "item": [
+                                                                                                                                            "price"
+                                                                                                                                          ]
+                                                                                                                                        }
+                                                                                                                                      },
+                                                                                                                                      {
+                                                                                                                                        "{returns}": {
+                                                                                                                                          "item": [
+                                                                                                                                            "quantity"
+                                                                                                                                          ]
+                                                                                                                                        }
+                                                                                                                                      }
+                                                                                                                                    ]
+                                                                                                                                  }
+                                                                                                                                }
+                                                                                                                              },
+                                                                                                                              "to": [
+                                                                                                                                "t"
+                                                                                                                              ]
+                                                                                                                            }
+                                                                                                                          ]
+                                                                                                                        }
+                                                                                                                      }
+                                                                                                                    },
+                                                                                                                    "key_path": [
+                                                                                                                      "t"
+                                                                                                                    ]
+                                                                                                                  }
+                                                                                                                }
+                                                                                                              }
+                                                                                                            },
+                                                                                                            "places": 2
+                                                                                                          }
+                                                                                                        }
+                                                                                                      }
+                                                                                                    },
+                                                                                                    "second_operand": 50
+                                                                                                  }
+                                                                                                }
+                                                                                              }
+                                                                                            },
+                                                                                            "value": 4.99
+                                                                                          },
+                                                                                          {
+                                                                                            "value": 0
+                                                                                          }
+                                                                                        ]
+                                                                                      }
+                                                                                    },
+                                                                                    "second_operand": 0
+                                                                                  }
+                                                                                }
+                                                                              }
+                                                                            },
+                                                                            "value": "Free"
+                                                                          },
+                                                                          {
+                                                                            "value": {
+                                                                              "{returns}": {
+                                                                                "text": {
+                                                                                  "price": {
+                                                                                    "amount": {
+                                                                                      "{returns}": {
+                                                                                        "either": [
+                                                                                          {
+                                                                                            "condition": {
+                                                                                              "{returns}": {
+                                                                                                "comparison": {
+                                                                                                  "equal": {
+                                                                                                    "first_operand": {
+                                                                                                      "{returns}": {
+                                                                                                        "from": [
+                                                                                                          "forms",
+                                                                                                          "checkout",
+                                                                                                          "values",
+                                                                                                          "delivery"
+                                                                                                        ]
+                                                                                                      },
+                                                                                                      "default": "standard"
+                                                                                                    },
+                                                                                                    "second_operand": "express"
+                                                                                                  }
+                                                                                                }
+                                                                                              }
+                                                                                            },
+                                                                                            "value": 9.99
+                                                                                          },
+                                                                                          {
+                                                                                            "condition": {
+                                                                                              "{returns}": {
+                                                                                                "comparison": {
+                                                                                                  "equal": {
+                                                                                                    "first_operand": {
+                                                                                                      "{returns}": {
+                                                                                                        "math": {
+                                                                                                          "sum": {
+                                                                                                            "array": {
+                                                                                                              "{returns}": {
+                                                                                                                "from": [
+                                                                                                                  "shop",
+                                                                                                                  "basket"
+                                                                                                                ]
+                                                                                                              },
+                                                                                                              "default": []
+                                                                                                            },
+                                                                                                            "key_path": [
+                                                                                                              "quantity"
+                                                                                                            ]
+                                                                                                          }
+                                                                                                        }
+                                                                                                      }
+                                                                                                    },
+                                                                                                    "second_operand": 0
+                                                                                                  }
+                                                                                                }
+                                                                                              }
+                                                                                            },
+                                                                                            "value": 0
+                                                                                          },
+                                                                                          {
+                                                                                            "condition": {
+                                                                                              "{returns}": {
+                                                                                                "comparison": {
+                                                                                                  "less": {
+                                                                                                    "first_operand": {
+                                                                                                      "{returns}": {
+                                                                                                        "math": {
+                                                                                                          "round": {
+                                                                                                            "value": {
+                                                                                                              "{returns}": {
+                                                                                                                "math": {
+                                                                                                                  "sum": {
+                                                                                                                    "array": {
+                                                                                                                      "{returns}": {
+                                                                                                                        "array_map": {
+                                                                                                                          "over": {
+                                                                                                                            "{returns}": {
+                                                                                                                              "from": [
+                                                                                                                                "shop",
+                                                                                                                                "basket"
+                                                                                                                              ]
+                                                                                                                            },
+                                                                                                                            "default": []
+                                                                                                                          },
+                                                                                                                          "copy": [
+                                                                                                                            {
+                                                                                                                              "value": {
+                                                                                                                                "{returns}": {
+                                                                                                                                  "math": {
+                                                                                                                                    "multiply": [
+                                                                                                                                      {
+                                                                                                                                        "{returns}": {
+                                                                                                                                          "item": [
+                                                                                                                                            "price"
+                                                                                                                                          ]
+                                                                                                                                        }
+                                                                                                                                      },
+                                                                                                                                      {
+                                                                                                                                        "{returns}": {
+                                                                                                                                          "item": [
+                                                                                                                                            "quantity"
+                                                                                                                                          ]
+                                                                                                                                        }
+                                                                                                                                      }
+                                                                                                                                    ]
+                                                                                                                                  }
+                                                                                                                                }
+                                                                                                                              },
+                                                                                                                              "to": [
+                                                                                                                                "t"
+                                                                                                                              ]
+                                                                                                                            }
+                                                                                                                          ]
+                                                                                                                        }
+                                                                                                                      }
+                                                                                                                    },
+                                                                                                                    "key_path": [
+                                                                                                                      "t"
+                                                                                                                    ]
+                                                                                                                  }
+                                                                                                                }
+                                                                                                              }
+                                                                                                            },
+                                                                                                            "places": 2
+                                                                                                          }
+                                                                                                        }
+                                                                                                      }
+                                                                                                    },
+                                                                                                    "second_operand": 50
+                                                                                                  }
+                                                                                                }
+                                                                                              }
+                                                                                            },
+                                                                                            "value": 4.99
+                                                                                          },
+                                                                                          {
+                                                                                            "value": 0
+                                                                                          }
+                                                                                        ]
+                                                                                      }
+                                                                                    },
+                                                                                    "currency": "USD"
+                                                                                  }
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        ]
+                                                                      }
+                                                                    },
+                                                                    "style": "body"
+                                                                  }
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "{returns}": {
+                                                      "object": {
+                                                        "type": "row",
+                                                        "fill": "width",
+                                                        "children": {
+                                                          "{returns}": {
+                                                            "list": [
+                                                              {
+                                                                "{returns}": {
+                                                                  "object": {
+                                                                    "type": "text",
+                                                                    "text": "Total",
+                                                                    "style": "title",
+                                                                    "weight": 1
+                                                                  }
+                                                                }
+                                                              },
+                                                              {
+                                                                "{returns}": {
+                                                                  "object": {
+                                                                    "type": "text",
+                                                                    "text": {
+                                                                      "{returns}": {
+                                                                        "text": {
+                                                                          "price": {
+                                                                            "amount": {
+                                                                              "{returns}": {
+                                                                                "math": {
+                                                                                  "round": {
+                                                                                    "value": {
+                                                                                      "{returns}": {
+                                                                                        "math": {
+                                                                                          "add": [
+                                                                                            {
+                                                                                              "{returns}": {
+                                                                                                "math": {
+                                                                                                  "round": {
+                                                                                                    "value": {
+                                                                                                      "{returns}": {
+                                                                                                        "math": {
+                                                                                                          "sum": {
+                                                                                                            "array": {
+                                                                                                              "{returns}": {
+                                                                                                                "array_map": {
+                                                                                                                  "over": {
+                                                                                                                    "{returns}": {
+                                                                                                                      "from": [
+                                                                                                                        "shop",
+                                                                                                                        "basket"
+                                                                                                                      ]
+                                                                                                                    },
+                                                                                                                    "default": []
+                                                                                                                  },
+                                                                                                                  "copy": [
+                                                                                                                    {
+                                                                                                                      "value": {
+                                                                                                                        "{returns}": {
+                                                                                                                          "math": {
+                                                                                                                            "multiply": [
+                                                                                                                              {
+                                                                                                                                "{returns}": {
+                                                                                                                                  "item": [
+                                                                                                                                    "price"
+                                                                                                                                  ]
+                                                                                                                                }
+                                                                                                                              },
+                                                                                                                              {
+                                                                                                                                "{returns}": {
+                                                                                                                                  "item": [
+                                                                                                                                    "quantity"
+                                                                                                                                  ]
+                                                                                                                                }
+                                                                                                                              }
+                                                                                                                            ]
+                                                                                                                          }
+                                                                                                                        }
+                                                                                                                      },
+                                                                                                                      "to": [
+                                                                                                                        "t"
+                                                                                                                      ]
+                                                                                                                    }
+                                                                                                                  ]
+                                                                                                                }
+                                                                                                              }
+                                                                                                            },
+                                                                                                            "key_path": [
+                                                                                                              "t"
+                                                                                                            ]
+                                                                                                          }
+                                                                                                        }
+                                                                                                      }
+                                                                                                    },
+                                                                                                    "places": 2
+                                                                                                  }
+                                                                                                }
+                                                                                              }
+                                                                                            },
+                                                                                            {
+                                                                                              "{returns}": {
+                                                                                                "either": [
+                                                                                                  {
+                                                                                                    "condition": {
+                                                                                                      "{returns}": {
+                                                                                                        "comparison": {
+                                                                                                          "equal": {
+                                                                                                            "first_operand": {
+                                                                                                              "{returns}": {
+                                                                                                                "from": [
+                                                                                                                  "forms",
+                                                                                                                  "checkout",
+                                                                                                                  "values",
+                                                                                                                  "delivery"
+                                                                                                                ]
+                                                                                                              },
+                                                                                                              "default": "standard"
+                                                                                                            },
+                                                                                                            "second_operand": "express"
+                                                                                                          }
+                                                                                                        }
+                                                                                                      }
+                                                                                                    },
+                                                                                                    "value": 9.99
+                                                                                                  },
+                                                                                                  {
+                                                                                                    "condition": {
+                                                                                                      "{returns}": {
+                                                                                                        "comparison": {
+                                                                                                          "equal": {
+                                                                                                            "first_operand": {
+                                                                                                              "{returns}": {
+                                                                                                                "math": {
+                                                                                                                  "sum": {
+                                                                                                                    "array": {
+                                                                                                                      "{returns}": {
+                                                                                                                        "from": [
+                                                                                                                          "shop",
+                                                                                                                          "basket"
+                                                                                                                        ]
+                                                                                                                      },
+                                                                                                                      "default": []
+                                                                                                                    },
+                                                                                                                    "key_path": [
+                                                                                                                      "quantity"
+                                                                                                                    ]
+                                                                                                                  }
+                                                                                                                }
+                                                                                                              }
+                                                                                                            },
+                                                                                                            "second_operand": 0
+                                                                                                          }
+                                                                                                        }
+                                                                                                      }
+                                                                                                    },
+                                                                                                    "value": 0
+                                                                                                  },
+                                                                                                  {
+                                                                                                    "condition": {
+                                                                                                      "{returns}": {
+                                                                                                        "comparison": {
+                                                                                                          "less": {
+                                                                                                            "first_operand": {
+                                                                                                              "{returns}": {
+                                                                                                                "math": {
+                                                                                                                  "round": {
+                                                                                                                    "value": {
+                                                                                                                      "{returns}": {
+                                                                                                                        "math": {
+                                                                                                                          "sum": {
+                                                                                                                            "array": {
+                                                                                                                              "{returns}": {
+                                                                                                                                "array_map": {
+                                                                                                                                  "over": {
+                                                                                                                                    "{returns}": {
+                                                                                                                                      "from": [
+                                                                                                                                        "shop",
+                                                                                                                                        "basket"
+                                                                                                                                      ]
+                                                                                                                                    },
+                                                                                                                                    "default": []
+                                                                                                                                  },
+                                                                                                                                  "copy": [
+                                                                                                                                    {
+                                                                                                                                      "value": {
+                                                                                                                                        "{returns}": {
+                                                                                                                                          "math": {
+                                                                                                                                            "multiply": [
+                                                                                                                                              {
+                                                                                                                                                "{returns}": {
+                                                                                                                                                  "item": [
+                                                                                                                                                    "price"
+                                                                                                                                                  ]
+                                                                                                                                                }
+                                                                                                                                              },
+                                                                                                                                              {
+                                                                                                                                                "{returns}": {
+                                                                                                                                                  "item": [
+                                                                                                                                                    "quantity"
+                                                                                                                                                  ]
+                                                                                                                                                }
+                                                                                                                                              }
+                                                                                                                                            ]
+                                                                                                                                          }
+                                                                                                                                        }
+                                                                                                                                      },
+                                                                                                                                      "to": [
+                                                                                                                                        "t"
+                                                                                                                                      ]
+                                                                                                                                    }
+                                                                                                                                  ]
+                                                                                                                                }
+                                                                                                                              }
+                                                                                                                            },
+                                                                                                                            "key_path": [
+                                                                                                                              "t"
+                                                                                                                            ]
+                                                                                                                          }
+                                                                                                                        }
+                                                                                                                      }
+                                                                                                                    },
+                                                                                                                    "places": 2
+                                                                                                                  }
+                                                                                                                }
+                                                                                                              }
+                                                                                                            },
+                                                                                                            "second_operand": 50
+                                                                                                          }
+                                                                                                        }
+                                                                                                      }
+                                                                                                    },
+                                                                                                    "value": 4.99
+                                                                                                  },
+                                                                                                  {
+                                                                                                    "value": 0
+                                                                                                  }
+                                                                                                ]
+                                                                                              }
+                                                                                            }
+                                                                                          ]
+                                                                                        }
+                                                                                      }
+                                                                                    },
+                                                                                    "places": 2
+                                                                                  }
+                                                                                }
+                                                                              }
+                                                                            },
+                                                                            "currency": "USD"
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    },
+                                                                    "style": "title"
+                                                                  }
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "{returns}": {
+                                                      "either": [
+                                                        {
+                                                          "condition": {
+                                                            "{returns}": {
+                                                              "yes": {
+                                                                "if": [
+                                                                  {
+                                                                    "{returns}": {
+                                                                      "comparison": {
+                                                                        "less": {
+                                                                          "first_operand": {
+                                                                            "{returns}": {
+                                                                              "math": {
+                                                                                "round": {
+                                                                                  "value": {
+                                                                                    "{returns}": {
+                                                                                      "math": {
+                                                                                        "sum": {
+                                                                                          "array": {
+                                                                                            "{returns}": {
+                                                                                              "array_map": {
+                                                                                                "over": {
+                                                                                                  "{returns}": {
+                                                                                                    "from": [
+                                                                                                      "shop",
+                                                                                                      "basket"
+                                                                                                    ]
+                                                                                                  },
+                                                                                                  "default": []
+                                                                                                },
+                                                                                                "copy": [
+                                                                                                  {
+                                                                                                    "value": {
+                                                                                                      "{returns}": {
+                                                                                                        "math": {
+                                                                                                          "multiply": [
+                                                                                                            {
+                                                                                                              "{returns}": {
+                                                                                                                "item": [
+                                                                                                                  "price"
+                                                                                                                ]
+                                                                                                              }
+                                                                                                            },
+                                                                                                            {
+                                                                                                              "{returns}": {
+                                                                                                                "item": [
+                                                                                                                  "quantity"
+                                                                                                                ]
+                                                                                                              }
+                                                                                                            }
+                                                                                                          ]
+                                                                                                        }
+                                                                                                      }
+                                                                                                    },
+                                                                                                    "to": [
+                                                                                                      "t"
+                                                                                                    ]
+                                                                                                  }
+                                                                                                ]
+                                                                                              }
+                                                                                            }
+                                                                                          },
+                                                                                          "key_path": [
+                                                                                            "t"
+                                                                                          ]
+                                                                                        }
+                                                                                      }
+                                                                                    }
+                                                                                  },
+                                                                                  "places": 2
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          },
+                                                                          "second_operand": 50
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                ],
+                                                                "unless": [
+                                                                  {
+                                                                    "{returns}": {
+                                                                      "comparison": {
+                                                                        "equal": {
+                                                                          "first_operand": {
+                                                                            "{returns}": {
+                                                                              "from": [
+                                                                                "forms",
+                                                                                "checkout",
+                                                                                "values",
+                                                                                "delivery"
+                                                                              ]
+                                                                            },
+                                                                            "default": "standard"
+                                                                          },
+                                                                          "second_operand": "express"
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                ]
+                                                              }
+                                                            }
+                                                          },
+                                                          "value": {
+                                                            "{returns}": {
+                                                              "object": {
+                                                                "type": "text",
+                                                                "text": {
+                                                                  "{returns}": {
+                                                                    "text": {
+                                                                      "join": {
+                                                                        "array": {
+                                                                          "{returns}": {
+                                                                            "list": [
+                                                                              "Spend ",
+                                                                              {
+                                                                                "{returns}": {
+                                                                                  "text": {
+                                                                                    "price": {
+                                                                                      "amount": {
+                                                                                        "{returns}": {
+                                                                                          "math": {
+                                                                                            "subtract": [
+                                                                                              50,
+                                                                                              {
+                                                                                                "{returns}": {
+                                                                                                  "math": {
+                                                                                                    "round": {
+                                                                                                      "value": {
+                                                                                                        "{returns}": {
+                                                                                                          "math": {
+                                                                                                            "sum": {
+                                                                                                              "array": {
+                                                                                                                "{returns}": {
+                                                                                                                  "array_map": {
+                                                                                                                    "over": {
+                                                                                                                      "{returns}": {
+                                                                                                                        "from": [
+                                                                                                                          "shop",
+                                                                                                                          "basket"
+                                                                                                                        ]
+                                                                                                                      },
+                                                                                                                      "default": []
+                                                                                                                    },
+                                                                                                                    "copy": [
+                                                                                                                      {
+                                                                                                                        "value": {
+                                                                                                                          "{returns}": {
+                                                                                                                            "math": {
+                                                                                                                              "multiply": [
+                                                                                                                                {
+                                                                                                                                  "{returns}": {
+                                                                                                                                    "item": [
+                                                                                                                                      "price"
+                                                                                                                                    ]
+                                                                                                                                  }
+                                                                                                                                },
+                                                                                                                                {
+                                                                                                                                  "{returns}": {
+                                                                                                                                    "item": [
+                                                                                                                                      "quantity"
+                                                                                                                                    ]
+                                                                                                                                  }
+                                                                                                                                }
+                                                                                                                              ]
+                                                                                                                            }
+                                                                                                                          }
+                                                                                                                        },
+                                                                                                                        "to": [
+                                                                                                                          "t"
+                                                                                                                        ]
+                                                                                                                      }
+                                                                                                                    ]
+                                                                                                                  }
+                                                                                                                }
+                                                                                                              },
+                                                                                                              "key_path": [
+                                                                                                                "t"
+                                                                                                              ]
+                                                                                                            }
+                                                                                                          }
+                                                                                                        }
+                                                                                                      },
+                                                                                                      "places": 2
+                                                                                                    }
+                                                                                                  }
+                                                                                                }
+                                                                                              }
+                                                                                            ]
+                                                                                          }
+                                                                                        }
+                                                                                      },
+                                                                                      "currency": "USD"
+                                                                                    }
+                                                                                  }
+                                                                                }
+                                                                              },
+                                                                              " more for free delivery"
+                                                                            ]
+                                                                          }
+                                                                        },
+                                                                        "separator": ""
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                },
+                                                                "style": "caption",
+                                                                "color": "muted"
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        {
+                                                          "value": null
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "type": "button",
+                                        "label": "Checkout",
+                                        "fill": true,
+                                        "onTap": {
+                                          "do": [
+                                            {
+                                              "emit": "shop.checkout",
+                                              "with": {}
+                                            },
+                                            {
+                                              "open": "checkout"
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "value": {
+                      "{returns}": {
+                        "object": {
+                          "type": "section",
+                          "title": "Empty",
+                          "children": {
+                            "{returns}": {
+                              "list": [
+                                {
+                                  "type": "text",
+                                  "text": "Nothing here yet.",
+                                  "style": "body",
+                                  "color": "muted"
+                                },
+                                {
+                                  "type": "button",
+                                  "label": "Browse products",
+                                  "variant": "tonal",
+                                  "onTap": {
+                                    "do": [
+                                      {
+                                        "open": "shop",
+                                        "replace": true
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,495 @@
+{
+  "{returns}": {
+    "either": [
+      {
+        "condition": {
+          "{returns}": {
+            "exists": {
+              "value": {
+                "{returns}": {
+                  "item": [
+                    "product"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "value": {
+          "{returns}": {
+            "object": {
+              "type": "screen",
+              "depth": {
+                "{returns}": {
+                  "item": [
+                    "depth"
+                  ]
+                }
+              },
+              "title": {
+                "{returns}": {
+                  "item": [
+                    "product",
+                    "title"
+                  ]
+                }
+              },
+              "subtitle": {
+                "{returns}": {
+                  "item": [
+                    "product",
+                    "brand"
+                  ]
+                },
+                "default": ""
+              },
+              "children": {
+                "{returns}": {
+                  "list": [
+                    {
+                      "{returns}": {
+                        "object": {
+                          "type": "box",
+                          "padding": {
+                            "horizontal": "gutter"
+                          },
+                          "children": {
+                            "{returns}": {
+                              "list": [
+                                {
+                                  "{returns}": {
+                                    "object": {
+                                      "type": "image",
+                                      "url": {
+                                        "{returns}": {
+                                          "array_subscript": {
+                                            "index": 0,
+                                            "of": {
+                                              "{returns}": {
+                                                "item": [
+                                                  "product",
+                                                  "images"
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "fill": "width",
+                                      "aspect": 1,
+                                      "shape": "large",
+                                      "background": "surface",
+                                      "fit": "contain",
+                                      "alt": {
+                                        "{returns}": {
+                                          "item": [
+                                            "product",
+                                            "title"
+                                          ]
+                                        }
+                                      },
+                                      "shared": {
+                                        "{returns}": {
+                                          "text": {
+                                            "join": {
+                                              "array": {
+                                                "{returns}": {
+                                                  "list": [
+                                                    "product-",
+                                                    {
+                                                      "{returns}": {
+                                                        "string": {
+                                                          "from_number": {
+                                                            "number": {
+                                                              "{returns}": {
+                                                                "item": [
+                                                                  "product",
+                                                                  "id"
+                                                                ]
+                                                              }
+                                                            },
+                                                            "places": 0
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              "separator": ""
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "{returns}": {
+                        "object": {
+                          "type": "section",
+                          "title": "About",
+                          "children": {
+                            "{returns}": {
+                              "list": [
+                                {
+                                  "{returns}": {
+                                    "object": {
+                                      "type": "text",
+                                      "text": {
+                                        "{returns}": {
+                                          "text": {
+                                            "price": {
+                                              "amount": {
+                                                "{returns}": {
+                                                  "item": [
+                                                    "product",
+                                                    "price"
+                                                  ]
+                                                }
+                                              },
+                                              "currency": "USD"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "style": "headline"
+                                    }
+                                  }
+                                },
+                                {
+                                  "{returns}": {
+                                    "object": {
+                                      "type": "text",
+                                      "text": {
+                                        "{returns}": {
+                                          "text": {
+                                            "join": {
+                                              "array": {
+                                                "{returns}": {
+                                                  "list": [
+                                                    "★ ",
+                                                    {
+                                                      "{returns}": {
+                                                        "string": {
+                                                          "from_number": {
+                                                            "number": {
+                                                              "{returns}": {
+                                                                "item": [
+                                                                  "product",
+                                                                  "rating"
+                                                                ]
+                                                              }
+                                                            },
+                                                            "places": 1
+                                                          }
+                                                        }
+                                                      }
+                                                    },
+                                                    " · ",
+                                                    {
+                                                      "{returns}": {
+                                                        "item": [
+                                                          "product",
+                                                          "availabilityStatus"
+                                                        ]
+                                                      },
+                                                      "default": ""
+                                                    },
+                                                    " · ",
+                                                    {
+                                                      "{returns}": {
+                                                        "item": [
+                                                          "product",
+                                                          "shippingInformation"
+                                                        ]
+                                                      },
+                                                      "default": ""
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              "separator": ""
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "style": "bodySmall",
+                                      "color": "muted"
+                                    }
+                                  }
+                                },
+                                {
+                                  "{returns}": {
+                                    "object": {
+                                      "type": "text",
+                                      "text": {
+                                        "{returns}": {
+                                          "item": [
+                                            "product",
+                                            "description"
+                                          ]
+                                        }
+                                      },
+                                      "style": "body"
+                                    }
+                                  }
+                                },
+                                {
+                                  "{returns}": {
+                                    "object": {
+                                      "type": "button",
+                                      "label": "Add to basket",
+                                      "fill": true,
+                                      "line": {
+                                        "{returns}": {
+                                          "object": {
+                                            "id": {
+                                              "{returns}": {
+                                                "item": [
+                                                  "product",
+                                                  "id"
+                                                ]
+                                              }
+                                            },
+                                            "title": {
+                                              "{returns}": {
+                                                "item": [
+                                                  "product",
+                                                  "title"
+                                                ]
+                                              }
+                                            },
+                                            "price": {
+                                              "{returns}": {
+                                                "item": [
+                                                  "product",
+                                                  "price"
+                                                ]
+                                              }
+                                            },
+                                            "thumbnail": {
+                                              "{returns}": {
+                                                "item": [
+                                                  "product",
+                                                  "thumbnail"
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "onTap": {
+                                        "do": [
+                                          {
+                                            "add": "shop.basket",
+                                            "value": {
+                                              "{returns}": {
+                                                "item": [
+                                                  "line"
+                                                ]
+                                              }
+                                            },
+                                            "key": "id",
+                                            "count": "quantity"
+                                          },
+                                          {
+                                            "haptic": "success"
+                                          },
+                                          {
+                                            "emit": "shop.added",
+                                            "with": {
+                                              "id": {
+                                                "{returns}": {
+                                                  "item": [
+                                                    "line",
+                                                    "id"
+                                                  ]
+                                                }
+                                              },
+                                              "title": {
+                                                "{returns}": {
+                                                  "item": [
+                                                    "line",
+                                                    "title"
+                                                  ]
+                                                }
+                                              },
+                                              "price": {
+                                                "{returns}": {
+                                                  "item": [
+                                                    "line",
+                                                    "price"
+                                                  ]
+                                                }
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                },
+                                {
+                                  "{returns}": {
+                                    "object": {
+                                      "type": "row",
+                                      "spacing": "s",
+                                      "children": {
+                                        "{returns}": {
+                                          "list": [
+                                            {
+                                              "{returns}": {
+                                                "object": {
+                                                  "type": "button",
+                                                  "variant": "tonal",
+                                                  "size": "small",
+                                                  "label": {
+                                                    "{returns}": {
+                                                      "either": [
+                                                        {
+                                                          "condition": {
+                                                            "{returns}": {
+                                                              "comparison": {
+                                                                "greater": {
+                                                                  "first_operand": {
+                                                                    "{returns}": {
+                                                                      "math": {
+                                                                        "sum": {
+                                                                          "array": {
+                                                                            "{returns}": {
+                                                                              "from": [
+                                                                                "shop",
+                                                                                "basket"
+                                                                              ]
+                                                                            },
+                                                                            "default": []
+                                                                          },
+                                                                          "key_path": [
+                                                                            "quantity"
+                                                                          ]
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  },
+                                                                  "second_operand": 0
+                                                                }
+                                                              }
+                                                            }
+                                                          },
+                                                          "value": {
+                                                            "{returns}": {
+                                                              "text": {
+                                                                "join": {
+                                                                  "array": {
+                                                                    "{returns}": {
+                                                                      "list": [
+                                                                        "Basket · ",
+                                                                        {
+                                                                          "{returns}": {
+                                                                            "string": {
+                                                                              "from_number": {
+                                                                                "number": {
+                                                                                  "{returns}": {
+                                                                                    "math": {
+                                                                                      "sum": {
+                                                                                        "array": {
+                                                                                          "{returns}": {
+                                                                                            "from": [
+                                                                                              "shop",
+                                                                                              "basket"
+                                                                                            ]
+                                                                                          },
+                                                                                          "default": []
+                                                                                        },
+                                                                                        "key_path": [
+                                                                                          "quantity"
+                                                                                        ]
+                                                                                      }
+                                                                                    }
+                                                                                  }
+                                                                                },
+                                                                                "places": 0
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  },
+                                                                  "separator": ""
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        {
+                                                          "value": "Basket"
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  "onTap": {
+                                                    "do": [
+                                                      {
+                                                        "open": "basket"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "value": {
+          "{returns}": {
+            "object": {
+              "type": "screen",
+              "depth": {
+                "{returns}": {
+                  "item": [
+                    "depth"
+                  ]
+                }
+              },
+              "title": "Loading…",
+              "children": {
+                "{returns}": {
+                  "list": [
+                    {
+                      "type": "shimmer"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

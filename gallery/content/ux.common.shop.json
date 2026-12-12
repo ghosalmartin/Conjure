@@ -1,0 +1,244 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "screen",
+      "depth": {
+        "{returns}": {
+          "item": [
+            "depth"
+          ]
+        },
+        "default": 0
+      },
+      "title": "Shop",
+      "subtitle": "Products from an API, a basket kept in the store across restarts, totals worked out in content, and checkout with Google Pay or Apple Pay.",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "{returns}": {
+                "object": {
+                  "type": "row",
+                  "spacing": "s",
+                  "padding": {
+                    "horizontal": "gutter"
+                  },
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "button",
+                              "variant": "tonal",
+                              "size": "small",
+                              "label": {
+                                "{returns}": {
+                                  "either": [
+                                    {
+                                      "condition": {
+                                        "{returns}": {
+                                          "comparison": {
+                                            "greater": {
+                                              "first_operand": {
+                                                "{returns}": {
+                                                  "math": {
+                                                    "sum": {
+                                                      "array": {
+                                                        "{returns}": {
+                                                          "from": [
+                                                            "shop",
+                                                            "basket"
+                                                          ]
+                                                        },
+                                                        "default": []
+                                                      },
+                                                      "key_path": [
+                                                        "quantity"
+                                                      ]
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "second_operand": 0
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "value": {
+                                        "{returns}": {
+                                          "text": {
+                                            "join": {
+                                              "array": {
+                                                "{returns}": {
+                                                  "list": [
+                                                    "Basket · ",
+                                                    {
+                                                      "{returns}": {
+                                                        "string": {
+                                                          "from_number": {
+                                                            "number": {
+                                                              "{returns}": {
+                                                                "math": {
+                                                                  "sum": {
+                                                                    "array": {
+                                                                      "{returns}": {
+                                                                        "from": [
+                                                                          "shop",
+                                                                          "basket"
+                                                                        ]
+                                                                      },
+                                                                      "default": []
+                                                                    },
+                                                                    "key_path": [
+                                                                      "quantity"
+                                                                    ]
+                                                                  }
+                                                                }
+                                                              }
+                                                            },
+                                                            "places": 0
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              "separator": ""
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "value": "Basket"
+                                    }
+                                  ]
+                                }
+                              },
+                              "onTap": {
+                                "do": [
+                                  {
+                                    "open": "basket"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "Products",
+                  "children": {
+                    "{returns}": {
+                      "array_map": {
+                        "over": {
+                          "{returns}": {
+                            "map": {
+                              "src": {
+                                "{returns}": {
+                                  "from": [
+                                    "api",
+                                    "products"
+                                  ]
+                                }
+                              },
+                              "copy": [
+                                {
+                                  "value": {
+                                    "{returns}": {
+                                      "item": [
+                                        "body",
+                                        "products"
+                                      ]
+                                    }
+                                  },
+                                  "to": []
+                                }
+                              ]
+                            }
+                          },
+                          "default": []
+                        },
+                        "copy": [
+                          {
+                            "value": "productRow",
+                            "to": [
+                              "type"
+                            ]
+                          },
+                          {
+                            "value": {
+                              "{returns}": {
+                                "item": []
+                              }
+                            },
+                            "to": [
+                              "product"
+                            ]
+                          },
+                          {
+                            "value": {
+                              "{returns}": {
+                                "text": {
+                                  "join": {
+                                    "array": {
+                                      "{returns}": {
+                                        "list": [
+                                          "p",
+                                          {
+                                            "{returns}": {
+                                              "string": {
+                                                "from_number": {
+                                                  "number": {
+                                                    "{returns}": {
+                                                      "item": [
+                                                        "id"
+                                                      ]
+                                                    }
+                                                  },
+                                                  "places": 0
+                                                }
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "separator": ""
+                                  }
+                                }
+                              }
+                            },
+                            "to": [
+                              "id"
+                            ]
+                          },
+                          {
+                            "value": "productRow",
+                            "to": [
+                              "recycle"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

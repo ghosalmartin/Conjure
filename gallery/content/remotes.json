@@ -15,5 +15,38 @@
         }
       }
     }
+  },
+  {
+    "route": [
+      "api",
+      "products"
+    ],
+    "data": {
+      "{returns}": {
+        "http": {
+          "request": {
+            "url": "https://dummyjson.com/products?limit=24&select=title,price,thumbnail,rating,brand,category"
+          },
+          "action": "products"
+        }
+      }
+    }
+  },
+  {
+    "route": [
+      "api",
+      "product",
+      "{id}"
+    ],
+    "data": {
+      "{returns}": {
+        "http": {
+          "request": {
+            "url": "https://dummyjson.com/products/{id}"
+          },
+          "action": "product"
+        }
+      }
+    }
   }
 ]

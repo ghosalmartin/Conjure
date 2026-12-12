@@ -1,0 +1,49 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "productPage",
+      "depth": {
+        "{returns}": {
+          "item": [
+            "depth"
+          ]
+        },
+        "default": 0
+      },
+      "product": {
+        "{returns}": {
+          "map": {
+            "src": {
+              "{returns}": {
+                "from": [
+                  "api",
+                  "product",
+                  {
+                    "{returns}": {
+                      "item": [
+                        "id"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "copy": [
+              {
+                "value": {
+                  "{returns}": {
+                    "item": [
+                      "body"
+                    ]
+                  }
+                },
+                "to": []
+              }
+            ]
+          }
+        },
+        "default": null
+      }
+    }
+  }
+}

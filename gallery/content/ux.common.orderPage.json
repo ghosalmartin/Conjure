@@ -1,0 +1,582 @@
+{
+  "{returns}": {
+    "either": [
+      {
+        "condition": {
+          "{returns}": {
+            "exists": {
+              "value": {
+                "{returns}": {
+                  "item": [
+                    "order"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "value": {
+          "{returns}": {
+            "object": {
+              "type": "screen",
+              "depth": {
+                "{returns}": {
+                  "item": [
+                    "depth"
+                  ]
+                }
+              },
+              "title": "Thank you",
+              "subtitle": {
+                "{returns}": {
+                  "text": {
+                    "join": {
+                      "array": {
+                        "{returns}": {
+                          "list": [
+                            "Order ",
+                            {
+                              "{returns}": {
+                                "string": {
+                                  "from_number": {
+                                    "number": {
+                                      "{returns}": {
+                                        "item": [
+                                          "order",
+                                          "number"
+                                        ]
+                                      }
+                                    },
+                                    "places": 0
+                                  }
+                                }
+                              }
+                            },
+                            " is placed."
+                          ]
+                        }
+                      },
+                      "separator": ""
+                    }
+                  }
+                }
+              },
+              "children": {
+                "{returns}": {
+                  "list": [
+                    {
+                      "{returns}": {
+                        "object": {
+                          "type": "section",
+                          "title": "Order",
+                          "children": {
+                            "{returns}": {
+                              "list": [
+                                {
+                                  "{returns}": {
+                                    "object": {
+                                      "type": "text",
+                                      "style": "body",
+                                      "text": {
+                                        "{returns}": {
+                                          "text": {
+                                            "join": {
+                                              "array": {
+                                                "{returns}": {
+                                                  "list": [
+                                                    "Placed ",
+                                                    {
+                                                      "{returns}": {
+                                                        "text": {
+                                                          "date": {
+                                                            "date": {
+                                                              "{returns}": {
+                                                                "item": [
+                                                                  "order",
+                                                                  "placed"
+                                                                ]
+                                                              }
+                                                            },
+                                                            "date_style": "medium",
+                                                            "time_style": "short"
+                                                          }
+                                                        }
+                                                      }
+                                                    },
+                                                    " by ",
+                                                    {
+                                                      "{returns}": {
+                                                        "item": [
+                                                          "order",
+                                                          "name"
+                                                        ]
+                                                      }
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              "separator": ""
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                {
+                                  "{returns}": {
+                                    "object": {
+                                      "type": "text",
+                                      "style": "bodySmall",
+                                      "color": "muted",
+                                      "text": {
+                                        "{returns}": {
+                                          "text": {
+                                            "join": {
+                                              "array": {
+                                                "{returns}": {
+                                                  "list": [
+                                                    "To ",
+                                                    {
+                                                      "{returns}": {
+                                                        "item": [
+                                                          "order",
+                                                          "address"
+                                                        ]
+                                                      }
+                                                    },
+                                                    ". Receipt to ",
+                                                    {
+                                                      "{returns}": {
+                                                        "item": [
+                                                          "order",
+                                                          "email"
+                                                        ]
+                                                      }
+                                                    },
+                                                    "."
+                                                  ]
+                                                }
+                                              },
+                                              "separator": ""
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                {
+                                  "{returns}": {
+                                    "object": {
+                                      "type": "column",
+                                      "spacing": "s",
+                                      "children": {
+                                        "{returns}": {
+                                          "array_map": {
+                                            "over": {
+                                              "{returns}": {
+                                                "item": [
+                                                  "order",
+                                                  "lines"
+                                                ]
+                                              }
+                                            },
+                                            "copy": [
+                                              {
+                                                "value": "row",
+                                                "to": [
+                                                  "type"
+                                                ]
+                                              },
+                                              {
+                                                "value": "width",
+                                                "to": [
+                                                  "fill"
+                                                ]
+                                              },
+                                              {
+                                                "value": {
+                                                  "{returns}": {
+                                                    "list": [
+                                                      {
+                                                        "{returns}": {
+                                                          "object": {
+                                                            "type": "text",
+                                                            "weight": 1,
+                                                            "style": "body",
+                                                            "text": {
+                                                              "{returns}": {
+                                                                "text": {
+                                                                  "join": {
+                                                                    "array": {
+                                                                      "{returns}": {
+                                                                        "list": [
+                                                                          {
+                                                                            "{returns}": {
+                                                                              "string": {
+                                                                                "from_number": {
+                                                                                  "number": {
+                                                                                    "{returns}": {
+                                                                                      "item": [
+                                                                                        "quantity"
+                                                                                      ]
+                                                                                    }
+                                                                                  },
+                                                                                  "places": 0
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          },
+                                                                          " × ",
+                                                                          {
+                                                                            "{returns}": {
+                                                                              "item": [
+                                                                                "title"
+                                                                              ]
+                                                                            }
+                                                                          }
+                                                                        ]
+                                                                      }
+                                                                    },
+                                                                    "separator": ""
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "{returns}": {
+                                                          "object": {
+                                                            "type": "text",
+                                                            "style": "body",
+                                                            "text": {
+                                                              "{returns}": {
+                                                                "text": {
+                                                                  "price": {
+                                                                    "amount": {
+                                                                      "{returns}": {
+                                                                        "math": {
+                                                                          "multiply": [
+                                                                            {
+                                                                              "{returns}": {
+                                                                                "item": [
+                                                                                  "price"
+                                                                                ]
+                                                                              }
+                                                                            },
+                                                                            {
+                                                                              "{returns}": {
+                                                                                "item": [
+                                                                                  "quantity"
+                                                                                ]
+                                                                              }
+                                                                            }
+                                                                          ]
+                                                                        }
+                                                                      }
+                                                                    },
+                                                                    "currency": "USD"
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                "to": [
+                                                  "children"
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                {
+                                  "{returns}": {
+                                    "object": {
+                                      "type": "row",
+                                      "fill": "width",
+                                      "children": {
+                                        "{returns}": {
+                                          "list": [
+                                            {
+                                              "{returns}": {
+                                                "object": {
+                                                  "type": "text",
+                                                  "text": "Delivery",
+                                                  "style": "body",
+                                                  "weight": 1
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "{returns}": {
+                                                "object": {
+                                                  "type": "text",
+                                                  "text": {
+                                                    "{returns}": {
+                                                      "either": [
+                                                        {
+                                                          "condition": {
+                                                            "{returns}": {
+                                                              "comparison": {
+                                                                "equal": {
+                                                                  "first_operand": {
+                                                                    "{returns}": {
+                                                                      "item": [
+                                                                        "order",
+                                                                        "delivery"
+                                                                      ]
+                                                                    }
+                                                                  },
+                                                                  "second_operand": 0
+                                                                }
+                                                              }
+                                                            }
+                                                          },
+                                                          "value": "Free"
+                                                        },
+                                                        {
+                                                          "value": {
+                                                            "{returns}": {
+                                                              "text": {
+                                                                "price": {
+                                                                  "amount": {
+                                                                    "{returns}": {
+                                                                      "item": [
+                                                                        "order",
+                                                                        "delivery"
+                                                                      ]
+                                                                    }
+                                                                  },
+                                                                  "currency": "USD"
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  "style": "body"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                {
+                                  "{returns}": {
+                                    "object": {
+                                      "type": "row",
+                                      "fill": "width",
+                                      "children": {
+                                        "{returns}": {
+                                          "list": [
+                                            {
+                                              "{returns}": {
+                                                "object": {
+                                                  "type": "text",
+                                                  "text": "Paid",
+                                                  "style": "title",
+                                                  "weight": 1
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "{returns}": {
+                                                "object": {
+                                                  "type": "text",
+                                                  "text": {
+                                                    "{returns}": {
+                                                      "text": {
+                                                        "price": {
+                                                          "amount": {
+                                                            "{returns}": {
+                                                              "item": [
+                                                                "order",
+                                                                "total"
+                                                              ]
+                                                            }
+                                                          },
+                                                          "currency": "USD"
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "style": "title"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                {
+                                  "{returns}": {
+                                    "object": {
+                                      "type": "text",
+                                      "style": "caption",
+                                      "color": "muted",
+                                      "text": {
+                                        "{returns}": {
+                                          "either": [
+                                            {
+                                              "condition": {
+                                                "{returns}": {
+                                                  "comparison": {
+                                                    "equal": {
+                                                      "first_operand": {
+                                                        "{returns}": {
+                                                          "item": [
+                                                            "order",
+                                                            "method"
+                                                          ]
+                                                        }
+                                                      },
+                                                      "second_operand": "demo"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "value": "A demo order: nothing was paid."
+                                            },
+                                            {
+                                              "value": {
+                                                "{returns}": {
+                                                  "text": {
+                                                    "join": {
+                                                      "array": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            "Paid with ",
+                                                            {
+                                                              "{returns}": {
+                                                                "item": [
+                                                                  "order",
+                                                                  "method"
+                                                                ]
+                                                              }
+                                                            },
+                                                            " ",
+                                                            {
+                                                              "{returns}": {
+                                                                "item": [
+                                                                  "order",
+                                                                  "network"
+                                                                ]
+                                                              },
+                                                              "default": ""
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "separator": ""
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "{returns}": {
+                        "object": {
+                          "type": "section",
+                          "title": "Next",
+                          "children": {
+                            "{returns}": {
+                              "list": [
+                                {
+                                  "type": "button",
+                                  "label": "Keep shopping",
+                                  "onTap": {
+                                    "do": [
+                                      {
+                                        "open": "shop"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "value": {
+          "{returns}": {
+            "object": {
+              "type": "screen",
+              "depth": {
+                "{returns}": {
+                  "item": [
+                    "depth"
+                  ]
+                }
+              },
+              "title": "No such order",
+              "children": {
+                "{returns}": {
+                  "list": [
+                    {
+                      "type": "section",
+                      "title": "Nothing here",
+                      "children": [
+                        {
+                          "type": "button",
+                          "label": "Shop",
+                          "variant": "tonal",
+                          "onTap": {
+                            "do": [
+                              {
+                                "open": "shop",
+                                "root": true
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

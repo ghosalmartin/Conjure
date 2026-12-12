@@ -1,0 +1,47 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "orderPage",
+      "depth": {
+        "{returns}": {
+          "item": [
+            "depth"
+          ]
+        },
+        "default": 0
+      },
+      "order": {
+        "{returns}": {
+          "from": [
+            "shop",
+            "orders",
+            {
+              "{returns}": {
+                "text": {
+                  "join": {
+                    "array": {
+                      "{returns}": {
+                        "list": [
+                          "o",
+                          {
+                            "{returns}": {
+                              "item": [
+                                "number"
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "separator": ""
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "default": null
+      }
+    }
+  }
+}

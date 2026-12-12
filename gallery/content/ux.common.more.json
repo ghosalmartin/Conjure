@@ -78,6 +78,42 @@
                       }
                     ]
                   }
+                },
+                {
+                  "type": "navRow",
+                  "title": "Motion",
+                  "detail": "Springs, gestures, Lottie and shared elements",
+                  "onTap": {
+                    "do": [
+                      {
+                        "open": "motion"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "navRow",
+                  "title": "Payments",
+                  "detail": "Google Pay and Apple Pay",
+                  "onTap": {
+                    "do": [
+                      {
+                        "open": "payments"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "navRow",
+                  "title": "Shop",
+                  "detail": "Browse, basket, checkout and pay, end to end",
+                  "onTap": {
+                    "do": [
+                      {
+                        "open": "shop"
+                      }
+                    ]
+                  }
                 }
               ]
             }

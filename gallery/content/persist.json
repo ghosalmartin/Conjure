@@ -3,5 +3,6 @@
   "themes.overrides",
   "themes.current",
   "events.install",
-  "events.seen"
+  "events.seen",
+  "shop"
 ]
