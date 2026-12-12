@@ -29,6 +29,7 @@ import conjure.Analytics
 import conjure.BundledContent
 import conjure.ContentLoader
 import conjure.Delivery
+import conjure.MemoryStorage
 import conjure.Persistence
 import conjure.Storage
 import conjure.fileStorage
@@ -107,12 +108,18 @@ suspend fun startGallery(scope: CoroutineScope, storage: Storage? = fileStorage(
     configure(spellbook)
     // The content built into the app, trusted as it is, so not checked; content from elsewhere would be layered over it.
     ContentLoader(spellbook, APP_VERSION, listOf(BundledContent(content)), validate = false).load()
-    if (storage != null) Persistence(spellbook, storage).apply {
+    if (storage != null) Persistence(spellbook, storage, memory = memory).apply {
         restore()
         keep(scope)
     }
     return spellbook
 }
+
+/**
+ * What content keeps `in` "memory": it outlives each Spellbook the gallery makes, as when Android makes the activity
+ * again on a rotation, but not the app's process.
+ */
+private val memory = MemoryStorage()
 
 private const val LOGGED = 60
 private const val LOG_EVERY = 400L

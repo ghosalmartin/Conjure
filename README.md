@@ -254,13 +254,21 @@ Requests and sockets tagged with an `action` emit events (`posts.request.succeed
 
 ## Persistence
 
-Content lists the routes to keep between runs at `persist`, e.g. `["session", "themes.overrides"]`. `Persistence` restores them at start, over whatever the store holds there, and saves them a moment after they change. It writes through a `Storage`; `fileStorage(name)` keeps a file in the platform's place for an app's own files:
-- Android: the app's files directory, once `useFilesOf(context)` has been called;
+Everything in the store lives in memory for as long as its `Spellbook` does: that is the app's state, and nothing else holds any. An app keeps one `Spellbook` for its life, in its Application or wherever it keeps such things, or one for each part of it that should stand alone.
+
+Content lists the routes to keep past that at `persist`. A route on its own, as `"session"`, is kept on disk, between runs. `{"route": "forms", "in": "memory"}` is kept in a `MemoryStorage` the app holds, so it outlives the Spellbook, as when Android makes the activity again on a rotation or an app drawing Conjure makes its screen again, but not the app's process: half-filled forms, say, that shouldn't outlast a restart. `Persistence` restores both at start, memory over disk, saves them a moment after they change, and saves at once when the app goes to the background, where the system may end it without warning. `flush()` saves now.
+
+Disk goes through a `Storage`, and `fileStorage(name)` keeps a file in the platform's place for an app's own files:
+
+- Android: the app's files directory, once `useFilesOf(context)` has been called, or with `fileStorage(context, name)`, at once;
 - iOS: Application Support;
 - desktop: `~/.conjure`.
 
 ```kotlin
-Persistence(spellbook, fileStorage("app.json")).apply {
+// Held by the app, not the screen, so it outlives the Spellbook.
+val memory = MemoryStorage()
+
+Persistence(spellbook, fileStorage("app.json"), memory = memory).apply {
     restore()
     keep(scope)
 }

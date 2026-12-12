@@ -4,5 +4,9 @@
   "themes.current",
   "events.install",
   "events.seen",
+  {
+    "route": "forms",
+    "in": "memory"
+  },
   "shop"
 ]
