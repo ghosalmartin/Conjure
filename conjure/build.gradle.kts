@@ -33,6 +33,9 @@ kotlin {
         }
         androidMain.dependencies {
             implementation("io.ktor:ktor-client-okhttp:3.6.2")
+            // Video and audio: Media3's ExoPlayer, and its view for the picture and controls.
+            implementation("androidx.media3:media3-exoplayer:1.11.1")
+            implementation("androidx.media3:media3-ui:1.11.1")
         }
         jvmMain.dependencies {
             implementation("io.ktor:ktor-client-java:3.6.2")

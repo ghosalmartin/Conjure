@@ -1,0 +1,147 @@
+package conjure
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.test.runTest
+import spellbook.Compute
+import spellbook.reactive.Reactive
+import spellbook.reactive.Route
+import spellbook.reactive.Source
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.milliseconds
+
+class MediaTest {
+    private class FakeStore(initial: Map<String, Any?>) : Source {
+        val root = MutableStateFlow(initial)
+        override fun stream(route: Route): Flow<Any?> = root.map { at(route) }
+        fun at(route: Route): Any? = route.fold<Any, Any?>(root.value) { value, key -> (value as? Map<*, *>)?.get(key) }
+        @Suppress("UNCHECKED_CAST")
+        fun set(route: Route, value: Any?) {
+            fun into(map: Map<String, Any?>, rest: Route): Map<String, Any?> {
+                val key = rest.first().toString()
+                return if (rest.size == 1) map + (key to value) else map + (key to into((map[key] as? Map<String, Any?>).orEmpty(), rest.drop(1)))
+            }
+            root.value = into(root.value, route)
+        }
+    }
+
+    /** A player that only remembers what it was told. */
+    private class FakePlayer : MediaController {
+        val told = mutableListOf<String>()
+        override var playback = Playback()
+        override fun play() { told += "play"; playback = playback.copy(playing = true) }
+        override fun pause() { told += "pause"; playback = playback.copy(playing = false) }
+        override fun seek(seconds: Double) { told += "seek $seconds" }
+        override fun mute(muted: Boolean) { told += if (muted) "mute" else "unmute" }
+    }
+
+    private fun spellbook(store: FakeStore, scope: kotlinx.coroutines.CoroutineScope) = Spellbook(
+        Reactive(store, settle = 10.milliseconds, scope = scope),
+        stored = { store.stream(it) },
+        write = { route, value -> store.set(route, value) },
+    )
+
+    @Test
+    fun `media steps reach the player drawn with their id, computed, and others do nothing`() = runTest {
+        val store = FakeStore(mapOf("session" to mapOf("player" to "trailer", "at" to 42)))
+        val book = spellbook(store, backgroundScope)
+        val player = FakePlayer()
+        book.media.register("trailer", player)
+        book.perform(mapOf("do" to listOf(
+            mapOf("media" to "play", "id" to mapOf(Compute.RETURNS to mapOf("from" to listOf("session", "player")))),
+            mapOf("media" to "seek", "id" to "trailer", "to" to mapOf(Compute.RETURNS to mapOf("from" to listOf("session", "at")))),
+            mapOf("media" to "toggle", "id" to "trailer"),
+            mapOf("media" to "mute", "id" to "trailer"),
+            mapOf("media" to "play", "id" to "nobody"),
+            mapOf("media" to "rewind", "id" to "trailer"),
+        )))
+        assertEquals(listOf("play", "seek 42.0", "pause", "mute"), player.told)
+    }
+
+    @Test
+    fun `a player gone is forgotten, but not one that took its id since`() {
+        val controllers = MediaControllers()
+        val old = FakePlayer()
+        val new = FakePlayer()
+        controllers.register("a", old)
+        controllers.register("a", new)
+        controllers.unregister("a", old)
+        assertEquals(new, controllers["a"])
+        controllers.unregister("a", new)
+        assertNull(controllers["a"])
+    }
+
+    private class Recorded {
+        val events = mutableListOf<Pair<String, Map<String, Any?>>>()
+        val writes = mutableListOf<Any?>()
+        fun reporter(state: List<Any>? = listOf("session", "media")) = PlaybackReporter(
+            state, mapOf("id" to "trailer"),
+            write = { _, value -> writes += value },
+            emit = { event, properties -> events += event to properties },
+        )
+        fun names() = events.map { e -> e.first + (e.second["quartile"]?.let { " $it" } ?: "") }
+    }
+
+    @Test
+    fun `playing through emits play, each quartile once, pause and ended`() = runTest {
+        val r = Recorded()
+        val reporter = r.reporter()
+        reporter.report(Playback(duration = 100.0))
+        reporter.report(Playback(playing = true, position = 10.0, duration = 100.0))
+        reporter.report(Playback(playing = true, position = 30.0, duration = 100.0))
+        reporter.report(Playback(playing = true, position = 31.0, duration = 100.0))
+        reporter.report(Playback(playing = false, position = 60.0, duration = 100.0))
+        reporter.report(Playback(playing = true, position = 80.0, duration = 100.0))
+        reporter.report(Playback(playing = false, ended = true, position = 100.0, duration = 100.0))
+        assertEquals(
+            listOf("media.play", "media.progress 25", "media.pause", "media.progress 50", "media.play", "media.progress 75", "media.progress 100", "media.ended"),
+            r.names(),
+        )
+        assertEquals("trailer", r.events.first().second["id"])
+        assertEquals(30.0, r.events[1].second["position"])
+    }
+
+    @Test
+    fun `a loop counts as an end, and the quartiles come again`() = runTest {
+        val r = Recorded()
+        val reporter = r.reporter()
+        reporter.report(Playback(playing = true, position = 1.0, duration = 10.0))
+        reporter.report(Playback(playing = true, position = 9.5, duration = 10.0))
+        reporter.report(Playback(playing = true, position = 0.5, duration = 10.0))
+        reporter.report(Playback(playing = true, position = 3.0, duration = 10.0))
+        assertEquals(
+            listOf("media.play", "media.progress 25", "media.progress 50", "media.progress 75", "media.progress 100", "media.ended", "media.progress 25"),
+            r.names(),
+        )
+    }
+
+    @Test
+    fun `the state is written only when it changes, with text for content to show`() = runTest {
+        val r = Recorded()
+        val reporter = r.reporter()
+        reporter.report(Playback(playing = true, position = 65.04, duration = 3725.0))
+        reporter.report(Playback(playing = true, position = 65.03, duration = 3725.0))
+        reporter.report(Playback(playing = false, position = 65.03, duration = 3725.0))
+        assertEquals(2, r.writes.size)
+        val written = r.writes.first() as Map<*, *>
+        assertEquals(true, written["playing"])
+        assertEquals(65.0, written["position"])
+        assertEquals("1:05", written["elapsed"])
+        assertEquals("1:02:05", written["total"])
+        assertEquals(0.017, written["progress"])
+    }
+
+    @Test
+    fun `without a duration there is no progress and no quartile`() = runTest {
+        val r = Recorded()
+        r.reporter(state = null).report(Playback(playing = true, position = 50.0))
+        assertEquals(listOf("media.play"), r.names())
+        assertEquals(emptyList(), r.writes)
+        val values = PlaybackReporter.values(Playback(position = 5.0))
+        assertEquals(0.0, values["progress"])
+        assertNull(values["total"])
+    }
+}

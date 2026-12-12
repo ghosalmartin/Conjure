@@ -13,7 +13,7 @@ This is an early, cut-down version, starting with the UI. It will be split into 
 - **Primitives are the only UI in code.** They lay out and paint, and know nothing about any app.
 - **Components are templates in content.** Any type that isn't a primitive is a component whose template is in the store at `ux.<platform>.<type>`, or for a type a platform doesn't define for itself, `ux.common.<type>`. The template is computed with the component as `item`, and what it computes to is drawn: primitives, or more components. A button, a card, a tab bar and the app itself are all content.
 - **The theme is data.** Tokens at `themes.common`, with `themes.<platform>` over them, section by section, and `themes.overrides` over both, for choices made while the app runs. Wherever a primitive takes a colour, size, shape or text style, it takes the value or a token's name.
-- **Actions are data.** `onTap` is a plain map such as `{"do": [{"set": "session.tapped", "to": "Play"}, {"push": "detail"}]}`, computed when tapped, with what was tapped as `item`. Steps are `set`, `track`, `emit` and navigation, and any step may have an `if`. An action with `when` waits until it is true, which may be long after, unless `discard` turns true first.
+- **Actions are data.** `onTap` is a plain map such as `{"do": [{"set": "session.tapped", "to": "Play"}, {"push": "detail"}]}`, computed when tapped, with what was tapped as `item`. Steps are `set`, `track`, `emit`, `media` and navigation, and any step may have an `if`. An action with `when` waits until it is true, which may be long after, unless `discard` turns true first.
 
 ## Navigation
 
@@ -152,6 +152,20 @@ The `image` primitive draws a picture from `url`, with [Coil](https://coil-kt.gi
 
 Give an image a size, such as a `width` and an `aspect`, so its placeholder shows before the picture's size is known.
 
+## Video and audio
+
+`video` draws a player: ExoPlayer on Android, AVPlayer on iOS. On desktop it shows its `poster` with a message, and nothing plays. `audio` plays the same way with no picture, drawing its `children` so content can put its own controls around it.
+
+```json
+{"type": "video", "id": "trailer", "url": "https://…/BigBuckBunny.mp4", "poster": "https://…/BigBuckBunny.jpg",
+ "state": "media.trailer", "controls": false, "autoplay": false, "loop": false, "muted": false}
+```
+
+- **Poster:** shown over the video until it first plays. A tap on it plays the video. Without a height or an `aspect`, a video is 16:9.
+- **State:** if a player has a `state` route, about every half second while it changes it writes `playing`, `buffering`, `ended`, `position` and `duration` in seconds, `progress` from 0 to 1, and `elapsed` and `total` as text, such as "1:05".
+- **Control:** actions reach a player by its `id` with a `media` step: `{"media": "play", "id": "trailer"}`. The step can also be `pause`, `toggle`, `mute`, `unmute`, or `seek` with `to`, in seconds.
+- **Events:** each player emits `media.play`, `media.pause`, `media.ended`, and `media.progress` with a `quartile` (25, 50, 75 and 100, once each time through). Each event carries the player's `id`, `url`, `position` and `duration`.
+
 ## Primitives
 
 | Type | Draws | Its own values |
@@ -167,6 +181,8 @@ Give an image a size, such as a `width` and an `aspect`, so its placeholder show
 | `navigator` | the screen showing, sheets and dialogs, with transitions | |
 | `canvas` | drawing commands | `draw` |
 | `image` | a picture from `url`, or a bundled `resource` | `fit`, `placeholder`, `thumbnail`, `crossfade`, `blur`, `tint`, `alt`, `error` |
+| `video` | a player | `url`, `id`, `autoplay`, `loop`, `muted`, `controls`, `poster`, `state` |
+| `audio` | its `children`, playing with no picture | `url`, `id`, `autoplay`, `loop`, `muted`, `state` |
 
 All of them take:
 - `width`, `height`, `fill`, `aspect`, `weight` and `align`;

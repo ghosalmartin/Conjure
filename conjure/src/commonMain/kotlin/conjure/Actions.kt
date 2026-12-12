@@ -21,6 +21,7 @@ import spellbook.reactive.Computed
  * - `{"set": route, "to": value}` writes `value` at `route`, a dotted string or a list of keys.
  * - `{"track": {"event": "play", "id": …}}` sends an event to [Spellbook.analytics], every other value of it a property.
  * - `{"emit": "name", "with": {…}}` emits an event, which rules at `events.on` may act on; see [emit].
+ * - `{"media": "play", "id": …}` plays, pauses, toggles, mutes, unmutes or seeks a video or audio; see [MediaController].
  * - Navigation: `push`, `replace`, `back`, `dismiss`, `popTo`, `root`, `tab` and `open`; see [Navigator].
  *
  * Any step may have an `if`: it is done only if that computes to true.
@@ -64,6 +65,7 @@ public suspend fun Spellbook.perform(action: Any?, element: Any? = null) {
                 val name = properties["event"]?.toString() ?: continue
                 analytics.track(name, properties.filterKeys { it != "event" }.mapKeys { it.key.toString() })
             }
+            "media" in step -> media(step)
             else -> navigate(step)
         }
     }

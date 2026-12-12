@@ -50,6 +50,9 @@ public class Spellbook(
     public val session: String = randomId()
 
     internal var sequence: Long = 0
+
+    /** The video and audio players drawn now, by `id`, for `media` steps to control; see [MediaController]. */
+    public val media: MediaControllers = MediaControllers()
 }
 
 /**
