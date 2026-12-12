@@ -351,7 +351,7 @@ Anything on screen can move, as data. A component hands these to the outermost p
 |---|---|
 | `animate` | Its values move to new ones instead of jumping: `alpha`, `scale`, `rotate`, `translate` {x, y}, `width`, `height`, `background`, `corners` and `shadow`. A token in the theme's `motion` (`quick`, `gentle`, `bouncy`, `snappy`...), a duration, or `{duration, delay, easing, spring: {damping, stiffness}}`. Easings are names, the theme's `easings`, or a cubic bezier `[x1, y1, x2, y2]`. |
 | `pressed`, `hovered`, `focused`, `selected`, `disabled` | Values over its own while that holds, e.g. `{"pressed": {"scale": 0.95}}`. Each may have an `if`. Themes' `components` can give them too. |
-| `enter`, `exit` | How it arrives and goes: `"fade+slideUp"`, `"pop"`, `"rise"`, or `{fade, slide, distance, scale, expand, stagger, ...}`. A child of a box, column or row needs an `id` or `key` for its exit to play. |
+| `enter`, `exit` | How it arrives and goes: `"fade+slideUp"`, `"pop"`, `"rise"`, or `{fade, slide, distance, scale, expand, stagger, ...}`. A child of a box, column or row needs an `id` or `key` for its exit to play; `"exit": false` goes at once, and one that comes back while going returns from there. |
 | `swap` | Animates from what it drew to what it draws now: `fade`, `slide`, `scale`, `flip` or `none`. |
 | `loop` | `{property, from, to, duration, reverse}`, or a list: pulses, spinners and shimmers. |
 | `timeline` | `[{at, values, duration, easing}]`, played when drawn and whenever `trigger` changes, `repeat`ed if asked. |

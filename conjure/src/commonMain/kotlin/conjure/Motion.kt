@@ -77,7 +77,7 @@ import kotlin.time.TimeSource
  *   or "slideEnd", joined with "+". Slides are by `distance`, in dp or a percentage of its own size, all of it unless
  *   given. Inside a list or among children, `stagger` delays each by that many milliseconds more than the one before,
  *   for those drawn together. A child of a box, column or row that goes plays its `exit` first, if it has an `id` or
- *   `key` to know it by.
+ *   `key` to know it by; `"exit": false` goes at once. One that comes back while it is going returns from there.
  * - `loop`: values that repeat for as long as it is drawn, for pulses, spinners and shimmers: {property, from, to,
  *   duration, delay, easing, reverse}, or a list of them. The property is "alpha", "scale", "scaleX", "scaleY",
  *   "rotate", "rotateX", "rotateY", "translateX" or "translateY"; translations are dp or percentages of its own size.
@@ -342,7 +342,12 @@ internal val LocalLeaving = compositionLocalOf<(() -> Unit)?> { null }
  */
 @Composable
 internal fun Moving(node: Map<*, *>, draw: @Composable (Map<*, *>) -> Unit) {
-    if (CARRIED.none { it in node } && "swap" !in node) return draw(node)
+    if (CARRIED.none { it in node } && "swap" !in node) {
+        // A child kept while it goes that has no exit to play, after all, goes at once rather than staying for ever.
+        val leaving = LocalLeaving.current ?: return draw(node)
+        LaunchedEffect(Unit) { leaving() }
+        return CompositionLocalProvider(LocalLeaving provides null) { draw(node) }
+    }
     if ("swap" in node) return Swapping(node) { Moving(it - "swap", draw) }
     val own = node.filterKeys { it in CARRIED }
     val outer = LocalCarried.current
@@ -351,6 +356,7 @@ internal fun Moving(node: Map<*, *>, draw: @Composable (Map<*, *>) -> Unit) {
     val enter = look.entrance(own["enter"], true, reduced)
     val exit = look.entrance(own["exit"], false, reduced)
     val entrance = if (enter != null || exit != null) rememberEntrance(enter, exit) else null
+    if (entrance == null) LocalLeaving.current?.let { leaving -> LaunchedEffect(Unit) { leaving() } }
     CompositionLocalProvider(
         LocalCarried provides Carried(outer?.values.orEmpty() + own, entrance ?: outer?.entrance),
         LocalLeaving provides null,
@@ -379,6 +385,11 @@ private fun rememberEntrance(enter: Entrance?, exit: Entrance?): EntranceState {
             state.progress.animateTo(0f, spec.motion.spec(delayed = false))
         }
         leaving()
+    } else if (state.leaving) LaunchedEffect(state) {
+        // Back before it had gone: it comes back from as far as it went, rather than staying half gone.
+        state.leaving = false
+        val spec = enter ?: exit
+        state.progress.animateTo(1f, spec?.motion?.spec(delayed = false) ?: Motion.Standard.spec(delayed = false))
     }
     return state
 }
@@ -388,13 +399,22 @@ internal class Child(val key: Any?, val node: Any?, val leaving: Boolean)
 
 internal fun childKey(node: Any?): Any? = (node as? Map<*, *>)?.let { it["key"] ?: it["id"] }
 
-private fun exits(node: Any?): Boolean = (node as? Map<*, *>)?.get("exit") != null
+/**
+ * Whether [node], drawn inside [lineage], has an exit to play when it goes: one with a key, and an `exit` of its own or
+ * from the theme that means something. `"exit": false`, or a name that is no exit, is none, so it goes at once.
+ */
+internal fun Look.exits(node: Any?, lineage: List<Map<String, Any?>>): Boolean {
+    val map = node as? Map<*, *> ?: return false
+    if (childKey(map) == null) return false
+    val type = map["type"]?.toString() ?: return false
+    return entrance(styled(type, map, lineage)["exit"], entering = false) != null
+}
 
 /**
  * [current] with the children of [previous] that have gone kept among them, where they were, while their exits play:
- * those with a key and an `exit`. A child that comes back is no longer going.
+ * those with a key that [exits]. A child that comes back is no longer going.
  */
-internal fun withLeaving(previous: List<Child>, current: List<Any?>): List<Child> {
+internal fun withLeaving(previous: List<Child>, current: List<Any?>, exits: (Any?) -> Boolean): List<Child> {
     val out = current.map { Child(childKey(it), it, false) }.toMutableList()
     val keys = out.mapNotNull { it.key }.toSet()
     var at = 0
@@ -421,9 +441,12 @@ private class Children {
 internal fun MovingChildren(children: List<Any?>, draw: @Composable (Any?) -> Unit) {
     val state = remember { Children() }
     state.gone.intValue
-    val shown = if (state.shown.isEmpty() && children.none(::exits)) children.map { Child(childKey(it), it, false) }
-    else withLeaving(state.shown, children)
-    state.shown = if (shown.any { it.leaving } || children.any(::exits)) shown else emptyList()
+    val look = LocalLook.current
+    val lineage = LocalLineage.current
+    val exits = { node: Any? -> look.exits(node, lineage) }
+    val shown = if (state.shown.isEmpty() && children.none(exits)) children.map { Child(childKey(it), it, false) }
+    else withLeaving(state.shown, children, exits)
+    state.shown = if (shown.any { it.leaving } || children.any(exits)) shown else emptyList()
     for ((i, child) in shown.withIndex()) key(child.key ?: Positional(i)) {
         val done: (() -> Unit)? = if (child.leaving) {
             {

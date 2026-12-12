@@ -71,10 +71,11 @@ class MotionTest {
 
     @Test
     fun `children that go stay where they were while their exits play`() {
-        fun child(id: String, exit: Boolean = true) = mapOf("type" to "box", "id" to id, "exit" to if (exit) "fade" else null)
+        fun child(id: String, exit: Any? = "fade") = mapOf("type" to "box", "id" to id, "exit" to exit)
+        fun withLeaving(previous: List<Child>, current: List<Any?>) = withLeaving(previous, current) { look.exits(it, emptyList()) }
         val a = child("a")
         val b = child("b")
-        val c = child("c", exit = false)
+        val c = child("c", exit = null)
         val shown = withLeaving(emptyList(), listOf(a, b, c))
         assertEquals(listOf("a", "b", "c"), shown.map { it.key })
 
@@ -89,6 +90,14 @@ class MotionTest {
 
         val first = withLeaving(shown, listOf(b, c))
         assertEquals(listOf("a", "b", "c"), first.map { it.key })
+
+        for (none in listOf(false, "nothing")) {
+            val d = child("d", exit = none)
+            val gone = withLeaving(withLeaving(emptyList(), listOf(a, d)), listOf(a))
+            assertEquals(listOf("a"), gone.map { it.key }, "an exit of $none is none so it goes at once")
+        }
+        val themed = Look(mapOf("components" to mapOf("row box" to mapOf("exit" to "fade"))))
+        assertTrue(themed.exits(mapOf("type" to "box", "id" to "e"), listOf(mapOf("type" to "row"))), "the theme can give an exit")
     }
 
     @Test
