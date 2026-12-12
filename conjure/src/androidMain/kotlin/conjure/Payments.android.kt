@@ -45,24 +45,44 @@ public fun installPayments(activity: ComponentActivity, environment: Int = Walle
 /**
  * Google Pay through a PaymentsClient, its request built from the `pay` step as Google Pay's JSON, its sheet shown
  * through an Activity Result launcher the activity registered in [installPayments].
+ *
+ * The device shows one sheet at a time, so one payment is under way at a time, whichever Spellbook asked for it; while
+ * it is, another fails, saying so, and leaves it alone. Everything about it is kept in its own [Call], so a payment
+ * that ends can't clear another's, and touched only on the main thread.
  */
 public object GooglePay : Payments {
     override val method: String = "googlePay"
 
+    /** A payment under way: the answer it waits for, and the task to show, once it has finished, if not yet shown. */
+    private class Call(val answer: CompletableDeferred<ApiTaskResult<PaymentData>>) {
+        var task: Task<PaymentData>? = null
+    }
+
     private var client: PaymentsClient? = null
     private var launcher: ActivityResultLauncher<Task<PaymentData>>? = null
     private var merchantId: String? = null
-    private var pending: CompletableDeferred<ApiTaskResult<PaymentData>>? = null
+    private var call: Call? = null
 
     internal fun install(activity: ComponentActivity, environment: Int, merchantId: String?) {
         client = Wallet.getPaymentsClient(activity.applicationContext, Wallet.WalletOptions.Builder().setEnvironment(environment).build())
         this.merchantId = merchantId
         // The answer reaches whichever activity is registered when it comes, as after a rotation, and the payment waiting for it.
-        val registered = activity.registerForActivityResult(TaskResultContracts.GetPaymentDataResult()) { result -> pending?.complete(result) }
+        val registered = activity.registerForActivityResult(TaskResultContracts.GetPaymentDataResult()) { result -> call?.answer?.complete(result) }
         launcher = registered
         activity.lifecycle.addObserver(LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_DESTROY && launcher === registered) launcher = null
         })
+        // A task that finished while there was no activity to show it is shown by this one.
+        call?.let { show(it) }
+    }
+
+    /** Shows [call]'s finished task through the launcher registered now, if there is one; otherwise the next will. */
+    private fun show(call: Call) {
+        val task = call.task ?: return
+        if (this.call !== call || call.answer.isCompleted) return
+        val launcher = launcher ?: return
+        // A launcher whose activity has gone throws; the activity made next shows it instead.
+        if (runCatching { launcher.launch(task) }.isSuccess) call.task = null
     }
 
     override suspend fun available(): Map<String, Boolean> {
@@ -77,19 +97,22 @@ public object GooglePay : Payments {
     override suspend fun pay(request: PaymentRequest, authorised: suspend (PaymentResult.Authorised) -> Unit): PaymentResult {
         val answer = withContext(Dispatchers.Main) {
             val client = client
-            val launcher = launcher
             if (client == null || launcher == null) return@withContext PaymentResult.Failed("Google Pay isn't set up: call installPayments(activity) in onCreate")
-            if (pending != null) return@withContext PaymentResult.Failed("A payment is already in progress")
-            val waiting = CompletableDeferred<ApiTaskResult<PaymentData>>()
-            pending = waiting
+            if (call != null) return@withContext PaymentResult.Failed("A payment is already in progress")
+            val mine = Call(CompletableDeferred())
+            call = mine
             try {
                 // The contract takes the task once it has finished: then it shows the sheet if the task needs one, or
-                // hands back the result, or the failure, as it is.
+                // hands back the result, or the failure, as it is. Once this payment has ended, or been cancelled,
+                // its task is shown no more.
                 val task = client.loadPaymentData(PaymentDataRequest.fromJson(jsonText(googlePayRequest(request, merchantId))))
-                task.addOnCompleteListener { done -> launcher.launch(done) }
-                waiting.await()
+                task.addOnCompleteListener { done ->
+                    mine.task = done
+                    show(mine)
+                }
+                mine.answer.await()
             } finally {
-                pending = null
+                if (call === mine) call = null
             }
         }
         if (answer is PaymentResult) return answer

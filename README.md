@@ -394,6 +394,7 @@ Google Pay on Android and Apple Pay on iOS are a step and a primitive. A `pay` s
   - `onCancel` gets `{id}`.
   - `onFailure` gets `{id, error}`.
 - **State:** the step writes `payments.<id>`: `{status, error}`, the status `pending`, `authorised`, `cancelled` or `failed`.
+- **Once:** a payment runs in the Spellbook's `scope`, so it outlives the screen that asked for it and an activity made again on a rotation. While one is under way, another `pay` with its id, from a second tap, say, is ignored: it writes, emits and performs nothing. The device shows one sheet at a time, so a `pay` for another id while a sheet is open fails, saying so.
 - **Events:** each payment emits `payment.started`, then `payment.authorised`, `payment.cancelled` or `payment.failed`. They carry `id`, `amount`, `currency` and `method`, and `error` when one fails. They never carry the token.
 - **Available:** `payments.available` is written at start, `{googlePay, applePay}`, from Google Pay's `isReadyToPay` and Apple Pay's `canMakePayments(usingNetworks:)`, so content can show the right button, or none.
 - **Shipping:** with `options`, `total` is the cost before shipping, and the chosen option is added to it. On iOS the total follows the person's choice in the sheet. On Android it uses the first option: Google Pay's sheet can only offer a choice through a callback service. `items` are listed above the total; a `pending` item, or a total with `"type": "pending"`, is an amount that may still change.

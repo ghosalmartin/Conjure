@@ -1,6 +1,7 @@
 package conjure
 
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -242,5 +243,54 @@ class PaymentsTest {
         assertEquals("Check out", ((plain["children"] as List<*>).single() as Map<*, *>)["text"])
         assertTrue("onTap" in plain)
         assertFalse("onTap" in plainPayButton(mapOf("onTap" to 1), enabled = false))
+    }
+
+    /** Payments whose sheet stays open until [answer] is completed, counting how often each is asked for. */
+    private class SlowPayments : Payments {
+        override val method: String = "slow"
+        val answer = kotlinx.coroutines.CompletableDeferred<PaymentResult>()
+        var asked = 0
+        override suspend fun available(): Map<String, Boolean> = Payments.NONE_AVAILABLE
+        override suspend fun pay(request: PaymentRequest, authorised: suspend (PaymentResult.Authorised) -> Unit): PaymentResult {
+            asked++
+            return answer.await().also { if (it is PaymentResult.Authorised) authorised(it) }
+        }
+    }
+
+    @Test
+    fun `a second pay for a payment under way is ignored and touches nothing`() = runTest {
+        val store = FakeStore(emptyMap())
+        val slow = SlowPayments()
+        val book = spellbook(store, slow, backgroundScope)
+        val count = mapOf("onSuccess" to mapOf("add" to "successes", "value" to item("id")))
+        val first = launch { book.perform(mapOf("pay" to order + count)) }
+        delay(100)
+        book.perform(mapOf("pay" to order + count))
+        delay(100)
+        assertEquals(1, slow.asked)
+        assertEquals("pending", (store.at(listOf("payments", "order-1")) as Map<*, *>)["status"], "the second tap wrote nothing")
+        assertEquals(listOf("payment.started"), tracked.map { it.first })
+        slow.answer.complete(PaymentResult.Authorised("t"))
+        first.join()
+        delay(100)
+        assertEquals(listOf("order-1"), store.at(listOf("successes")), "onSuccess performed once")
+        assertEquals(listOf("payment.started", "payment.authorised"), tracked.map { it.first })
+    }
+
+    @Test
+    fun `a payment outlives what asked for it`() = runTest {
+        val store = FakeStore(emptyMap())
+        val slow = SlowPayments()
+        val book = spellbook(store, slow, backgroundScope)
+        // As a tap's scope is cancelled when the activity is made again on a rotation.
+        val tap = launch { book.perform(mapOf("pay" to order)) }
+        delay(100)
+        tap.cancel()
+        slow.answer.complete(PaymentResult.Authorised("t"))
+        delay(100)
+        assertEquals("authorised", (store.at(listOf("payments", "order-1")) as Map<*, *>)["status"])
+        assertEquals("t", (store.at(listOf("result")) as Map<*, *>)["token"])
+        book.perform(mapOf("pay" to order))
+        assertEquals(2, slow.asked, "and once it has ended, the same id can be paid again")
     }
 }

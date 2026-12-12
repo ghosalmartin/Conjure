@@ -1,5 +1,12 @@
 package conjure
 
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.coroutines.coroutineContext
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -37,6 +44,10 @@ import kotlin.math.roundToLong
  * it: on iOS as the person chooses, and on Android the first option, as Google Pay's sheet can't offer a choice
  * without a callback service. `items` are shown above the total; a `pending` item, or a total whose `type` is
  * `pending`, is an amount that may change.
+ *
+ * A payment runs in [Spellbook.scope], so it outlives the screen that asked for it, and an activity made again on a
+ * rotation still hears how it ended. While a payment is under way, another `pay` with its id, from a second tap, say,
+ * is ignored: nothing is written or emitted for it, and none of its actions is performed.
  *
  * What is happening is written at `payments.<id>`: `{status, error}`, the status `pending`, `authorised`, `cancelled`
  * or `failed`. Each payment emits `payment.started`, then `payment.authorised`, `payment.cancelled` or
@@ -229,10 +240,25 @@ internal fun holdingPayActions(step: Map<*, *>): Map<*, *> {
 /**
  * Does a computed `pay` step: writes `payments.<id>` and emits as it goes, asks [Spellbook.payments] to pay, and
  * performs the step's `onSuccess`, `onCancel` or `onFailure` with what happened. A step without an id or a total
- * fails, and says why.
+ * fails, and says why. The payment runs in [Spellbook.scope], and this waits for it; if what waits is cancelled, the
+ * payment goes on. A second `pay` for an id already under way returns at once, doing nothing.
  */
 internal suspend fun Spellbook.pay(step: Map<*, *>) {
     val spec = step["pay"] as? Map<*, *> ?: return
+    val id = spec["id"]?.toString()
+    if (id != null && !payingLock.withLock { paying.add(id) }) return
+    // Its own events go no deeper than those of the action that asked for it.
+    scope.launch(coroutineContext[Emitting] ?: EmptyCoroutineContext) {
+        try {
+            paying(spec)
+        } finally {
+            if (id != null) withContext(NonCancellable) { payingLock.withLock { paying.remove(id) } }
+        }
+    }.join()
+}
+
+/** [pay], in [Spellbook.scope], once it is the only payment with its id under way. */
+private suspend fun Spellbook.paying(spec: Map<*, *>) {
     fun action(key: String) = (spec[key] as? List<*>)?.firstOrNull()
     val payments = payments
     val request = PaymentRequest.from(spec)
@@ -259,7 +285,9 @@ internal suspend fun Spellbook.pay(step: Map<*, *>) {
     }
     val result = try {
         payments.pay(request) { succeed(it) }
-    } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+    } catch (e: CancellationException) {
+        // Only the Spellbook's scope ending cancels a payment: it isn't left pending.
+        if (!confirmed) withContext(NonCancellable) { set(route, mapOf("status" to "cancelled", "error" to null)) }
         throw e
     } catch (e: Throwable) {
         PaymentResult.Failed(e.message ?: "The payment failed")

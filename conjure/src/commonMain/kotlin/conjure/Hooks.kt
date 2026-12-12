@@ -124,6 +124,12 @@ public class Spellbook(
 
     /** Where `pay` steps pay: Google Pay on Android, Apple Pay on iOS, none on desktop, unless the app gives others; see Payments. */
     public var payments: Payments = platformPayments()
+
+    /** The ids of the payments under way, so a second tap doesn't pay again; see Payments. */
+    internal val paying: MutableSet<String> = HashSet()
+
+    /** Guards [paying]. */
+    internal val payingLock: Mutex = Mutex()
 }
 
 /** The main thread's dispatcher, or where there is none, as in tests on the JVM, the default one. */
