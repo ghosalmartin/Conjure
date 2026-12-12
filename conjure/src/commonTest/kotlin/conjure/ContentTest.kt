@@ -157,9 +157,14 @@ class ContentTest {
         assertEquals("e1", requests.last().etag)
         assertEquals("remote", store.at(listOf("greeting")))
 
-        // A bad delivery isn't kept, so the last good one is what comes next, when the server can't be reached.
+        // A bad delivery is rejected, and the last good one applied in its place, rather than leaving the bundle.
         answer = { ContentResponse(200, """{"ux.common.x": {"type": "nothing"}}""", "e2") }
-        assertEquals(listOf(false), ContentLoader(book, "1.0.0", listOf(remote)).load())
+        store.set(listOf("greeting"), "bundled")
+        assertEquals(listOf(true), ContentLoader(book, "1.0.0", listOf(remote)).load())
+        assertEquals("remote", store.at(listOf("greeting")))
+        assertEquals("cache", store.at(listOf("app", "content", "source")))
+        assertEquals("remote", (store.at(listOf("app", "content", "rejected")) as Map<*, *>)["source"])
+        // Nor is it kept, so the last good one is what comes next, when the server can't be reached.
         answer = { error("offline") }
         store.set(listOf("greeting"), "bundled")
         assertEquals(listOf(true), ContentLoader(book, "1.0.0", listOf(remote)).load())

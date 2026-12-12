@@ -239,7 +239,7 @@ Before a delivery is applied, it is checked:
 - every expression names a keyword the Reactive knows, with a spec its signature allows;
 - every component type in the `ux.*` templates is a primitive or a template.
 
-If a check fails, none of it is applied and `content.rejected` says why. Otherwise all of it is applied in one change, and `content.applied` is emitted. `app.content` says which `version` is in use and from which `source`.
+If a check fails, none of it is applied and `content.rejected` says why; then the source's last good delivery, such as `HttpContent`'s cache, is applied instead, so a bad push from a server leaves the content that passed before rather than the bundle. Otherwise all of it is applied in one change, and `content.applied` is emitted. `app.content` says which `version` is in use and from which `source`.
 
 When a template fails, the component draws its `fallback`, a component, if it has one. Otherwise debug builds show what went wrong, and release builds draw nothing.
 

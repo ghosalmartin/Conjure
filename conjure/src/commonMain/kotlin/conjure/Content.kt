@@ -22,7 +22,8 @@ import kotlin.time.ExperimentalTime
  * - every component type the `ux.*` templates name is a primitive or a template, delivered or already in the store.
  *
  * If any check fails, nothing of the delivery is applied and `content.rejected` is emitted, with the `source`,
- * `version` and `reasons`. Otherwise it is applied as one change, so nothing is drawn from half of it, and
+ * `version` and `reasons`; then the source's last good delivery, if it kept one, is applied instead, so a bad delivery
+ * from a server leaves the content that passed before rather than going back to the bundle. Otherwise it is applied as one change, so nothing is drawn from half of it, and
  * `content.applied` is emitted, with the `source`, `version` and `routes`. Either way `app.content` says what is in
  * use: {version, source, at, rejected}.
  */
@@ -37,6 +38,9 @@ public interface ContentSource {
 
     /** Told when [delivery] has passed every check and been applied, to keep it as the last good. */
     public suspend fun applied(delivery: Delivery) {}
+
+    /** What to apply instead when [rejected], what [load] gave, fails a check: the last good, or null for nothing. */
+    public suspend fun lastGood(rejected: Delivery): Delivery? = null
 }
 
 /**
@@ -64,12 +68,14 @@ public class HttpContent(
     private val fetch: suspend (ContentRequest) -> ContentResponse,
 ) : ContentSource {
     private var fetched: Pair<String?, Delivery>? = null
+    private var last: Delivery? = null
 
     override suspend fun load(): Delivery? {
         val kept = runCatching { cache.read()?.let { parseJson(it) as? Map<*, *> } }.getOrNull()
         val keptValues = (kept?.get("values") as? Map<*, *>)?.mapKeys { it.key.toString() }
         val keptEtag = kept?.get("etag") as? String
         val last = keptValues?.let { Delivery(it, "cache") }
+        this.last = last
         val response = runCatching { fetch(ContentRequest(url, keptEtag.takeIf { last != null })) }.getOrNull() ?: return last
         if (response.status == 304) return last
         if (response.status !in 200..299) return last
@@ -82,6 +88,9 @@ public class HttpContent(
         if (latest !== delivery) return
         runCatching { cache.write(mapOf("etag" to etag, "values" to delivery.values).pretty()) }
     }
+
+    /** What passed last time, when the server's new content doesn't. */
+    override suspend fun lastGood(rejected: Delivery): Delivery? = last?.takeIf { it !== rejected }
 }
 
 /**
@@ -94,10 +103,15 @@ public class ContentLoader(
     private val sources: List<ContentSource>,
     private val validate: Boolean = true,
 ) {
-    /** Loads every source in turn; says, for each, whether its delivery was applied. */
+    /**
+     * Loads every source in turn; says, for each, whether its delivery was applied, or, if that was rejected, the last
+     * good delivery the source kept.
+     */
     public suspend fun load(): List<Boolean> = sources.map { source ->
         val delivery = runCatching { source.load() }.getOrNull() ?: return@map false
-        apply(delivery).also { if (it) source.applied(delivery) }
+        if (apply(delivery)) return@map true.also { source.applied(delivery) }
+        val last = runCatching { source.lastGood(delivery) }.getOrNull() ?: return@map false
+        apply(last)
     }
 
     /** Checks [delivery] and applies it if it passes, as one change; false, with `content.rejected`, if not. */
