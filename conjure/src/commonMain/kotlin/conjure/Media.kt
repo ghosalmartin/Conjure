@@ -250,8 +250,8 @@ private fun Poster(node: Map<*, *>, player: Player?) {
         put("alt", node["alt"])
     }
     Box(if (player != null) Modifier.fillMaxSize().clickable(onClick = { player.play() }, onLongClick = null) else Modifier.fillMaxSize()) {
-        CompositionLocalProvider(LocalPending provides null, LocalSlot provides Slot.None) { ContentImage(poster) }
-        if (player == null) CompositionLocalProvider(LocalPending provides null, LocalSlot provides Slot.InBox(this)) {
+        CompositionLocalProvider(LocalPending provides null, LocalCarried provides null, LocalSlot provides Slot.None) { ContentImage(poster) }
+        if (player == null) CompositionLocalProvider(LocalPending provides null, LocalCarried provides null, LocalSlot provides Slot.InBox(this)) {
             Render(mapOf("type" to "text", "text" to (node["unsupported"] ?: "Video plays on Android and iOS"), "style" to "caption", "align" to "center", "padding" to "m", "background" to "scrim", "corners" to 8))
         }
     }
@@ -263,7 +263,7 @@ internal fun Audio(node: Map<*, *>) {
     val url = node["url"]?.toString()
     if (url != null && playsMedia) Playing(node, url)
     Box(node.modifierFor()) {
-        CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null) { Render(node["children"]) }
+        CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null, LocalCarried provides null) { Render(node["children"]) }
     }
 }
 

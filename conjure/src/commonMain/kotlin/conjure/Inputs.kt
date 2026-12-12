@@ -221,7 +221,7 @@ internal fun Helper(text: String, error: Boolean, node: Map<*, *>) {
 /** A component drawn inside an input, such as an icon before its text. */
 @Composable
 internal fun Inside(component: Any?) {
-    CompositionLocalProvider(LocalSlot provides Slot.None, LocalPending provides null) { Render(component) }
+    CompositionLocalProvider(LocalSlot provides Slot.None, LocalPending provides null, LocalCarried provides null) { Render(component) }
 }
 
 /** A text style's values: the style called [style], in [color]. */

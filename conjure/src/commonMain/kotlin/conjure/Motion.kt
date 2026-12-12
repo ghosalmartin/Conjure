@@ -105,6 +105,10 @@ private val INTERACTIONS = listOf("pressed", "hovered", "focused")
 /** The values a component carries to the primitive it draws outermost, and its entrance, if it has one. */
 internal class Carried(val values: Map<*, *>, val entrance: EntranceState?)
 
+/**
+ * What the next primitive drawn takes on. As with [LocalPending], only that primitive is meant to: anything that draws
+ * components inside itself provides null for them, or an entrance, a swipe or a long press would reach every one.
+ */
 internal val LocalCarried = compositionLocalOf<Carried?> { null }
 
 /** Whether motion is reduced, as the device or the store says. */

@@ -107,7 +107,7 @@ private fun Form(node: Map<*, *>) {
     }
     CompositionLocalProvider(LocalForm provides FormScope(id)) {
         Column(node.modifierFor(), verticalArrangement = Arrangement.spacedBy(look.dp(node["spacing"]) ?: 0.dp)) {
-            CompositionLocalProvider(LocalSlot provides Slot.InColumn(this), LocalPending provides null) {
+            CompositionLocalProvider(LocalSlot provides Slot.InColumn(this), LocalPending provides null, LocalCarried provides null) {
                 Render(node["fields"] ?: node["children"])
             }
         }

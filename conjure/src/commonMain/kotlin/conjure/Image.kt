@@ -96,7 +96,7 @@ internal fun ContentImage(node: Map<*, *>) {
         AsyncImage(request, alt, loader, picture, onState = { state = it }, contentScale = fit, colorFilter = tint)
         val error = node["error"]
         if (error != null && state is AsyncImagePainter.State.Error) Box(Modifier.matchParentSize()) {
-            CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null) { Render(error) }
+            CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null, LocalCarried provides null) { Render(error) }
         }
     }
 }
