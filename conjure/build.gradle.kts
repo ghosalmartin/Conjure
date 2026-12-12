@@ -27,6 +27,18 @@ kotlin {
             implementation(compose.foundation)
             implementation(compose.material3)
             implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
+            // Images: Coil, fetching over Ktor, with each platform's engine below.
+            implementation("io.coil-kt.coil3:coil-compose:3.7.0")
+            implementation("io.coil-kt.coil3:coil-network-ktor3:3.7.0")
+        }
+        androidMain.dependencies {
+            implementation("io.ktor:ktor-client-okhttp:3.6.2")
+        }
+        jvmMain.dependencies {
+            implementation("io.ktor:ktor-client-java:3.6.2")
+        }
+        iosMain.dependencies {
+            implementation("io.ktor:ktor-client-darwin:3.6.2")
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

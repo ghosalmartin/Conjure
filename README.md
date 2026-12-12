@@ -131,6 +131,27 @@ The `canvas` primitive draws `draw`, a list of commands, each with a `shape`:
 - **Painting:** each command takes either `fill`, a colour token or a gradient, or `stroke`, with `width`, `color`, `cap` and `dash`. It also takes `alpha`.
 - **Generating:** lists of commands are flattened, so content can make them with expressions, e.g. mapping data to bars or arcs.
 
+## Images
+
+The `image` primitive draws a picture from `url`, with [Coil](https://coil-kt.github.io/coil/), kept in memory and on disk so each is fetched once. Or from `resource`, a picture the app bundles, by the name it gives it in `LocalImageResources`.
+
+```json
+{"type": "image", "url": "https://picsum.photos/seed/7/400/600", "thumbnail": "https://picsum.photos/seed/7/16/24",
+ "placeholder": "raised", "crossfade": 300, "width": 132, "aspect": 0.667, "shape": "medium", "alt": "Low Tide"}
+```
+
+| Value | Does |
+|---|---|
+| `fit` | `cover`, the default, `contain`, `fill`, `fitWidth`, `fitHeight` or `none`. |
+| `placeholder` | A colour token or a gradient, behind the picture until it loads. |
+| `thumbnail` | A small version's url, shown blurred while the full one loads. |
+| `crossfade` | Milliseconds to fade the picture in, or `true` for 200. |
+| `blur`, `tint` | A blur radius in dp (on Android, from Android 12), and a colour to draw it in. |
+| `alt` | What it shows, for screen readers; without one, it is decoration. |
+| `error` | A component drawn over it when it fails to load. |
+
+Give an image a size, such as a `width` and an `aspect`, so its placeholder shows before the picture's size is known.
+
 ## Primitives
 
 | Type | Draws | Its own values |
@@ -145,6 +166,7 @@ The `canvas` primitive draws `draw`, a list of commands, each with a `shape`:
 | `crossfade` | `child`, fading when `key` changes | |
 | `navigator` | the screen showing, sheets and dialogs, with transitions | |
 | `canvas` | drawing commands | `draw` |
+| `image` | a picture from `url`, or a bundled `resource` | `fit`, `placeholder`, `thumbnail`, `crossfade`, `blur`, `tint`, `alt`, `error` |
 
 All of them take:
 - `width`, `height`, `fill`, `aspect`, `weight` and `align`;

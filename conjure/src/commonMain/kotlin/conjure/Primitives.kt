@@ -144,6 +144,7 @@ internal val primitives: Map<String, Renderer> = mapOf(
     "list" to { node -> LazyList(node) },
     "navigator" to { node -> Navigator(node) },
     "canvas" to { node -> ContentCanvas(node, node.modifier()) },
+    "image" to { node -> ContentImage(node) },
     "crossfade" to { node ->
         // What is drawn for each key, so the one going out keeps drawing what it drew.
         val drawn = remember { HashMap<Any?, Any?>() }
