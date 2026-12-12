@@ -11,7 +11,8 @@ import conjure.PushProvider
  * written to `device.pushToken`. Without Firebase set up in the app, it does nothing.
  *
  * A message tapped while the app was in the background starts its launch activity with the message's data as extras;
- * give the data a `link`, and `ConjureAndroid.intent` opens it.
+ * give the data a `link`, and `ConjureAndroid.intent` opens it, as a link from outside: any app can start the activity
+ * with the same extras, so they can't be told from a tapped notification.
  */
 public class FcmPush : PushProvider {
     override fun register() {

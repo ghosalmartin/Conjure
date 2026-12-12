@@ -47,7 +47,7 @@ Content maps links to screens at `nav.links`, the first match winning:
 `push`, `replace` and `tab` still work, making a link from the screen's pattern. Navigation goes one step at a time, so a link arriving from outside as a tap navigates can't undo it. Every open emits `link.opened`, with `link`, `pattern`, `params` and `source`: `internal`, `external`, `notification` or `restored`. `screen.shown` carries the `link` and `pattern`, so analytics gets the page type and its ids.
 
 Links from outside strip to the same form: `conjure://detail/42` and `https://example.com/detail/42` both open `detail/42`. Platforms hand them to `SystemLinks`, which keeps them until navigation is ready, so a cold start goes where the link says:
-- Android: `ConjureAndroid.attach(activity)` in `onCreate` and `ConjureAndroid.intent(intent)` in `onNewIntent`. The gallery's manifest takes `conjure://` and verified App Links for a placeholder host, which needs `https://<host>/.well-known/assetlinks.json`.
+- Android: `ConjureAndroid.attach(activity)` in `onCreate` and `ConjureAndroid.intent(intent)` in `onNewIntent`. An intent the system gives again from the recent apps, after the process had ended, is ignored. Only Conjure's own notifications, which carry a secret made for each install and kept privately, count as tapped notifications: a link in any other intent's extras, as another app could send, is opened as a link from outside. The gallery's manifest takes `conjure://` and verified App Links for a placeholder host, which needs `https://<host>/.well-known/assetlinks.json`.
 - iOS: `ConjureIos.open(url)` from `onOpenURL` and `onContinueUserActivity`. The gallery declares the `conjure` scheme and universal links for a placeholder domain, which needs an `apple-app-site-association` file.
 - Desktop: a link given as an argument.
 
@@ -155,7 +155,7 @@ The platform is steps, events and state, like everything else:
 |---|---|
 | `{"share": {"text", "url", "title"}}` | The share sheet; on desktop, it copies them. |
 | `{"copy": text}` | Puts text on the clipboard. |
-| `{"openUrl": url}` | Opens a URL outside the app. |
+| `{"openUrl": url}` | Opens a URL outside the app, if its scheme is in `spellbook.urlSchemes` (`http`, `https`, `mailto`, `tel` and `sms` unless the app gives others) or is the app's own. Anything else, such as `intent:` or `file:`, is refused, and `error` says so. |
 
 The device is at `device`, kept up to date, and every event carries it:
 - `platform`, `os`, `model`, `locale` and `timezone`;
@@ -178,7 +178,7 @@ Android's channels are content too, at `notifications.channels`: `[{id, name, de
 Remote notifications go through a `PushProvider`, set as `spellbook.push`, which registers once permission is given. Providers hand what arrives to `PushInbox`:
 - the token goes to `device.pushToken` and `notification.token`;
 - a message arriving in the foreground emits `notification.received`, and is shown if `notifications.foreground` is true;
-- a tapped one emits `notification.opened`, and its `link` is opened, from a cold start too.
+- a tapped one emits `notification.opened`, and its `link` is opened, from a cold start too. On Android, a remote message tapped while the app was in the background starts it with the message's data as extras, which any app could send too, so its `link` is opened as a link from outside, without `notification.opened`.
 
 iOS has `ApnsPush`; the app delegate forwards the token to `ConjureIos.registered`, and the gallery's shows how. Android has `FcmPush` and a messaging service in the optional `:conjure-push-fcm` module. To use it, an app adds its own `google-services.json` and applies the `com.google.gms.google-services` plugin; the gallery doesn't.
 

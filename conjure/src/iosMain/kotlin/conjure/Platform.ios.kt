@@ -10,6 +10,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import platform.Foundation.NSBundle
 import platform.Foundation.NSData
 import platform.Foundation.NSError
 import platform.Foundation.NSTimeZone
@@ -80,6 +81,11 @@ internal actual fun rememberHost(openUrl: (String) -> Unit): Host = remember(ope
     object : Host {
         override fun openUrl(url: String) = openUrl(url)
 
+        override fun ownsUrl(url: String): Boolean {
+            val scheme = url.substringBefore(':', "").lowercase()
+            return scheme.isNotEmpty() && scheme in ownSchemes
+        }
+
         override fun copy(text: String) = onMain { UIPasteboard.generalPasteboard.string = text }
 
         override fun share(text: String?, url: String?, title: String?) = onMain {
@@ -90,6 +96,13 @@ internal actual fun rememberHost(openUrl: (String) -> Unit): Host = remember(ope
             top.presentViewController(sheet, animated = true, completion = null)
         }
     }
+}
+
+/** The URL schemes the app declares as its own, at `CFBundleURLTypes` in its Info.plist. */
+private val ownSchemes: Set<String> by lazy {
+    (NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleURLTypes") as? List<*>).orEmpty()
+        .flatMap { ((it as? Map<*, *>)?.get("CFBundleURLSchemes") as? List<*>).orEmpty() }
+        .mapNotNull { (it as? String)?.lowercase() }.toSet()
 }
 
 private fun topController(): UIViewController? {

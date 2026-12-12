@@ -22,7 +22,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -34,52 +38,84 @@ import java.util.TimeZone
  * Conjure's connection to an Android activity, made with one call to [attach] in `onCreate`, and [intent] in
  * `onNewIntent`: it lets `{"notifications": "request"}` ask for the permission, and hands links from intents, a deep
  * link or a tapped notification, to [SystemLinks] and [PushInbox].
+ *
+ * The launch activity is exported, so any app can start it with any extras. Only Conjure's own notifications are
+ * taken as notifications: they carry a secret made once for each install and kept in the app's private preferences,
+ * which no other app can read. A link in an intent without it, as from another app, or from a push provider's message
+ * tapped in the background, is opened as a link from outside, never as a tapped notification.
  */
 public object ConjureAndroid {
     internal const val EXTRA_LINK: String = "conjure.link"
     internal const val EXTRA_PAYLOAD: String = "conjure.payload"
+    internal const val EXTRA_SECRET: String = "conjure.secret"
+    private var context: Context? = null
     private var launcher: ActivityResultLauncher<String>? = null
     private var answer: CompletableDeferred<Boolean>? = null
 
     /** Connects [activity]: call in `onCreate`, before it starts. It also handles the intent that started it. */
     public fun attach(activity: ComponentActivity) {
         useFilesOf(activity)
-        launcher = activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> answer?.complete(granted) }
+        context = activity.applicationContext
+        // The answer reaches whichever activity is registered when it comes, as after a rotation, and whoever waits for it.
+        val registered = activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> answer?.complete(granted) }
+        launcher = registered
+        // An activity that has gone can't ask, and mustn't be kept from the garbage collector.
+        activity.lifecycle.addObserver(LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_DESTROY && launcher === registered) launcher = null
+        })
         intent(activity.intent)
     }
 
     /**
      * Hands [intent]'s link to Conjure: a tapped notification's, with what it carried, or a deep link's, a VIEW intent's
-     * data. Call in `onNewIntent` too. Each intent is handled once.
+     * data. Call in `onNewIntent` too. Each intent is handled once, and one the system gives again from the recent apps,
+     * after the process had ended, not at all.
      */
     public fun intent(intent: Intent?) {
         intent ?: return
         if (intent.getBooleanExtra(HANDLED, false)) return
         intent.putExtra(HANDLED, true)
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         val payload = intent.getStringExtra(EXTRA_PAYLOAD)
-        if (payload != null) {
+        val secret = context?.let { secret(it) }
+        val ours = secret != null && secret == intent.getStringExtra(EXTRA_SECRET)
+        if (payload != null && ours) {
             val values = runCatching { parseJson(payload) as? Map<*, *> }.getOrNull().orEmpty().mapKeys { it.key.toString() }
             PushInbox.opened(values)
             return
         }
-        // A remote notification tapped while the app was in the background starts it with the message's data as extras.
+        // A remote notification tapped while the app was in the background starts it with the message's data as extras;
+        // anyone can send those, so its link is only a link.
         val link = intent.getStringExtra(EXTRA_LINK) ?: intent.extras?.getString("link")?.takeIf { intent.action == Intent.ACTION_MAIN }
-        if (link != null) {
-            PushInbox.opened(intent.extras?.keySet().orEmpty().associateWith { intent.extras?.get(it)?.toString() } + ("link" to link))
-            return
-        }
+        if (link != null) return SystemLinks.deliver(link, LinkSource.EXTERNAL)
         if (intent.action == Intent.ACTION_VIEW) intent.dataString?.let { SystemLinks.deliver(it, LinkSource.EXTERNAL) }
     }
 
-    internal suspend fun requestPermission(): Boolean {
-        val launcher = launcher ?: return false
+    internal suspend fun requestPermission(): Boolean = withContext(Dispatchers.Main.immediate) {
+        // A second request while the first is waiting waits for the same answer.
+        answer?.takeIf { !it.isCompleted }?.let { return@withContext it.await() }
+        val launcher = launcher ?: return@withContext false
         val waiting = CompletableDeferred<Boolean>()
         answer = waiting
-        launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        return waiting.await()
+        if (runCatching { launcher.launch(Manifest.permission.POST_NOTIFICATIONS) }.isFailure) {
+            answer = null
+            return@withContext false
+        }
+        waiting.await()
+    }
+
+    /** This install's secret, which Conjure's own notifications carry: made the first time, kept privately. */
+    @Synchronized
+    internal fun secret(context: Context): String {
+        val preferences = context.getSharedPreferences(SECRETS, Context.MODE_PRIVATE)
+        preferences.getString("notifications", null)?.let { return it }
+        val made = java.util.UUID.randomUUID().toString()
+        preferences.edit().putString("notifications", made).commit()
+        return made
     }
 
     private const val HANDLED = "conjure.handled"
+    private const val SECRETS = "conjure.secrets"
 }
 
 @Composable
@@ -118,6 +154,11 @@ internal actual fun rememberHost(openUrl: (String) -> Unit): Host {
     return remember(context, openUrl) {
         object : Host {
             override fun openUrl(url: String) = openUrl(url)
+
+            override fun ownsUrl(url: String): Boolean = runCatching {
+                val view = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)).setPackage(context.packageName)
+                context.packageManager.resolveActivity(view, 0) != null
+            }.getOrDefault(false)
 
             override fun copy(text: String) {
                 context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("text", text))
@@ -218,6 +259,7 @@ public class AndroidNotifications(private val context: Context) : Notifications 
             val values = runCatching { parseJson(payload) as? Map<*, *> }.getOrNull().orEmpty()
             val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
                 putExtra(ConjureAndroid.EXTRA_PAYLOAD, payload)
+                putExtra(ConjureAndroid.EXTRA_SECRET, ConjureAndroid.secret(context))
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             }
             val tap = launch?.let { PendingIntent.getActivity(context, id.hashCode(), it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) }

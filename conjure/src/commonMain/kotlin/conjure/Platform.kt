@@ -19,7 +19,10 @@ import kotlinx.coroutines.launch
  * Steps:
  * - `{"share": {"text", "url", "title"}}`: the system share sheet; on desktop, the text and URL are copied instead.
  * - `{"copy": text}`: puts text on the clipboard.
- * - `{"openUrl": url}`: opens a URL outside the app, in the browser or the app that handles it.
+ * - `{"openUrl": url}`: opens a URL outside the app, in the browser or the app that handles it, if its scheme is one of
+ *   [Spellbook.urlSchemes], http, https, mailto, tel and sms unless the app says otherwise, or the app's own. Any other,
+ *   such as `intent:` or `file:`, which content from a server could otherwise use to reach into other apps, is refused,
+ *   and `error` says so.
  * - `{"notifications": "request"}`, `{"notify": {...}}` and `{"cancelNotification": id}`: see Notifications.kt.
  *
  * Events: `app.foreground` and `app.background`, as the app comes and goes, with `app.state` written as "foreground"
@@ -39,6 +42,9 @@ public interface Host {
     public fun copy(text: String)
     public fun share(text: String?, url: String?, title: String?)
 
+    /** Whether [url] is the app's own, in a scheme it handles itself, for `openUrl` to open whatever its scheme. */
+    public fun ownsUrl(url: String): Boolean = false
+
     public companion object {
         /** A host that does nothing, until [SpellbookProvider] installs the platform's. */
         public val None: Host = object : Host {
@@ -57,8 +63,20 @@ internal val platformSteps: Map<String, StepHandler> = mapOf(
         else if (spec != null) host.share(spec.toString(), null, null)
     },
     "copy" to StepHandler { step, _ -> step["copy"]?.toString()?.let { host.copy(it) } },
-    "openUrl" to StepHandler { step, _ -> step["openUrl"]?.toString()?.let { host.openUrl(it) } },
+    "openUrl" to StepHandler { step, _ -> step["openUrl"]?.toString()?.let { openUrl(it) } },
 ) + notificationSteps
+
+/** The schemes `openUrl` opens unless the app gives others at [Spellbook.urlSchemes]. */
+public val DefaultUrlSchemes: Set<String> = setOf("http", "https", "mailto", "tel", "sms")
+
+/** Opens [url] with the [Host], if its scheme is allowed; see the top of this file. */
+internal suspend fun Spellbook.openUrl(url: String) {
+    val scheme = Regex("^([A-Za-z][A-Za-z0-9+.-]*):").find(url.trim())?.groupValues?.get(1)?.lowercase()
+    if (scheme != null && (scheme in urlSchemes.map { it.lowercase() } || host.ownsUrl(url))) return host.openUrl(url.trim())
+    val message = "Conjure doesn't open URLs in the scheme ${scheme ?: "(none)"}; add it to spellbook.urlSchemes to allow it"
+    println("Conjure: $message")
+    emit("error", mapOf("type" to "openUrl", "url" to url, "message" to message))
+}
 
 /**
  * Writes [values] into `device`, key by key, so writers of different keys never undo each other's, and keeps
@@ -122,6 +140,11 @@ internal fun PlatformGlue(spellbook: Spellbook, platform: String) {
     val uri = LocalUriHandler.current
     val host = rememberHost { runCatching { uri.openUri(it) } }
     spellbook.host = host
+    // The host holds the activity, on Android, so it goes when this does, unless another has taken its place.
+    DisposableEffect(spellbook, host) {
+        spellbook.host = host
+        onDispose { if (spellbook.host === host) spellbook.host = Host.None }
+    }
     val notifications = rememberNotifications()
     if (spellbook.notifications === Notifications.None) spellbook.notifications = notifications
     val scope = LocalActionScope.current

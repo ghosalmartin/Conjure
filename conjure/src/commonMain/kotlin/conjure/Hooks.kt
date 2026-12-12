@@ -63,6 +63,12 @@ public class Spellbook(
     /** What the platform does for actions, which [SpellbookProvider] installs; see [Host]. */
     public var host: Host = Host.None
 
+    /**
+     * The schemes `openUrl` steps may open, besides the app's own: [DefaultUrlSchemes] unless the app gives others,
+     * such as a partner app's scheme.
+     */
+    public var urlSchemes: Set<String> = DefaultUrlSchemes
+
     /** Local notifications and the permission to show them, which the app installs; see [Notifications]. */
     public var notifications: Notifications = Notifications.None
 

@@ -38,8 +38,9 @@ class PlatformTest {
         }
     }
 
-    private class FakeHost : Host {
+    private class FakeHost(val own: String? = null) : Host {
         val done = mutableListOf<String>()
+        override fun ownsUrl(url: String) = own != null && url.startsWith("$own:")
         override fun openUrl(url: String) { done += "open $url" }
         override fun copy(text: String) { done += "copy $text" }
         override fun share(text: String?, url: String?, title: String?) { done += "share $text $url $title" }
@@ -202,5 +203,22 @@ class PlatformTest {
         delay(100)
         assertEquals("notification", events.single { it.first == "link.opened" }.second["source"])
         assertEquals(listOf("notification.token", "notification.received", "notification.opened"), events.map { it.first }.filter { it.startsWith("notification.") })
+    }
+
+    @Test
+    fun `openUrl opens only the schemes allowed and the app's own`() = runTest {
+        val store = FakeStore(mapOf("events" to mapOf("on" to listOf(mapOf("on" to "error", "do" to mapOf("track" to item()))))))
+        val events = mutableListOf<Pair<String, Map<String, Any?>>>()
+        val book = spellbook(store, events, backgroundScope)
+        val host = FakeHost(own = "shop")
+        book.host = host
+        val urls = listOf("mailto:a@example.com", "tel:+440000", "intent://scan#Intent;scheme=zxing;end", "file:///data/secret", "javascript:alert(1)", "shop://basket", "partner://x", "no scheme")
+        for (url in urls) book.perform(mapOf("openUrl" to url))
+        assertEquals(listOf("open mailto:a@example.com", "open tel:+440000", "open shop://basket"), host.done)
+        delay(100)
+        assertEquals(listOf("intent://scan#Intent;scheme=zxing;end", "file:///data/secret", "javascript:alert(1)", "partner://x", "no scheme"), events.map { it.second["url"] })
+        book.urlSchemes = DefaultUrlSchemes + "partner"
+        book.perform(mapOf("openUrl" to "partner://x"))
+        assertEquals("open partner://x", host.done.last(), "an app can allow more")
     }
 }
