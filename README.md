@@ -13,7 +13,7 @@ This is an early, cut-down version, starting with the UI. It will be split into 
 - **Primitives are the only UI in code.** They lay out and paint, and know nothing about any app.
 - **Components are templates in content.** Any type that isn't a primitive is a component whose template is in the store at `ux.<platform>.<type>`, or for a type a platform doesn't define for itself, `ux.common.<type>`. The template is computed with the component as `item`, and what it computes to is drawn: primitives, or more components. A button, a card, a tab bar and the app itself are all content.
 - **The theme is data.** Tokens at `themes.common`, with `themes.<platform>` over them, section by section, and `themes.overrides` over both, for choices made while the app runs. Wherever a primitive takes a colour, size, shape or text style, it takes the value or a token's name.
-- **Actions are data.** `onTap` is a plain map such as `{"do": [{"set": "session.tapped", "to": "Play"}, {"open": "detail/42"}]}`, computed when tapped, with what was tapped as `item`. Steps are `set`, `track`, `emit`, `send`, `media`, forms', navigation, the platform's and the app's own, and any step may have an `if`. An action with `when` waits until it is true, which may be long after, unless `discard` turns true first.
+- **Actions are data.** `onTap` is a plain map such as `{"do": [{"set": "session.tapped", "to": "Play"}, {"open": "detail/42"}]}`, computed when tapped, with what was tapped as `item`. Steps are `set`, `track`, `emit`, `send`, `media`, `pay`, forms', navigation, the platform's and the app's own, and any step may have an `if`. An action with `when` waits until it is true, which may be long after, unless `discard` turns true first.
 
 ## Navigation
 
@@ -333,6 +333,80 @@ Anything on screen can move, as data. A component hands these to the outermost p
 - **Animations:** the `animation` primitive plays Lottie JSON from content, with `play`, `loop`, `speed`, `progress` or `scrollProgress`. Canvas commands take `animate`, with `from` for their first values, and paths, points and lines take `trim`.
 - **Reduced motion:** when `device.reducedMotion` or the theme's `motion.reduced` is true, values move at once, entrances and swaps only fade, and loops and timelines stop.
 
+## Payments
+
+Google Pay on Android and Apple Pay on iOS are a step and a primitive. A `pay` step asks for a payment; every value is computed like any step's, with what was tapped as `item`:
+
+```json
+{"pay": {"id": "order-123",
+         "total": {"amount": 42.5, "currency": "GBP", "label": "Shop"},
+         "items": [{"label": "Tea", "amount": 40, "type": "final"}, {"label": "Tax", "amount": 2.5, "type": "pending"}],
+         "country": "GB",
+         "merchant": {"name": "Shop", "id": "merchant.com.example"},
+         "networks": ["visa", "mastercard", "amex"],
+         "shipping": {"required": true, "options": [{"id": "standard", "label": "Standard", "amount": 0, "detail": "3-5 days"}]},
+         "contact": {"email": true, "phone": false, "name": true},
+         "gateway": {"name": "stripe", "merchant": "…", "parameters": {"stripe:version": "…", "stripe:publishableKey": "…"}},
+         "onSuccess": {"set": "order.paid", "to": {"{returns}": {"item": ["token"]}}},
+         "onCancel": {"set": "order.status", "to": "cancelled"},
+         "onFailure": {"set": "order.error", "to": {"{returns}": {"item": ["error"]}}}}}
+```
+
+- **Results:** the three actions aren't computed with the step: one of them is performed when the payment ends, with what happened as `item`.
+  - `onSuccess` gets `{id, method, token, network, amount, currency, contact, shipping}`. From Google Pay, `token` is its token, a JSON string. From Apple Pay, it is `{paymentData, transactionIdentifier, paymentMethod}`. `contact` has the `email`, `phone`, `name` and billing `address` asked for. `shipping` has the `address` and the chosen `option`. Addresses are `{name, lines, city, region, postalCode, country, phone}` on both platforms.
+  - `onCancel` gets `{id}`.
+  - `onFailure` gets `{id, error}`.
+- **State:** the step writes `payments.<id>`: `{status, error}`, the status `pending`, `authorised`, `cancelled` or `failed`.
+- **Events:** each payment emits `payment.started`, then `payment.authorised`, `payment.cancelled` or `payment.failed`. They carry `id`, `amount`, `currency` and `method`, and `error` when one fails. They never carry the token.
+- **Available:** `payments.available` is written at start, `{googlePay, applePay}`, from Google Pay's `isReadyToPay` and Apple Pay's `canMakePayments(usingNetworks:)`, so content can show the right button, or none.
+- **Shipping:** with `options`, `total` is the cost before shipping, and the chosen option is added to it. On iOS the total follows the person's choice in the sheet. On Android it uses the first option: Google Pay's sheet can only offer a choice through a callback service. `items` are listed above the total; a `pending` item, or a total with `"type": "pending"`, is an amount that may still change.
+- **Merchant:** `merchant.id` is the Apple Pay merchant id. Without it, iOS uses `ApplePayMerchantIdentifier` from the app's Info.plist. Google Pay's merchant id is the app's, given to `installPayments`.
+- **Gateway:** `gateway` tells Google Pay who will charge the token (`gateway` and `gatewayMerchantId`, plus any `parameters`), or `"name": "direct"` to encrypt it with your own key. Without one, it uses Google's `example` gateway, which works in TEST. Apple Pay ignores it: its token works with any gateway.
+
+### Charging
+
+The device only authorises a payment; nothing is charged until your server sends the token to your gateway. Conjure has no server part. `onSuccess` usually posts the token, either with Spellbook's `http` keyword in a `set` step or with a custom step:
+
+```json
+"onSuccess": {"set": "order.receipt", "to": {"{returns}": {"http": {"request": {
+  "url": "https://api.example.com/charge", "method": "POST",
+  "body": {"{returns}": {"object": {"order": {"{returns}": {"item": ["id"]}}, "token": {"{returns}": {"item": ["token"]}}}}}}}}}}
+```
+
+On iOS, Apple Pay's sheet keeps spinning until `onSuccess` has been performed, so this request is part of paying. If the action throws, the sheet shows a failure. Google Pay's sheet has already closed by then.
+
+### The button
+
+`payButton` draws the platform's own button: Google Pay's from `com.google.pay.button:compose-pay-button` on Android, and a `PKPaymentButton` on iOS. On desktop it draws a plain button.
+
+```json
+{"type": "payButton", "kind": "buy", "style": "dark", "corners": 12, "onTap": {"pay": {…}}}
+```
+
+| Value | Does |
+|---|---|
+| `onTap` | What a tap does, normally a `pay` step. |
+| `kind` | `buy` (the default), `checkout`, `pay`, `plain`, `book`, `donate`, `order` or `subscribe`. It isn't called `type`, because `type` names the primitive. |
+| `style` | `dark` (the default), `light`, `outline` or `automatic`, to follow dark mode. |
+| `corners`, `networks`, `enabled` | Its corner radius, the card networks Google Pay's button shows, and false to ignore taps. |
+| `text` | The words on the plain button. |
+
+Without a height it is 48 high, and without a width it fills the width it has.
+
+### Wiring it up
+
+- **Android:**
+  - Call `installPayments(this)` in `onCreate`, before `setContent`. It makes the PaymentsClient and registers the Activity Result launcher for Google Pay's sheet.
+  - It runs in `WalletConstants.ENVIRONMENT_TEST`, which needs no merchant account and charges nothing. For production, pass `environment = WalletConstants.ENVIRONMENT_PRODUCTION, merchantId = "…"` once Google has approved the app.
+  - Add `<meta-data android:name="com.google.android.gms.wallet.api.enabled" android:value="true" />` to the manifest's `application`.
+- **iOS:**
+  - Nothing to call: `ApplePay` uses a PKPaymentAuthorizationController, which needs no view controller.
+  - The app needs the In-App Payments entitlement, `com.apple.developer.in-app-payments`, listing its merchant ids, and `ApplePayMerchantIdentifier` in Info.plist (or `merchant.id` in content).
+  - The gallery has the placeholder `merchant.conjure.gallery`. The simulator shows the sheet with test cards. A device needs a merchant id registered to your team in an Apple developer account.
+- **Desktop:** there are no payments. `payments.available` is all false, and a `pay` step does `onFailure` with "Payments aren't available on desktop".
+- **Demos and tests:** `spellbook.payments = FakePayments()` authorises every payment with a fake token. It can be told what to return, and it keeps the requests it was given. The desktop gallery uses it when run with `-Dconjure.payments=fake`.
+- **Your own:** implement `Payments` and give it to `spellbook.payments` to pay some other way.
+
 ## Primitives
 
 | Type | Draws | Its own values |
@@ -355,6 +429,7 @@ Anything on screen can move, as data. A component hands these to the outermost p
 | `image` | a picture from `url`, or a bundled `resource` | `fit`, `placeholder`, `thumbnail`, `crossfade`, `blur`, `tint`, `alt`, `error` |
 | `video` | a player | `url`, `id`, `autoplay`, `loop`, `muted`, `controls`, `poster`, `state` |
 | `audio` | its `children`, playing with no picture | `url`, `id`, `autoplay`, `loop`, `muted`, `state` |
+| `payButton` | Google Pay's or Apple Pay's own button, or a plain one on desktop | `onTap`, `kind`, `style`, `corners`, `networks`, `enabled`, `text`; see [Payments](#payments) |
 
 | `animation` | a Lottie animation | `source`, `play`, `loop`, `speed`, `progress`, `scrollProgress` |
 

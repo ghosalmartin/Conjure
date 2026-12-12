@@ -44,6 +44,10 @@ kotlin {
             // Video and audio: Media3's ExoPlayer, and its view for the picture and controls.
             implementation("androidx.media3:media3-exoplayer:1.11.1")
             implementation("androidx.media3:media3-ui:1.11.1")
+            // Payments: Google Pay's PaymentsClient, its official button, and Activity Result launchers for its sheet.
+            implementation("com.google.android.gms:play-services-wallet:20.0.0")
+            implementation("com.google.pay.button:compose-pay-button:1.3.0")
+            implementation("androidx.activity:activity:1.13.0")
         }
         jvmMain.dependencies {
             implementation("io.ktor:ktor-client-java:3.6.2")

@@ -30,6 +30,7 @@ import spellbook.reactive.Computed
  * - An app's own, from [Spellbook.steps]; see [StepHandler].
  * - `{"haptic": "light"}` makes the device respond: "light", "medium", "heavy", "selection", "success" or "warning".
  * - `{"wait": 800}` waits that many milliseconds before the steps after it.
+ * - `{"pay": {…}}` asks Google Pay or Apple Pay for a payment, and performs its `onSuccess`, `onCancel` or `onFailure`; see Payments.
  *
  * Any step may have an `if`: it is done only if that computes to true.
  *
@@ -50,7 +51,7 @@ public suspend fun Spellbook.perform(action: Any?, element: Any? = null) {
     }.filterIsInstance<Map<*, *>>()
     if (steps.isEmpty()) return
 
-    val expression = returns("list", steps.map { (computing(it) as Map<*, *>) + (Compute.DEFAULT to null) })
+    val expression = returns("list", steps.map { (computing(holdingPayActions(it)) as Map<*, *>) + (Compute.DEFAULT to null) })
     val computed = reactive.stream(expression, element).first { it !is Computed.Loading }
     val done = (computed as? Computed.Value)?.value as? List<*> ?: return
     for (step in done) {

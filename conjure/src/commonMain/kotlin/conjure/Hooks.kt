@@ -84,6 +84,9 @@ public class Spellbook(
 
     /** The forms drawn, and the focus actions ask for; see Forms. */
     internal val forms: Forms = Forms()
+
+    /** Where `pay` steps pay: Google Pay on Android, Apple Pay on iOS, none on desktop, unless the app gives others; see Payments. */
+    public var payments: Payments = platformPayments()
 }
 
 /**
@@ -140,6 +143,7 @@ public fun SpellbookProvider(spellbook: Spellbook, platform: String, debug: Bool
     val templates = remember(spellbook, platform, scope) { Templates(spellbook, platform, scope) }
     spellbook.platform = platform
     LaunchedEffect(spellbook) { spellbook.emit("app.start", mapOf("debug" to debug)) }
+    LaunchedEffect(spellbook, spellbook.payments) { spellbook.checkPayments() }
     val renderers = LocalRenderers.current
     val own = remember(spellbook, renderers) { renderers + spellbook.primitives.mapValues { renderer(it.value) } }
     CompositionLocalProvider(LocalSpellbook provides spellbook, LocalInspector provides inspector, LocalTemplates provides templates, LocalActionScope provides scope, LocalRenderers provides own, LocalDebug provides debug) {
