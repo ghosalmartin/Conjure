@@ -10,14 +10,48 @@
       "transition": "slideUp"
     }
   },
+  "notFound": "page",
   "links": [
     {
+      "path": "tab/{name}",
+      "tab": true
+    },
+    {
       "path": "colour/{name}",
-      "screen": "swatch"
+      "screen": "swatch",
+      "stack": ["tab/colours"]
     },
     {
       "path": "page/{title}",
       "screen": "page"
+    },
+    {
+      "path": "sheet",
+      "screen": "sheet",
+      "present": "sheet"
+    },
+    {
+      "path": "dialog",
+      "screen": "dialog",
+      "present": "dialog"
+    },
+    {
+      "path": "player",
+      "screen": "player",
+      "transition": "slideUp"
+    },
+    {
+      "path": "secret",
+      "screen": "page",
+      "guard": {
+        "if": {
+          "{returns}": {
+            "from": ["session", "unlocked"]
+          },
+          "default": false
+        },
+        "else": "page/Locked?how=a%20guard"
+      }
     }
   ]
 }

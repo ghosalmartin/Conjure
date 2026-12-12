@@ -3,10 +3,28 @@
     <!-- For images, video and audio from the network. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <application android:label="Conjure" android:theme="@android:style/Theme.Material.NoActionBar">
-        <activity android:name=".android.MainActivity" android:exported="true">
+        <!-- singleTop, so a link or notification tapped while the app runs comes to onNewIntent rather than a second activity. -->
+        <activity android:name=".android.MainActivity" android:exported="true" android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Links in the app's own scheme: conjure://colour/pink. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="conjure" />
+            </intent-filter>
+            <!--
+                Verified App Links for a placeholder host: replace it with yours, and serve
+                https://<host>/.well-known/assetlinks.json naming this package and its signing certificate's SHA-256.
+            -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="conjure.example.com" />
             </intent-filter>
         </activity>
     </application>

@@ -42,6 +42,7 @@ import spellbook.reactive.Route
  * | `{"open": link, "replace": true}` | Swaps the top entry for it. |
  * | `{"open": link, "root": true}` | Clears the tab's stack first, and puts the pattern's `stack` under it. |
  * | `{"open": link, "present": "sheet", "transition": …}` | Presents it, as the pattern would. |
+ * | `{"open": link, "source": "external"}` | Opens it as if it came from outside, building the pattern's `stack`. |
  * | `{"open": "tab/home"}` | Switches tab, keeping each tab's stack; the current tab's pops to its screen. |
  * | `{"back": true}` | Removes the top entry. |
  * | `{"dismiss": true}` | Removes the sheets and dialogs on top, or the top entry if there are none. |
@@ -202,7 +203,7 @@ public suspend fun Spellbook.open(link: String, source: String = LinkSource.INTE
 /** Performs one navigation step, if [step] is one; false if it isn't. */
 internal suspend fun Spellbook.navigate(step: Map<*, *>): Boolean {
     if ("open" in step) {
-        open(step["open"]?.toString() ?: return false, LinkSource.INTERNAL, step)
+        open(step["open"]?.toString() ?: return false, step["source"]?.toString() ?: LinkSource.INTERNAL, step)
         return true
     }
     val kind = NAVIGATION_STEPS.firstOrNull { it in step } ?: return false

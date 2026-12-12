@@ -26,9 +26,8 @@
                   "onTap": {
                     "do": [
                       {
-                        "push": "page",
+                        "open": "page/Default",
                         "with": {
-                          "title": "Default",
                           "how": "the theme's default"
                         }
                       }
@@ -42,9 +41,8 @@
                   "onTap": {
                     "do": [
                       {
-                        "push": "page",
+                        "open": "page/Slide",
                         "with": {
-                          "title": "Slide",
                           "how": "slide"
                         },
                         "transition": "slide"
@@ -59,9 +57,8 @@
                   "onTap": {
                     "do": [
                       {
-                        "push": "page",
+                        "open": "page/Slide%20up",
                         "with": {
-                          "title": "Slide up",
                           "how": "slideUp"
                         },
                         "transition": "slideUp"
@@ -76,9 +73,8 @@
                   "onTap": {
                     "do": [
                       {
-                        "push": "page",
+                        "open": "page/Fade",
                         "with": {
-                          "title": "Fade",
                           "how": "fade"
                         },
                         "transition": "fade"
@@ -93,9 +89,8 @@
                   "onTap": {
                     "do": [
                       {
-                        "push": "page",
+                        "open": "page/Scale",
                         "with": {
-                          "title": "Scale",
                           "how": "scale"
                         },
                         "transition": "scale"
@@ -110,9 +105,8 @@
                   "onTap": {
                     "do": [
                       {
-                        "push": "page",
+                        "open": "page/None",
                         "with": {
-                          "title": "None",
                           "how": "none"
                         },
                         "transition": "none"
@@ -127,9 +121,8 @@
                   "onTap": {
                     "do": [
                       {
-                        "push": "page",
+                        "open": "page/Gentle",
                         "with": {
-                          "title": "Gentle",
                           "how": "gentle"
                         },
                         "transition": "gentle"
@@ -144,9 +137,8 @@
                   "onTap": {
                     "do": [
                       {
-                        "push": "page",
+                        "open": "page/Drop",
                         "with": {
-                          "title": "Drop",
                           "how": "drop"
                         },
                         "transition": "drop"
@@ -161,9 +153,8 @@
                   "onTap": {
                     "do": [
                       {
-                        "push": "page",
+                        "open": "page/Inline",
                         "with": {
-                          "title": "Inline",
                           "how": "a spec written inline"
                         },
                         "transition": {
@@ -188,7 +179,7 @@
                   "onTap": {
                     "do": [
                       {
-                        "push": "sheet"
+                        "open": "sheet"
                       }
                     ]
                   }
@@ -200,7 +191,7 @@
                   "onTap": {
                     "do": [
                       {
-                        "push": "dialog"
+                        "open": "dialog"
                       }
                     ]
                   }
@@ -212,7 +203,7 @@
                   "onTap": {
                     "do": [
                       {
-                        "push": "player"
+                        "open": "player"
                       }
                     ]
                   }
@@ -254,23 +245,20 @@
                   "onTap": {
                     "do": [
                       {
-                        "push": "page",
+                        "open": "page/One",
                         "with": {
-                          "title": "One",
                           "how": "the theme's default"
                         }
                       },
                       {
-                        "push": "page",
+                        "open": "page/Two",
                         "with": {
-                          "title": "Two",
                           "how": "the theme's default"
                         }
                       },
                       {
-                        "push": "page",
+                        "open": "page/Three",
                         "with": {
-                          "title": "Three",
                           "how": "the theme's default"
                         }
                       }

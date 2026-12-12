@@ -40,7 +40,7 @@
                               "onTap": {
                                 "do": [
                                   {
-                                    "tab": "type"
+                                    "open": "tab/type"
                                   }
                                 ]
                               }
@@ -73,7 +73,7 @@
                               "onTap": {
                                 "do": [
                                   {
-                                    "tab": "buttons"
+                                    "open": "tab/buttons"
                                   }
                                 ]
                               }
@@ -106,7 +106,7 @@
                               "onTap": {
                                 "do": [
                                   {
-                                    "tab": "shapes"
+                                    "open": "tab/shapes"
                                   }
                                 ]
                               }
@@ -139,7 +139,7 @@
                               "onTap": {
                                 "do": [
                                   {
-                                    "tab": "colours"
+                                    "open": "tab/colours"
                                   }
                                 ]
                               }
@@ -172,7 +172,7 @@
                               "onTap": {
                                 "do": [
                                   {
-                                    "tab": "navigate"
+                                    "open": "tab/navigate"
                                   }
                                 ]
                               }
@@ -205,7 +205,7 @@
                               "onTap": {
                                 "do": [
                                   {
-                                    "tab": "drawing"
+                                    "open": "tab/drawing"
                                   }
                                 ]
                               }
@@ -238,7 +238,7 @@
                               "onTap": {
                                 "do": [
                                   {
-                                    "tab": "events"
+                                    "open": "tab/events"
                                   }
                                 ]
                               }

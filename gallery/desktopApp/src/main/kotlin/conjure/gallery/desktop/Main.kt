@@ -11,13 +11,17 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import conjure.Back
+import conjure.LinkSource
+import conjure.SystemLinks
 import conjure.gallery.GalleryApp
 
 /**
  * The gallery in a desktop window, laid out as content says desktops are, with the inspector unless run with
- * -Dconjure.debug=false. Escape goes back through the screens content has pushed.
+ * -Dconjure.debug=false. Escape goes back through the screens content has pushed. A link given as an argument,
+ * `conjure://colour/pink`, is opened once navigation is ready.
  */
-fun main() = application {
+fun main(args: Array<String>) = application {
+    remember { args.filter { "://" in it }.forEach { SystemLinks.deliver(it, LinkSource.EXTERNAL) } }
     val back = remember { arrayOfNulls<Back>(1) }
     Window(
         onCloseRequest = ::exitApplication,

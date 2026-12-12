@@ -14,6 +14,18 @@ targets:
         CFBundleDisplayName: Conjure
         UILaunchScreen: {}
         CADisableMinimumFrameDurationOnPhone: true
+        # Links in the app's own scheme, conjure://..., opened through Conjure's `open`.
+        CFBundleURLTypes:
+          - CFBundleURLName: conjure.gallery
+            CFBundleURLSchemes: [conjure]
+    # Universal links for a placeholder domain: replace it with yours, and serve
+    # https://<domain>/.well-known/apple-app-site-association listing this app's ID and the paths it opens.
+    # Remote notifications also need the aps-environment entitlement, which needs a provisioning profile that allows it.
+    entitlements:
+      path: iosApp/ConjureGallery.entitlements
+      properties:
+        com.apple.developer.associated-domains:
+          - applinks:conjure.example.com
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: conjure.gallery

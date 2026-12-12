@@ -25,6 +25,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import conjure.Analytics
+import conjure.BundledContent
+import conjure.ContentLoader
+import conjure.Delivery
 import conjure.Persistence
 import conjure.Storage
 import conjure.fileStorage
@@ -34,7 +37,6 @@ import conjure.Spellbook
 import conjure.SpellbookProvider
 import conjure.parseJson
 import conjure.rememberBack
-import conjure.route
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -54,13 +56,13 @@ object DebugPushes {
 }
 
 /**
- * A store holding the content in ../content, one file per route, as it would be delivered, with what content lists
- * at `persist` put back from the last run and kept from now on.
+ * A store holding the content in ../content, one file per route, loaded as bundled content, with what content lists
+ * at `persist` put back from the last run, navigation and all, and kept from now on. [configure] adds what a platform
+ * brings, such as its push provider.
  */
-suspend fun startGallery(scope: CoroutineScope, storage: Storage? = fileStorage("gallery.json"), device: Map<String, Any?> = emptyMap()): Spellbook {
+suspend fun startGallery(scope: CoroutineScope, storage: Storage? = fileStorage("gallery.json"), device: Map<String, Any?> = emptyMap(), configure: (Spellbook) -> Unit = {}): Spellbook {
     val store = Store(Dispatchers.Default)
     store.set(Route("session"), mapOf("tab" to "type", "screen" to "type", "stack" to emptyList<String>()))
-    for ((path, json) in content) store.set(Route(*route(path).toTypedArray()), parseJson(json))
     val source = Source { route -> flow { emitAll(store.stream(Route(*route.toTypedArray()))) } }
     // Requests, sockets and the remote routes content defines at `remotes`; what they emit becomes events.
     val network = Network()
@@ -91,9 +93,17 @@ suspend fun startGallery(scope: CoroutineScope, storage: Storage? = fileStorage(
             store.set(Route("log", "events"), now)
         }
     }
-    val spellbook = Spellbook(reactive, source::stream, write = { route, value -> store.set(Route(*route.toTypedArray()), value) }, analytics = analytics)
+    val spellbook = Spellbook(
+        reactive, source::stream,
+        write = { route, value -> store.set(Route(*route.toTypedArray()), value) },
+        analytics = analytics,
+        writeAll = { updates -> store.batch(updates.map { (route, value) -> Route(*route.toTypedArray()) to value }) },
+    )
     spellbook.device = device
     emitting = spellbook
+    configure(spellbook)
+    // The content built into the app, trusted as it is, so not checked; content from elsewhere would be layered over it.
+    ContentLoader(spellbook, APP_VERSION, listOf(BundledContent(content)), validate = false).load()
     if (storage != null) Persistence(spellbook, storage).apply {
         restore()
         keep(scope)
@@ -104,24 +114,30 @@ suspend fun startGallery(scope: CoroutineScope, storage: Storage? = fileStorage(
 private const val LOGGED = 60
 private const val LOG_EVERY = 400L
 
+/** The gallery's version, for content to say which it needs at `content.minimumApp`. */
+const val APP_VERSION = "0.1.0"
+
 /**
  * The whole app: it draws the component `app`, as content defines it for [platform]. It knows no screen, colour, type
  * style, shape or action. [debug] turns on the inspector, the performance overlay and pushes. [back] is given the way
  * to go back, for the platform to connect to its own back gesture, button or key.
  */
 @Composable
-fun GalleryApp(platform: String, debug: Boolean, device: Map<String, Any?> = emptyMap(), back: @Composable (Back) -> Unit = {}) {
+fun GalleryApp(platform: String, debug: Boolean, device: Map<String, Any?> = emptyMap(), configure: (Spellbook) -> Unit = {}, back: @Composable (Back) -> Unit = {}) {
     MaterialTheme(colorScheme = darkColorScheme()) {
         // The computing runs off the main thread, for as long as the app is showing.
         val work = remember { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
         DisposableEffect(work) { onDispose { work.cancel() } }
-        val spellbook by produceState<Spellbook?>(null, work) { value = startGallery(work, device = device) }
+        val spellbook by produceState<Spellbook?>(null, work) { value = startGallery(work, device = device, configure = configure) }
         when (val ready = spellbook) {
             null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             else -> {
+                // Pushed content is checked as delivered content is, and applied whole or not at all.
                 if (debug) LaunchedEffect(ready) {
+                    val loader = ContentLoader(ready, APP_VERSION, emptyList())
                     DebugPushes.pushes.collect { text ->
-                        runCatching { parseJson(text) as Map<*, *> }.getOrNull()?.forEach { (path, value) -> ready.set(route(path.toString()), value) }
+                        val values = runCatching { parseJson(text) as Map<*, *> }.getOrNull() ?: return@collect
+                        loader.apply(Delivery(values.mapKeys { it.key.toString() }, "push"))
                     }
                 }
                 SpellbookProvider(ready, platform, debug) {

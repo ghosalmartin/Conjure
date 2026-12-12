@@ -1,0 +1,1179 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "screen",
+      "depth": {
+        "{returns}": {
+          "item": [
+            "depth"
+          ]
+        },
+        "default": 0
+      },
+      "title": "Platform",
+      "subtitle": "The platform as data: share, copy and open as steps, the device and the app's state in the store, links from anywhere, notifications and the content in use.",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "Actions",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "row",
+                              "spacing": "s",
+                              "scroll": true,
+                              "children": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "type": "button",
+                                      "label": "Share",
+                                      "onTap": {
+                                        "do": [
+                                          {
+                                            "share": {
+                                              "text": "Conjure: UI made of content",
+                                              "url": "https://example.com/conjure",
+                                              "title": "Conjure"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "type": "button",
+                                      "label": "Copy link",
+                                      "onTap": {
+                                        "do": [
+                                          {
+                                            "copy": {
+                                              "{returns}": {
+                                                "from": [
+                                                  "session",
+                                                  "link"
+                                                ]
+                                              },
+                                              "default": ""
+                                            }
+                                          },
+                                          {
+                                            "set": "session.copied",
+                                            "to": {
+                                              "{returns}": {
+                                                "from": [
+                                                  "session",
+                                                  "link"
+                                                ]
+                                              },
+                                              "default": ""
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      "variant": "tonal"
+                                    },
+                                    {
+                                      "type": "button",
+                                      "label": "Open URL",
+                                      "onTap": {
+                                        "do": [
+                                          {
+                                            "openUrl": "https://example.com"
+                                          }
+                                        ]
+                                      },
+                                      "variant": "tonal"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "text": {
+                                "{returns}": {
+                                  "list": [
+                                    "Copied: ",
+                                    {
+                                      "{returns}": {
+                                        "from": [
+                                          "session",
+                                          "copied"
+                                        ]
+                                      },
+                                      "default": "nothing yet"
+                                    }
+                                  ]
+                                }
+                              },
+                              "style": "bodySmall"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "Links",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "type": "navRow",
+                          "title": "As if from outside",
+                          "detail": "conjure://colour/pink, building the colours tab under it",
+                          "onTap": {
+                            "do": [
+                              {
+                                "open": "conjure://colour/pink",
+                                "source": "external"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "navRow",
+                          "title": "Guarded",
+                          "detail": "secret needs session.unlocked, else it opens Locked",
+                          "onTap": {
+                            "do": [
+                              {
+                                "open": "secret"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "navRow",
+                          "title": "Unlock the guard",
+                          "detail": "Sets session.unlocked, so secret opens",
+                          "onTap": {
+                            "do": [
+                              {
+                                "set": "session.unlocked",
+                                "to": true
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "navRow",
+                          "title": "Unmatched",
+                          "detail": "nowhere/at/all matches nothing: link.unmatched and nav.notFound",
+                          "onTap": {
+                            "do": [
+                              {
+                                "open": "nowhere/at/all"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "card",
+                              "children": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "fill": "width",
+                                          "spacing": "m",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "text",
+                                                  "text": "Current",
+                                                  "style": "label",
+                                                  "width": 120
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "session",
+                                                                  "link"
+                                                                ]
+                                                              },
+                                                              "default": "—"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "style": "code",
+                                                      "weight": 1
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "fill": "width",
+                                          "spacing": "m",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "text",
+                                                  "text": "Tab",
+                                                  "style": "label",
+                                                  "width": 120
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "session",
+                                                                  "tab"
+                                                                ]
+                                                              },
+                                                              "default": "—"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "style": "code",
+                                                      "weight": 1
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "fill": "width",
+                                          "spacing": "m",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "text",
+                                                  "text": "Screen",
+                                                  "style": "label",
+                                                  "width": 120
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "session",
+                                                                  "screen"
+                                                                ]
+                                                              },
+                                                              "default": "—"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "style": "code",
+                                                      "weight": 1
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "Notifications",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "type": "row",
+                          "spacing": "s",
+                          "scroll": true,
+                          "children": [
+                            {
+                              "type": "button",
+                              "label": "Ask",
+                              "onTap": {
+                                "do": [
+                                  {
+                                    "notifications": "request"
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "button",
+                              "label": "In 5 seconds",
+                              "onTap": {
+                                "do": [
+                                  {
+                                    "notify": {
+                                      "id": "demo",
+                                      "title": "Conjure",
+                                      "body": "Tap to open colour/teal",
+                                      "link": "colour/teal",
+                                      "in": 5
+                                    }
+                                  }
+                                ]
+                              },
+                              "variant": "tonal"
+                            },
+                            {
+                              "type": "button",
+                              "label": "Cancel",
+                              "onTap": {
+                                "do": [
+                                  {
+                                    "cancelNotification": "demo"
+                                  }
+                                ]
+                              },
+                              "variant": "tonal"
+                            }
+                          ]
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "card",
+                              "children": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "fill": "width",
+                                          "spacing": "m",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "text",
+                                                  "text": "Permission",
+                                                  "style": "label",
+                                                  "width": 120
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "device",
+                                                                  "notifications"
+                                                                ]
+                                                              },
+                                                              "default": "—"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "style": "code",
+                                                      "weight": 1
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "fill": "width",
+                                          "spacing": "m",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "text",
+                                                  "text": "Push token",
+                                                  "style": "label",
+                                                  "width": 120
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "device",
+                                                                  "pushToken"
+                                                                ]
+                                                              },
+                                                              "default": "—"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "style": "code",
+                                                      "weight": 1
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "Device",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "card",
+                              "children": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "fill": "width",
+                                          "spacing": "m",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "text",
+                                                  "text": "Platform",
+                                                  "style": "label",
+                                                  "width": 120
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "device",
+                                                                  "platform"
+                                                                ]
+                                                              },
+                                                              "default": "—"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "style": "code",
+                                                      "weight": 1
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "fill": "width",
+                                          "spacing": "m",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "text",
+                                                  "text": "OS",
+                                                  "style": "label",
+                                                  "width": 120
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "device",
+                                                                  "os"
+                                                                ]
+                                                              },
+                                                              "default": "—"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "style": "code",
+                                                      "weight": 1
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "fill": "width",
+                                          "spacing": "m",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "text",
+                                                  "text": "Model",
+                                                  "style": "label",
+                                                  "width": 120
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "device",
+                                                                  "model"
+                                                                ]
+                                                              },
+                                                              "default": "—"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "style": "code",
+                                                      "weight": 1
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "fill": "width",
+                                          "spacing": "m",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "text",
+                                                  "text": "Locale",
+                                                  "style": "label",
+                                                  "width": 120
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "device",
+                                                                  "locale"
+                                                                ]
+                                                              },
+                                                              "default": "—"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "style": "code",
+                                                      "weight": 1
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "fill": "width",
+                                          "spacing": "m",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "text",
+                                                  "text": "Time zone",
+                                                  "style": "label",
+                                                  "width": 120
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "device",
+                                                                  "timezone"
+                                                                ]
+                                                              },
+                                                              "default": "—"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "style": "code",
+                                                      "weight": 1
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "fill": "width",
+                                          "spacing": "m",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "text",
+                                                  "text": "Width",
+                                                  "style": "label",
+                                                  "width": 120
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "device",
+                                                                  "width"
+                                                                ]
+                                                              },
+                                                              "default": "—"
+                                                            },
+                                                            " · ",
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "device",
+                                                                  "screen",
+                                                                  "width"
+                                                                ]
+                                                              },
+                                                              "default": "?"
+                                                            },
+                                                            " × ",
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "device",
+                                                                  "screen",
+                                                                  "height"
+                                                                ]
+                                                              },
+                                                              "default": "?"
+                                                            },
+                                                            " dp"
+                                                          ]
+                                                        }
+                                                      },
+                                                      "style": "code",
+                                                      "weight": 1
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "fill": "width",
+                                          "spacing": "m",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "text",
+                                                  "text": "Orientation",
+                                                  "style": "label",
+                                                  "width": 120
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "device",
+                                                                  "orientation"
+                                                                ]
+                                                              },
+                                                              "default": "—"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "style": "code",
+                                                      "weight": 1
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "fill": "width",
+                                          "spacing": "m",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "text",
+                                                  "text": "Online",
+                                                  "style": "label",
+                                                  "width": 120
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "device",
+                                                                  "online"
+                                                                ]
+                                                              },
+                                                              "default": "—"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "style": "code",
+                                                      "weight": 1
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "fill": "width",
+                                          "spacing": "m",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "text",
+                                                  "text": "App state",
+                                                  "style": "label",
+                                                  "width": 120
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "app",
+                                                                  "state"
+                                                                ]
+                                                              },
+                                                              "default": "—"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "style": "code",
+                                                      "weight": 1
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "Content",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "card",
+                              "children": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "fill": "width",
+                                          "spacing": "m",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "text",
+                                                  "text": "Version",
+                                                  "style": "label",
+                                                  "width": 120
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "app",
+                                                                  "content",
+                                                                  "version"
+                                                                ]
+                                                              },
+                                                              "default": "—"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "style": "code",
+                                                      "weight": 1
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "fill": "width",
+                                          "spacing": "m",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "text",
+                                                  "text": "Source",
+                                                  "style": "label",
+                                                  "width": 120
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "app",
+                                                                  "content",
+                                                                  "source"
+                                                                ]
+                                                              },
+                                                              "default": "—"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "style": "code",
+                                                      "weight": 1
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "fill": "width",
+                                          "spacing": "m",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "text",
+                                                  "text": "Applied",
+                                                  "style": "label",
+                                                  "width": 120
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "app",
+                                                                  "content",
+                                                                  "at"
+                                                                ]
+                                                              },
+                                                              "default": "—"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "style": "code",
+                                                      "weight": 1
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "fill": "width",
+                                          "spacing": "m",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "text",
+                                                  "text": "Rejected",
+                                                  "style": "label",
+                                                  "width": 120
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "{returns}": {
+                                                                "from": [
+                                                                  "app",
+                                                                  "content",
+                                                                  "rejected",
+                                                                  "reasons"
+                                                                ]
+                                                              },
+                                                              "default": "nothing"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "style": "code",
+                                                      "weight": 1
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
