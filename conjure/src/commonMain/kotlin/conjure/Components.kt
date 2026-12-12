@@ -93,7 +93,7 @@ public fun Render(node: Any?) {
             if (theme != null) return Themed(theme) { Render(node - "theme") }
             val styled = LocalLook.current.styled(type, node, LocalLineage.current)
             val primitive = LocalRenderers.current[type]
-            if (primitive != null) primitive(styled) else Expand(type, styled)
+            Moving(styled) { if (primitive != null) primitive(it) else Expand(type, it) }
         }
         else -> Problem("Not a component: $node")
     }

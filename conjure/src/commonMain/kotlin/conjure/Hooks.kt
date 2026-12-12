@@ -3,6 +3,7 @@ package conjure
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -145,7 +146,7 @@ public fun SpellbookProvider(spellbook: Spellbook, platform: String, debug: Bool
         val look = remember(themes, current) { themes.look(current) }
         DeviceTraits()
         Box(Modifier.fillMaxSize()) {
-            CompositionLocalProvider(LocalLook provides look, LocalThemes provides themes) { content() }
+            CompositionLocalProvider(LocalLook provides look, LocalThemes provides themes) { MotionPreferences(spellbook) { content() } }
             if (inspector != null) InspectorSheet(inspector)
         }
     }
@@ -178,7 +179,8 @@ public fun rememberWrite(): (path: String, value: Any?) -> Unit {
 }
 
 @OptIn(ExperimentalFoundationApi::class)
-internal fun Modifier.clickable(onClick: () -> Unit, onLongClick: (() -> Unit)?, onClickLabel: String? = null): Modifier =
-    combinedClickable(onClickLabel = onClickLabel, onClick = onClick, onLongClick = onLongClick)
+internal fun Modifier.clickable(onClick: () -> Unit, onLongClick: (() -> Unit)?, onClickLabel: String? = null, interactions: MutableInteractionSource? = null): Modifier =
+    if (interactions == null) combinedClickable(onClickLabel = onClickLabel, onClick = onClick, onLongClick = onLongClick)
+    else combinedClickable(interactions, null, onClickLabel = onClickLabel, onClick = onClick, onLongClick = onLongClick)
 
 

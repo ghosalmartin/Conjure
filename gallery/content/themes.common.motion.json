@@ -1,0 +1,47 @@
+{
+  "quick": {
+    "duration": 150,
+    "easing": "standard"
+  },
+  "standard": {
+    "duration": 300,
+    "easing": "standard"
+  },
+  "gentle": {
+    "duration": 600,
+    "easing": "emphasized"
+  },
+  "bouncy": {
+    "spring": {
+      "damping": 0.5,
+      "stiffness": 400
+    }
+  },
+  "snappy": {
+    "spring": {
+      "damping": 0.8,
+      "stiffness": 1500
+    }
+  },
+  "rise": {
+    "fade": true,
+    "slide": "bottom",
+    "distance": 24,
+    "duration": 360,
+    "easing": "emphasized"
+  },
+  "easings": {
+    "overshoot": [
+      0.34,
+      1.56,
+      0.64,
+      1.0
+    ],
+    "smooth": [
+      0.65,
+      0.0,
+      0.35,
+      1.0
+    ]
+  }
+}

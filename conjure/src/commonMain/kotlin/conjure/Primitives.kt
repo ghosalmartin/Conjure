@@ -6,6 +6,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,7 +52,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.draw.shadow
@@ -88,22 +89,24 @@ internal val primitives: Map<String, Renderer> = mapOf<String, Renderer>(
         }
     },
     "column" to { node ->
-        val modifier = node.modifier().let { if (node["scroll"] == true) it.verticalScroll(rememberScrollState()) else it }
+        val scroll = if (node["scroll"] == true) rememberScrollState() else null
+        val modifier = node.modifier().let { if (scroll != null) it.verticalScroll(scroll) else it }
         Column(modifier, verticalArrangement = arrangement(node, LocalLook.current), horizontalAlignment = horizontal(node["align"])) {
-            Children(node, Slot.InColumn(this))
+            Scrolled(scroll?.let { s -> ScrollPosition(true) { s.value.toFloat() } }) { Children(node, Slot.InColumn(this)) }
         }
     },
     "row" to { node ->
-        val modifier = node.modifier().let { if (node["scroll"] == true) it.horizontalScroll(rememberScrollState()) else it }
+        val scroll = if (node["scroll"] == true) rememberScrollState() else null
+        val modifier = node.modifier().let { if (scroll != null) it.horizontalScroll(scroll) else it }
         Row(modifier, horizontalArrangement = arrangement(node, LocalLook.current), verticalAlignment = vertical(node["align"])) {
-            Children(node, Slot.InRow(this))
+            Scrolled(scroll?.let { s -> ScrollPosition(false) { s.value.toFloat() } }) { Children(node, Slot.InRow(this)) }
         }
     },
     "text" to { node ->
         val look = LocalLook.current
         val values = look.textValues(node)
-        val text = text(node["text"]).let { if (values["uppercase"] == true) it.uppercase() else it }
-        Text(
+        val text = counted(node, text(node["text"])).let { if (values["uppercase"] == true) it.uppercase() else it }
+        if (node["roll"] == true) Rolling(text, node.modifier(), look.textStyle(values)) else Text(
             text,
             modifier = node.modifier(),
             style = look.textStyle(values),
@@ -135,7 +138,7 @@ internal val primitives: Map<String, Renderer> = mapOf<String, Renderer>(
         Box(node.modifier()) {
             CompositionLocalProvider(LocalSlot provides Slot.InBox(this)) {
                 AnimatedContent(node["key"], transitionSpec = { fadeIn() togetherWith fadeOut() }) { key ->
-                    Box(Modifier.fillMaxSize()) { CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null) { Render(drawn[key]) } }
+                    Box(Modifier.fillMaxSize()) { CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null, LocalCarried provides null) { Render(drawn[key]) } }
                 }
             }
         }
@@ -226,8 +229,8 @@ private fun flatten(value: Any?): List<Any?> = when (value) {
 
 @Composable
 private fun Children(node: Map<*, *>, slot: Slot) {
-    CompositionLocalProvider(LocalSlot provides slot, LocalPending provides null) {
-        for (child in flatten(node["children"])) Render(child)
+    CompositionLocalProvider(LocalSlot provides slot, LocalPending provides null, LocalCarried provides null) {
+        MovingChildren(flatten(node["children"])) { Render(it) }
     }
 }
 
@@ -267,10 +270,14 @@ internal fun Map<*, *>.modifierFor(): Modifier = modifier()
 
 @Composable
 private fun Map<*, *>.modifier(): Modifier {
-    val node = this
     val slot = LocalSlot.current
     val pending = LocalPending.current
     val look = LocalLook.current
+    // Motion: what its component carried to it, its states over its own values, and those values moving; see Motion.
+    val carried = LocalCarried.current
+    val interactions = if (interactive(carried?.values.orEmpty())) remember { MutableInteractionSource() } else null
+    val visual = visual(look, carried?.values.orEmpty(), interactions)
+    val node = visual.node
     var m: Modifier = with(slot) { Modifier.place(node) }
     m = m.padding(look.padding(node["margin"]))
     when (node["fill"]) {
@@ -278,33 +285,34 @@ private fun Map<*, *>.modifier(): Modifier {
         "width" -> m = m.fillMaxWidth()
         "height" -> m = m.fillMaxHeight()
     }
-    look.dp(node["width"])?.let { m = m.width(it) }
-    look.dp(node["height"])?.let { m = m.height(it) }
+    visual.width?.let { m = m.width(it) }
+    visual.height?.let { m = m.height(it) }
     node.number("aspect")?.let { m = m.aspectRatio(it.toFloat()) }
     insets(node["insets"])?.let { m = m.windowInsetsPadding(it) }
-    node.number("alpha")?.let { m = m.alpha(it.toFloat()) }
-    val shape = look.shape(node["shape"], node["corners"])
+    m = m.moving(visual, carried)
+    val shape = look.shape(node["shape"], visual.corners?.value ?: node["corners"])
     // A shadow is an elevation, or {elevation, color} for a shadow that shows on dark backgrounds too.
     val shadow = node["shadow"]
-    val elevation = look.dp(if (shadow is Map<*, *>) shadow["elevation"] else shadow)
+    val elevation = visual.elevation
     if (elevation != null && elevation.value > 0) {
         val tint = (shadow as? Map<*, *>)?.let { look.colour(it["color"]) } ?: Color.Black
         m = m.shadow(elevation, shape ?: RectangleShape, clip = false, ambientColor = tint, spotColor = tint)
     }
     if (shape != null) m = m.clip(shape)
     val fill = shape ?: RectangleShape
-    look.gradient(node["gradient"])?.let { m = m.background(it, fill) } ?: look.colour(node["background"])?.let { m = m.background(it, fill) }
+    look.gradient(node["gradient"])?.let { m = m.background(it, fill) } ?: visual.background?.let { m = m.background(it, fill) }
     (node["border"] as? Map<*, *>)?.let { border ->
         m = m.border(look.dp(border["width"]) ?: 1.dp, look.colour(border["color"]) ?: Color.White, fill)
     }
-    val action = node["onTap"] ?: pending?.action
+    val action = if (visual.disabled) null else node["onTap"] ?: pending?.action
     val element = if (node["onTap"] != null) node else pending?.element
     val appear = node["onAppear"] ?: pending?.appear
     if (appear != null) Appear(appear, if (node["onAppear"] != null) node else pending?.element, node.number("appearAfter")?.toLong() ?: pending?.after ?: 0L)
     val tracked = pending?.tracked.orEmpty()
     m = m.tracking(tracked)
     m = m.accessible(node)
-    m = m.then(Modifier.component(node, pending?.target, element, action, tracked))
+    m = m.then(Modifier.component(node, pending?.target, element, action, tracked, interactions))
+    if (interactions != null) m = m.hoverable(interactions).pressable(interactions, action == null)
     return m.padding(look.padding(node["padding"]))
 }
 
@@ -379,7 +387,7 @@ private fun arrangement(node: Map<*, *>, look: Look): Arrangement.HorizontalOrVe
  * Makes a drawn component respond as content says: a tap performs [action] with [element] as `item`, and in debug
  * builds a long press shows what is behind it: [target]'s route, the component, and what its template computes to.
  */
-private fun Modifier.component(node: Map<*, *>, target: Target?, element: Any?, action: Any?, tracked: List<Tracked> = emptyList()): Modifier = composed {
+private fun Modifier.component(node: Map<*, *>, target: Target?, element: Any?, action: Any?, tracked: List<Tracked> = emptyList(), interactions: MutableInteractionSource? = null): Modifier = composed {
     val perform = rememberPerform()
     val emit = rememberEmit()
     val screen = LocalScreen.current
@@ -395,6 +403,7 @@ private fun Modifier.component(node: Map<*, *>, target: Target?, element: Any?, 
     if (action == null && !inspectable) this
     else clickable(
         onClickLabel = Accessible.of(node).hint,
+        interactions = interactions,
         onClick = {
             if (action != null) {
                 tapped(emit, tappedIn, action, screen, node, element)
