@@ -33,12 +33,12 @@ class EncryptionTest {
     }
 
     @Test
-    fun `plain text kept before is read and sealed when next written, unless plain text isn't read`() = runTest {
+    fun `plain text kept before is read and sealed at once, unless plain text isn't read`() = runTest {
         val disk = Memory("""{"session": 1}""")
         val storage = disk.encrypted(Flip())
         assertEquals("""{"session": 1}""", storage.read())
-        storage.write("""{"session": 2}""")
         assertTrue(disk.text!!.startsWith("conjure-sealed:"))
+        assertEquals("""{"session": 1}""", storage.read())
         assertNull(Memory("""{"session": 1}""").encrypted(Flip(), readPlain = false).read())
     }
 

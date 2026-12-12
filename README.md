@@ -287,7 +287,7 @@ Persistence(spellbook, fileStorage("app.json").encrypted(), memory = memory)
 - iOS: ECIES with AES-GCM from the Security framework, its key in the Keychain, on this device only and readable once it has been unlocked after starting;
 - desktop: AES-256-GCM, its key in `~/.conjure/<name>.key`, readable only by its owner, for want of a key store every desktop shares.
 
-`platformCipher(name)` is that cipher, and any `StorageCipher` can be given instead, to keep the key somewhere else. What was kept before as plain text is read as it is and sealed the next time it's saved, unless `readPlain = false`. What can't be opened, because its key has gone, reads as nothing and the app starts afresh: keys never leave the device, so a backup restored to another device, or the app installed again, can't open what was kept before. Leave encrypted files out of backups, or let them start afresh.
+`platformCipher(name)` is that cipher, and any `StorageCipher` can be given instead, to keep the key somewhere else. What was kept before as plain text is read as it is and sealed there and then, unless `readPlain = false`, when it reads as nothing. What can't be opened, because its key has gone, reads as nothing and the app starts afresh: keys never leave the device, so a backup restored to another device, or the app installed again, can't open what was kept before. Leave encrypted files out of backups, or let them start afresh.
 
 Persisting `session` brings you back to where you were. The look applies `themes.overrides` over the common and platform themes, so persisting it keeps what a user chose, such as an accent colour.
 

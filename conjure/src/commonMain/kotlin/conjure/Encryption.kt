@@ -23,8 +23,8 @@ public expect fun platformCipher(name: String = "conjure"): StorageCipher
 
 /**
  * This storage with what it holds sealed by [cipher]: the text is encrypted before it's written and opened as it's
- * read. What was kept before, as plain text, is read as it is and sealed the next time it's written, unless
- * [readPlain] is false. What can't be opened, because its key has gone, as when a backup is restored to another device
+ * read. What was kept before, as plain text, is read as it is and sealed there and then, so it doesn't wait for the
+ * next change to leave the disk readable, unless [readPlain] is false, when it reads as nothing. What can't be opened, because its key has gone, as when a backup is restored to another device
  * or the app is installed again, reads as nothing, so the app starts afresh rather than failing.
  */
 public fun Storage.encrypted(cipher: StorageCipher = platformCipher(), readPlain: Boolean = true): Storage = EncryptedStorage(this, cipher, readPlain)
@@ -33,7 +33,11 @@ public fun Storage.encrypted(cipher: StorageCipher = platformCipher(), readPlain
 internal class EncryptedStorage(private val storage: Storage, private val cipher: StorageCipher, private val readPlain: Boolean) : Storage {
     override suspend fun read(): String? {
         val text = storage.read() ?: return null
-        if (!text.startsWith(SEALED)) return text.takeIf { readPlain }
+        if (!text.startsWith(SEALED)) {
+            if (!readPlain) return null
+            runCatching { write(text) }
+            return text
+        }
         return runCatching { cipher.open(Base64.decode(text.substring(SEALED.length))).decodeToString() }.getOrNull()
     }
 
