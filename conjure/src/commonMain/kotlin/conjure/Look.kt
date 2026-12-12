@@ -143,7 +143,9 @@ public class Look(internal val theme: Map<*, *>) {
 
     /** A text's values: its own, and for any it doesn't give, those of its `style`, and the style's `base`, in turn. */
     public fun textValues(node: Map<*, *>): Map<*, *> {
-        var merged: Map<Any?, Any?> = node.toMap()
+        // A `weight` under 100 is the share of a row or column it takes, not how bold it is: font weights run 100 to 900.
+        val layout = (node["weight"] as? Number)?.let { it.toDouble() < 100 } == true
+        var merged: Map<Any?, Any?> = if (layout) node.toMap() - "weight" else node.toMap()
         var style: Any? = node["style"] ?: "body"
         var depth = 0
         while (style is String && depth++ < 8) {

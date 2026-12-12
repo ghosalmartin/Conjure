@@ -39,4 +39,11 @@ class ThemesTest {
         assertEquals("inverse", look.styled("button", mapOf("type" to "button"), notInOrder)["variant"])
         assertEquals("medium", look.styled("button", mapOf("type" to "button"), notInOrder)["size"], "card hero needs card outside hero")
     }
+
+    @Test
+    fun `a weight under 100 is a share of the row and leaves the style's boldness alone`() {
+        val look = Look(mapOf("typography" to mapOf("title" to mapOf("size" to 20, "weight" to 700))))
+        assertEquals(700, look.textValues(mapOf("style" to "title", "weight" to 1))["weight"])
+        assertEquals(300, look.textValues(mapOf("style" to "title", "weight" to 300))["weight"])
+    }
 }
