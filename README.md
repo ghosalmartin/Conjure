@@ -308,6 +308,31 @@ Give an image a size, such as a `width` and an `aspect`, so its placeholder show
 - **Control:** actions reach a player by its `id` with a `media` step: `{"media": "play", "id": "trailer"}`. The step can also be `pause`, `toggle`, `mute`, `unmute`, or `seek` with `to`, in seconds.
 - **Events:** each player emits `media.play`, `media.pause`, `media.ended`, and `media.progress` with a `quartile` (25, 50, 75 and 100, once each time through). Each event carries the player's `id`, `url`, `position` and `duration`.
 
+## Motion and gestures
+
+Anything on screen can move, as data. A component hands these to the outermost primitive its template draws.
+
+| Value | Does |
+|---|---|
+| `animate` | Its values move to new ones instead of jumping: `alpha`, `scale`, `rotate`, `translate` {x, y}, `width`, `height`, `background`, `corners` and `shadow`. A token in the theme's `motion` (`quick`, `gentle`, `bouncy`, `snappy`...), a duration, or `{duration, delay, easing, spring: {damping, stiffness}}`. Easings are names, the theme's `easings`, or a cubic bezier `[x1, y1, x2, y2]`. |
+| `pressed`, `hovered`, `focused`, `selected`, `disabled` | Values over its own while that holds, e.g. `{"pressed": {"scale": 0.95}}`. Each may have an `if`. Themes' `components` can give them too. |
+| `enter`, `exit` | How it arrives and goes: `"fade+slideUp"`, `"pop"`, `"rise"`, or `{fade, slide, distance, scale, expand, stagger, ...}`. A child of a box, column or row needs an `id` or `key` for its exit to play. |
+| `swap` | Animates from what it drew to what it draws now: `fade`, `slide`, `scale`, `flip` or `none`. |
+| `loop` | `{property, from, to, duration, reverse}`, or a list: pulses, spinners and shimmers. |
+| `timeline` | `[{at, values, duration, easing}]`, played when drawn and whenever `trigger` changes, `repeat`ed if asked. |
+| `parallax`, `onScroll` | Follow the nearest scrolling container as each frame is drawn: `{property, from: {offset, value}, to: {offset, value}}`. |
+| `shared` | A key: the same key on the next screen moves it there as the navigator changes screens. |
+| `onLongPress`, `onDoubleTap` | Actions. |
+| `swipe` | `{onSwipeLeft, onSwipeRight, onSwipeUp, onSwipeDown, threshold, tilt, away}`. |
+| `draggable` | `{axis, snap: [points], route, onRelease}`: it settles on the nearest snap point and writes `{x, y, index}` at `route`. |
+
+- **Text:** `count: true` moves through the numbers to a new one; `roll: true` rolls its digits.
+- **Lists:** `animateItems`, `scrollState` (a route for `{index, offset, atTop, atEnd, direction}`), `snap`, `sticky` on elements, `onEndReached` with `endThreshold`, `onRefresh` with `refreshing`, and `dismissible: {onDismiss, background}`.
+- **Actions:** `{"haptic": "light"}` ("medium", "heavy", "selection", "success" or "warning") and `{"wait": 800}`.
+- **Sheets:** they follow a drag down, and go back when let go far or fast enough.
+- **Animations:** the `animation` primitive plays Lottie JSON from content, with `play`, `loop`, `speed`, `progress` or `scrollProgress`. Canvas commands take `animate`, with `from` for their first values, and paths, points and lines take `trim`.
+- **Reduced motion:** when `device.reducedMotion` or the theme's `motion.reduced` is true, values move at once, entrances and swaps only fade, and loops and timelines stop.
+
 ## Primitives
 
 | Type | Draws | Its own values |
@@ -331,12 +356,17 @@ Give an image a size, such as a `width` and an `aspect`, so its placeholder show
 | `video` | a player | `url`, `id`, `autoplay`, `loop`, `muted`, `controls`, `poster`, `state` |
 | `audio` | its `children`, playing with no picture | `url`, `id`, `autoplay`, `loop`, `muted`, `state` |
 
+| `animation` | a Lottie animation | `source`, `play`, `loop`, `speed`, `progress`, `scrollProgress` |
+
 All of them take:
 - `width`, `height`, `fill`, `aspect`, `weight` and `align`;
 - `margin` and `padding`;
 - `background` or `gradient`, `shape` (or just `corners`), `border`, `shadow` and `alpha`;
 - `insets`, `onTap`, `onAppear` and `inspect`.
 - `label` and `a11y`, for screen readers: `{"label", "hint", "role", "heading", "hidden", "live", "selected", "stateDescription"}`; see [Accessibility](#accessibility).
+
+- `insets`, `onTap`, `onAppear` and `inspect`;
+- `scale`, `rotate`, `translate` and `pivot`, and everything in [Motion and gestures](#motion-and-gestures).
 
 ## Tokens
 
@@ -374,6 +404,9 @@ All of them take:
 - network: a request, a remote route and an echoing WebSocket;
 - forms: a sign-up form checked by rules in content, inputs bound anywhere, focus steps, and what the device says;
 - the platform: share, copy, open a URL, links from outside, guards, notifications, and live readouts of `device`, `app.state` and the content in use.
+
+- motion: values that spring, interaction states, entrances and exits, swaps, loops, a timeline, gestures, Lottie, a
+  shared element to a detail screen, a collapsing header, swipe to remove, pull to refresh and paging.
 
 A screen's name mustn't be a primitive's: a screen called `canvas` would be drawn as an empty canvas.
 
