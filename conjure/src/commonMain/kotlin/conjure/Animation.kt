@@ -41,7 +41,11 @@ internal fun LottieAnimation(node: Map<*, *>) {
     }
     if (json == null) return Problem("An animation with no source")
     val composition by rememberLottieComposition(LottieCompositionSpec.JsonString(json))
-    val modifier = node.modifierFor()
+    // Its label is said once, from the semantics every primitive has, not from the image's own as well, which could
+    // say another: as an image, unless it says otherwise.
+    val a11y = node["a11y"] as? Map<*, *>
+    val described = if (node["label"] != null && a11y?.get("role") == null) node + ("a11y" to a11y.orEmpty() + ("role" to "image")) else node
+    val modifier = described.modifierFor()
     val progress = (node["progress"] as? Number)?.toFloat()
     val linked = node["scrollProgress"] as? Map<*, *>
     val scroll = LocalScrollPosition.current
@@ -66,7 +70,7 @@ internal fun LottieAnimation(node: Map<*, *>) {
             speed = (node["speed"] as? Number)?.toFloat() ?: 1f,
         )
     }
-    Image(painter, contentDescription = node["label"]?.toString(), modifier = modifier)
+    Image(painter, contentDescription = null, modifier = modifier)
 }
 
 private val MOVING = listOf("sweep", "start", "rotate", "scale", "scaleX", "scaleY", "alpha", "radius", "corners", "x", "y", "width", "height", "trim")
