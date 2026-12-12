@@ -100,7 +100,8 @@ internal fun Navigator(node: Map<*, *>) {
     }
 
     Box(node.modifierFor()) {
-        if (tab != null || base.depth > 0) AnimatedContent(
+        // Shared elements move between the screen going and the one coming; see Shared.
+        SharedScreens(Modifier.fillMaxSize()) { if (tab != null || base.depth > 0) AnimatedContent(
             base,
             transitionSpec = {
                 val forward = targetState.depth > initialState.depth
@@ -113,10 +114,12 @@ internal fun Navigator(node: Map<*, *>) {
                 (spec ?: Transition("slide", "end", 300, FastOutSlowInEasing)).motion(forward)
             },
         ) { shown ->
-            Box(Modifier.fillMaxSize()) {
-                CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null, LocalScreen provides shown.entry["screen"]) { Render(drawn(shown.entry) + ("depth" to shown.depth)) }
+            SharedScreen {
+                Box(Modifier.fillMaxSize()) {
+                    CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null, LocalCarried provides null, LocalScreen provides shown.entry["screen"]) { Render(drawn(shown.entry) + ("depth" to shown.depth)) }
+                }
             }
-        }
+        } }
         for ((i, overlay) in overlays.withIndex()) {
             val sheet = present(overlay) == "sheet"
             Box(
@@ -130,7 +133,7 @@ internal fun Navigator(node: Map<*, *>) {
                 ) {
                     // A sheet follows a drag down, and goes back if let go far or fast enough.
                     Box((if (sheet) Modifier.dragToDismiss { perform(mapOf("back" to true), null) } else Modifier).clickable(remember { MutableInteractionSource() }, null) {}) {
-                        CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null, LocalScreen provides overlay["screen"]) {
+                        CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null, LocalCarried provides null, LocalScreen provides overlay["screen"]) {
                             Render(drawn(overlay) + mapOf("presented" to present(overlay), "depth" to baseIndex + 2 + i))
                         }
                     }

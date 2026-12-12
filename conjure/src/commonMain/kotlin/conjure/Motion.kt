@@ -97,7 +97,7 @@ import kotlin.time.TimeSource
 internal val CARRIED = setOf(
     "animate", "enter", "exit", "loop", "timeline", "trigger", "repeat", "parallax", "onScroll",
     "pressed", "hovered", "focused", "selected", "disabled",
-    "onLongPress", "onDoubleTap", "swipe", "draggable",
+    "onLongPress", "onDoubleTap", "swipe", "draggable", "shared",
 )
 
 private val INTERACTIONS = listOf("pressed", "hovered", "focused")

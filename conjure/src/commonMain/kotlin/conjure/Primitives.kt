@@ -308,6 +308,7 @@ private fun Map<*, *>.modifier(): Modifier {
     val node = visual.node
     var m: Modifier = with(slot) { Modifier.place(node) }
     m = m.padding(look.padding(node["margin"]))
+    m = m.shared(carried?.values.orEmpty())
     when (node["fill"]) {
         true -> m = m.fillMaxSize()
         "width" -> m = m.fillMaxWidth()
