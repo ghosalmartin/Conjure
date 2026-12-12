@@ -137,9 +137,12 @@ internal val primitives: Map<String, Renderer> = mapOf<String, Renderer>(
     "animation" to { node -> LottieAnimation(node) },
     "payButton" to { node -> PayButton(node) },
     "crossfade" to { node ->
-        // What is drawn for each key, so the one going out keeps drawing what it drew.
-        val drawn = remember { HashMap<Any?, Any?>() }
+        // What is drawn for the key coming in and the one going out, so that one keeps drawing what it drew; no more,
+        // or every key ever shown would be kept.
+        val drawn = remember { LinkedHashMap<Any?, Any?>() }
+        drawn.remove(node["key"])
         drawn[node["key"]] = node["child"]
+        while (drawn.size > 2) drawn.remove(drawn.keys.first())
         Box(node.modifier()) {
             CompositionLocalProvider(LocalSlot provides Slot.InBox(this)) {
                 AnimatedContent(node["key"], transitionSpec = { fadeIn() togetherWith fadeOut() }) { key ->
