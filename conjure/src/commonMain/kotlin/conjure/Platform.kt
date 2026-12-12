@@ -114,7 +114,8 @@ internal expect fun rememberNotifications(): Notifications
 /**
  * Connects [spellbook] to the platform, as [SpellbookProvider] does: installs the [Host] and, unless the app installed
  * its own, the platform's [Notifications]; writes `device` and `app.state`, emitting `app.foreground` and
- * `app.background`; and opens the links waiting in [SystemLinks] and the notifications waiting in [PushInbox].
+ * `app.background`; and opens the links waiting in [SystemLinks] and the notifications waiting in [PushInbox], when it
+ * is the first provider drawn whose navigation is ready, as only one drains them at a time.
  */
 @Composable
 internal fun PlatformGlue(spellbook: Spellbook, platform: String) {

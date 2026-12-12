@@ -71,6 +71,8 @@ class LinksTest {
         assertEquals("detail/42?from=mail", normalLink("conjure://detail/42?from=mail"))
         assertEquals("detail/42", normalLink("https://example.com/detail/42/"))
         assertEquals("detail/42", normalLink("/detail/42"))
+        assertEquals("web?url=https://a.com/b", normalLink("web?url=https://a.com/b"), "a URL in the query is no scheme")
+        assertEquals("web/x?url=https://a.com/b", normalLink("conjure://web/x?url=https://a.com/b"))
         assertEquals(listOf("a b", "c") to mapOf("q" to "x&y"), parseLink("a%20b/c?q=x%26y"))
         assertEquals(mapOf("id" to "42"), match("detail/{id}", listOf("detail", "42")))
         assertNull(match("detail/{id}", listOf("detail")))
@@ -278,5 +280,86 @@ class LinksTest {
         inbox.deliver("category/later", LinkSource.NOTIFICATION)
         delay(50)
         assertEquals(listOf("category/early", "category/later"), store.stack())
+    }
+
+    @Test
+    fun `a screen a pattern names is reached only through the pattern, from inside or out`() = runTest {
+        val vault = mapOf("path" to "vault/{id}", "screen" to "vault", "guard" to mapOf(
+            "if" to mapOf(Compute.RETURNS to mapOf("from" to listOf("session", "user")), Compute.DEFAULT to false),
+            "else" to "signin",
+        ))
+        val store = store(mapOf(
+            "ux" to mapOf("common" to mapOf("vault" to mapOf("type" to "text"), "about" to mapOf("type" to "text"))),
+            "nav" to mapOf("links" to links + vault, "notFound" to "missing"),
+        ))
+        val events = mutableListOf<Pair<String, Map<String, Any?>>>()
+        val book = spellbook(store, events, backgroundScope)
+        book.open("conjure://vault?id=1", LinkSource.EXTERNAL)
+        book.open("vault?id=1", LinkSource.NOTIFICATION)
+        book.perform(mapOf("open" to "vault?id=1"))
+        assertEquals(List(3) { "missing" }, store.stack(), "the guarded vault is never opened round its guard")
+        book.open("vault/1", LinkSource.EXTERNAL)
+        assertEquals("signin", store.session("screen"), "but through its pattern, and so its guard")
+        book.open("about?from=mail", LinkSource.EXTERNAL)
+        assertEquals("about", store.session("screen"), "a screen no pattern names is still its own link")
+        delay(100)
+        assertEquals(3, events.count { it.first == "link.unmatched" })
+    }
+
+    @Test
+    fun `navigations at once each take effect`() = runTest {
+        val store = store()
+        val book = spellbook(store, mutableListOf(), backgroundScope)
+        (1..10).map { i -> launch { if (i % 2 == 0) book.open("category/$i", LinkSource.EXTERNAL) else book.perform(mapOf("push" to "category", "with" to mapOf("category" to "$i"))) } }
+            .forEach { it.join() }
+        assertEquals(10, store.stack().size, "none undone by another reading the stack before it was written")
+    }
+
+    @Test
+    fun `restoring a tab content no longer has goes to the tab it starts with`() = runTest {
+        val store = store(mapOf("session" to mapOf("tab" to "gone", "stacks" to mapOf(
+            "gone" to listOf(mapOf("link" to "category/a")),
+            "home" to listOf(mapOf("link" to "category/b")),
+        ))))
+        val book = spellbook(store, mutableListOf(), backgroundScope)
+        book.restoreNavigation(fallback = "home")
+        assertEquals("home", store.session("tab"))
+        assertEquals(listOf("category/b"), store.stack())
+        assertEquals(setOf("home"), (store.session("stacks") as Map<*, *>).keys)
+    }
+
+    @Test
+    fun `one Spellbook at a time drains an inbox`() = runTest {
+        val first = store()
+        val second = store()
+        val inbox = LinkInbox()
+        val draining = backgroundScope.launch { inbox.drainInto(spellbook(first, mutableListOf(), backgroundScope)) }
+        delay(50)
+        backgroundScope.launch { inbox.drainInto(spellbook(second, mutableListOf(), backgroundScope)) }
+        delay(50)
+        repeat(4) { inbox.deliver("category/$it") }
+        delay(100)
+        assertEquals(4, first.stack().size, "all to the first")
+        assertNull(second.session("stack"))
+        draining.cancel()
+        inbox.deliver("category/later")
+        delay(100)
+        assertEquals(listOf("category/later"), second.stack(), "and once it stops, the next")
+    }
+
+    @Test
+    fun `what follows a guard hears when what it reads changes`() = runTest {
+        val store = store()
+        val book = spellbook(store, mutableListOf(), backgroundScope)
+        val consulted = mutableListOf<Consulted>()
+        assertEquals("signin", book.resolve("account", consulted = consulted)?.entry?.get("screen"))
+        assertEquals(1, consulted.size)
+        val changed = backgroundScope.launch { changeOf(book, consulted) }
+        delay(100)
+        assertEquals(false, changed.isCompleted)
+        store.set(listOf("session", "user"), true)
+        delay(100)
+        assertEquals(true, changed.isCompleted)
+        assertEquals("account", book.resolve("account")?.entry?.get("screen"))
     }
 }

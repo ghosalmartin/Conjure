@@ -33,7 +33,7 @@ Content maps links to screens at `nav.links`, the first match winning:
 - **Tabs:** `"tab": true` makes a pattern a tab, `{"path": "tab/{name}", "tab": true}`; a tab's name puts a screen in that tab.
 - **Stack:** links put under the screen when it's opened from outside the app or with `root`, so back from a deep-linked detail goes to its parent.
 - **Guard:** `if` is computed with the arguments and `link` as `item`; unless it's true, `else` is opened instead.
-- **Without a pattern:** `tab/<name>` is a tab, and `<screen>?query` is the screen of that name, if it has a template. Anything else emits `link.unmatched` and shows the screen `nav.notFound` names.
+- **Without a pattern:** `tab/<name>` is a tab, and `<screen>?query` is the screen of that name, if it has a template and no pattern names it: a screen a pattern names is reached only through that pattern and its guard, so `detail?id=42` can't step round the guard of `detail/{id}`. Anything else emits `link.unmatched` and shows the screen `nav.notFound` names.
 
 | Step | Does |
 |---|---|
@@ -44,14 +44,14 @@ Content maps links to screens at `nav.links`, the first match winning:
 | `{"popTo": "detail/{id}"}` | Goes back to the last entry of that link, pattern or screen. |
 | `{"root": true}` | Clears the tab's stack. |
 
-`push`, `replace` and `tab` still work, making a link from the screen's pattern. Every open emits `link.opened`, with `link`, `pattern`, `params` and `source`: `internal`, `external`, `notification` or `restored`. `screen.shown` carries the `link` and `pattern`, so analytics gets the page type and its ids.
+`push`, `replace` and `tab` still work, making a link from the screen's pattern. Navigation goes one step at a time, so a link arriving from outside as a tap navigates can't undo it. Every open emits `link.opened`, with `link`, `pattern`, `params` and `source`: `internal`, `external`, `notification` or `restored`. `screen.shown` carries the `link` and `pattern`, so analytics gets the page type and its ids.
 
 Links from outside strip to the same form: `conjure://detail/42` and `https://example.com/detail/42` both open `detail/42`. Platforms hand them to `SystemLinks`, which keeps them until navigation is ready, so a cold start goes where the link says:
 - Android: `ConjureAndroid.attach(activity)` in `onCreate` and `ConjureAndroid.intent(intent)` in `onNewIntent`. The gallery's manifest takes `conjure://` and verified App Links for a placeholder host, which needs `https://<host>/.well-known/assetlinks.json`.
 - iOS: `ConjureIos.open(url)` from `onOpenURL` and `onContinueUserActivity`. The gallery declares the `conjure` scheme and universal links for a placeholder domain, which needs an `apple-app-site-association` file.
 - Desktop: a link given as an argument.
 
-A persisted `session` keeps links: at start they're resolved again against content as it is now, and entries that no longer resolve are dropped.
+A persisted `session` keeps links: at start they're resolved again against content as it is now, and entries that no longer resolve are dropped, as is a tab content no longer has, for the tab content starts with.
 
 - **Screens:** a screen is drawn as the component of its name, with its arguments and its `depth` as `item`.
 - **Presenting:** sheets and dialogs are drawn over the screen below them. A tap outside one goes back.
@@ -199,12 +199,13 @@ findViewById<ConjureView>(R.id.offer).apply { this.spellbook = spellbook; link =
 let offer = ConjureViewControllerKt.ConjureViewController(spellbook: spellbook, link: "offer/today")
 ```
 
+- **Guards:** a screen drawn by its link follows the link's guard, resolving it again when what the guard reads changes, so signing out of a guarded screen shows its `else` instead.
 - **Navigation:** give `spellbook.hostNavigation`. Every link content opens goes to its `open` first, to push the app's own screen, a native one or another Conjure screen, or to return false and let Conjure open it. Links no pattern matches go to `unmatched`, and going back past Conjure's own screens goes to `back`.
 - **The store:** `Spellbook` reads and writes through the functions it is given, so they can be the app's own store's.
 - **Analytics:** `Spellbook.analytics` sends tracked events wherever the app sends its own.
 - **Network:** `Network(client)` takes the app's own Ktor client, auth, logging, pinning and all.
 - **The theme:** the app's `MaterialTheme` is the theme called `host`, which content can name at `themes.current` or `extend`, so content can follow the app's brand and change only what it needs to. With no themes in content at all, it is used as it is.
-- **Nothing global:** each `Spellbook` is its own, so two parts of an app can draw from two stores. `SystemLinks` and `PushInbox` are only for apps that hand Conjure their deep links and notifications.
+- **Nothing global:** each `Spellbook` is its own, so two parts of an app can draw from two stores. `SystemLinks` and `PushInbox` are only for apps that hand Conjure their deep links and notifications, and one Spellbook at a time takes what they hold: the first drawn whose navigation is ready, until it goes, when the next takes over.
 
 ## Extending
 

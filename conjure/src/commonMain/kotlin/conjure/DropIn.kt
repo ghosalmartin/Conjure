@@ -11,6 +11,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
+import spellbook.reactive.Computed
 
 /*
  * Conjure in an app that already exists. An app need not be Conjure's from the top: any screen of it can draw a
@@ -48,17 +55,29 @@ public interface HostNavigation {
  * Draws the screen [link] resolves to, without a navigator: content's own `nav.links`, guards and all, with its
  * arguments. For an app that navigates itself: give [Spellbook.hostNavigation] for the links the screen opens.
  * Draws nothing until the link is resolved, and nothing if it never is.
+ *
+ * It follows the link's guard, as a navigator's screen would be guarded each time it is opened: when what the guards
+ * consulted compute to changes, or the patterns do, the link is resolved again, so signing out of a guarded screen
+ * shows its `else` in its place.
  */
 @Composable
 public fun ConjureScreen(link: String, modifier: Modifier = Modifier) {
     val spellbook = LocalSpellbook.current
     val resolved by produceState<Map<*, *>?>(null, spellbook, link) {
-        val found = spellbook.resolve(link)
-        value = found?.entry
-        if (found == null) {
-            spellbook.emit("link.unmatched", mapOf("link" to normalLink(link), "source" to LinkSource.HOST))
-            spellbook.hostNavigation?.unmatched(normalLink(link))
-        } else spellbook.emit("screen.shown", mapOf("screen" to found.entry["screen"], "link" to found.entry["link"], "pattern" to found.pattern, "source" to LinkSource.HOST))
+        var first = true
+        while (true) {
+            val consulted = mutableListOf<Consulted>()
+            val found = spellbook.resolve(link, consulted = consulted)
+            if (first || found?.entry != value) {
+                first = false
+                value = found?.entry
+                if (found == null) {
+                    spellbook.emit("link.unmatched", mapOf("link" to normalLink(link), "source" to LinkSource.HOST))
+                    spellbook.hostNavigation?.unmatched(normalLink(link))
+                } else spellbook.emit("screen.shown", mapOf("screen" to found.entry["screen"], "link" to found.entry["link"], "pattern" to found.pattern, "source" to LinkSource.HOST))
+            }
+            changeOf(spellbook, consulted)
+        }
     }
     val entry = resolved ?: return
     Box(modifier) {
@@ -66,6 +85,15 @@ public fun ConjureScreen(link: String, modifier: Modifier = Modifier) {
             Render(((entry["with"] as? Map<*, *>).orEmpty()) + ("type" to entry["screen"]))
         }
     }
+}
+
+/** Returns once the patterns, or what one of the guards [consulted] computes to, changes. */
+internal suspend fun changeOf(spellbook: Spellbook, consulted: List<Consulted>) {
+    val guards = consulted.map { guard ->
+        spellbook.reactive.stream(guard.condition, guard.item).filter { it !is Computed.Loading }
+            .map { (it as? Computed.Value)?.value }.distinctUntilChanged().drop(1)
+    }
+    merge(spellbook.stored(listOf("nav", "links")).distinctUntilChanged().drop(1), *guards.toTypedArray()).first()
 }
 
 /**

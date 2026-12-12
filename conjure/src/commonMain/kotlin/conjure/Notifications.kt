@@ -2,6 +2,8 @@ package conjure
 
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
@@ -89,7 +91,8 @@ public fun interface PushProvider {
 
 /**
  * Where push providers and the platform's notifications hand over what happens, from any thread and before anything is
- * ready: it is kept until [SpellbookProvider] is drawn and navigation is ready, then emitted in turn.
+ * ready: it is kept until [SpellbookProvider] is drawn and navigation is ready, then emitted in turn. As with
+ * [LinkInbox], one Spellbook at a time takes what arrives: the first ready, until it stops.
  */
 public object PushInbox {
     private sealed interface Delivery
@@ -98,6 +101,7 @@ public object PushInbox {
     private class Opened(val payload: Map<String, Any?>) : Delivery
 
     private val waiting = Channel<Delivery>(Channel.UNLIMITED)
+    private val draining = Mutex()
 
     /** The device's token from [provider], such as "apns" or "fcm". */
     public fun token(token: String, provider: String) { waiting.trySend(Token(token, provider)) }
@@ -110,10 +114,12 @@ public object PushInbox {
 
     internal suspend fun drainInto(spellbook: Spellbook) {
         spellbook.stored(TAB).first { it != null }
-        for (delivery in waiting) when (delivery) {
-            is Token -> spellbook.pushToken(delivery.token, delivery.provider)
-            is Received -> spellbook.notificationReceived(delivery.payload)
-            is Opened -> spellbook.notificationOpened(delivery.payload)
+        draining.withLock {
+            for (delivery in waiting) when (delivery) {
+                is Token -> spellbook.pushToken(delivery.token, delivery.provider)
+                is Received -> spellbook.notificationReceived(delivery.payload)
+                is Opened -> spellbook.notificationOpened(delivery.payload)
+            }
         }
     }
 }

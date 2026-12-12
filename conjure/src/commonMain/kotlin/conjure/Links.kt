@@ -2,6 +2,8 @@ package conjure
 
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import spellbook.reactive.Computed
 import spellbook.reactive.Route
 
@@ -31,8 +33,9 @@ import spellbook.reactive.Route
  *   the same way, is opened instead, so a screen can require signing in.
  *
  * A link no pattern matches is still `tab/<name>`, a tab, or `<screen>?query`, the screen of that name if there is a
- * template for it. Otherwise it is unmatched: `link.unmatched` is emitted, and the screen `nav.notFound` names, if
- * any, is pushed, with the `link` as an argument.
+ * template for it and no pattern names it: a screen a pattern names is reached only through that pattern, and its
+ * guard, from inside the app or out. Otherwise it is unmatched: `link.unmatched` is emitted, and the screen
+ * `nav.notFound` names, if any, is pushed, with the `link` as an argument.
  *
  * Steps:
  *
@@ -54,6 +57,9 @@ import spellbook.reactive.Route
  *
  * Every open emits `link.opened` with `link`, `pattern`, `params` and `source`: "internal" for content's own,
  * "external" for links from outside, "notification", or "restored". Every step emits `navigate`, as before.
+ *
+ * Navigation is one step at a time: each reads the stacks, resolves its link and writes them back holding
+ * [Spellbook.navigation], so a link from outside arriving as a tap navigates can't undo it, nor be undone.
  */
 
 internal val STACKS: Route = listOf("session", "stacks")
@@ -72,8 +78,11 @@ public object LinkSource {
 /** [link] as a path and query: the scheme and, for http and https, the host taken off. */
 public fun normalLink(link: String): String {
     val trimmed = link.trim()
-    val scheme = trimmed.substringBefore("://", "")
-    val rest = if (scheme.isEmpty()) trimmed else trimmed.substringAfter("://")
+    // A scheme comes before any path or query: `web?url=https://a.com/b` has none, only a URL in its query.
+    val separator = trimmed.indexOf("://")
+    val stop = trimmed.indexOfFirst { it == '/' || it == '?' }
+    val scheme = if (separator > 0 && separator <= stop) trimmed.substring(0, separator) else ""
+    val rest = if (scheme.isEmpty()) trimmed else trimmed.substring(separator + 3)
     val path = if (scheme == "http" || scheme == "https") rest.substringAfter('/', "") else rest
     return path.trimStart('/').let { p -> if ('?' in p) p.substringBefore('?').trimEnd('/') + "?" + p.substringAfter('?') else p.trimEnd('/') }
 }
@@ -119,21 +128,36 @@ internal class Resolved(
     val under: List<String>,
 )
 
-/** Resolves [link] against `nav.links`, guards and all, with [extra] arguments added; null if nothing matches. */
-internal suspend fun Spellbook.resolve(link: String, extra: Map<*, *> = emptyMap<String, Any?>(), depth: Int = 0): Resolved? {
+/** A guard's condition and the `item` it was computed with, as [resolve] consulted it. */
+internal class Consulted(val condition: Any?, val item: Any?)
+
+/**
+ * Resolves [link] against `nav.links`, guards and all, with [extra] arguments added; null if nothing matches. A screen
+ * that a pattern names isn't resolved from `<screen>?query` unless [trusted], as for an entry Conjure itself kept.
+ * Each guard consulted is added to [consulted], if given, for what follows the guard to watch.
+ */
+internal suspend fun Spellbook.resolve(
+    link: String,
+    extra: Map<*, *> = emptyMap<String, Any?>(),
+    depth: Int = 0,
+    trusted: Boolean = false,
+    consulted: MutableList<Consulted>? = null,
+): Resolved? {
     if (depth > MAX_REDIRECTS) return null
     val normal = normalLink(link)
     val (parts, query) = parseLink(normal)
-    for (spec in patterns()) {
+    val patterns = patterns()
+    for (spec in patterns) {
         val path = spec["path"]?.toString() ?: continue
         val captured = match(path, parts) ?: continue
         val params: Map<String, Any?> = query + captured + extra.mapKeys { it.key.toString() }
         val guard = spec["guard"] as? Map<*, *>
         if (guard != null) {
             val item = params + ("link" to normal)
+            consulted?.add(Consulted(guard["if"], item))
             if (evaluate(guard["if"], item) != true) {
                 val elsewhere = evaluate(guard["else"], item)?.toString() ?: return null
-                return resolve(fill(elsewhere, params) ?: elsewhere, emptyMap<String, Any?>(), depth + 1)
+                return resolve(fill(elsewhere, params) ?: elsewhere, emptyMap<String, Any?>(), depth + 1, trusted, consulted)
             }
         }
         val isTab = spec["tab"] == true
@@ -143,7 +167,8 @@ internal suspend fun Spellbook.resolve(link: String, extra: Map<*, *> = emptyMap
         return Resolved(entry, path, params, if (isTab) screen else spec["tab"] as? String, isTab, under)
     }
     if (parts.size == 2 && parts[0] == "tab") return Resolved(entry(normal, null, parts[1], query, null, null), null, query, parts[1], true, emptyList())
-    if (parts.size == 1 && hasTemplate(parts[0])) {
+    // A screen a pattern names goes through the pattern, so its guard can't be stepped round with `detail?id=42`.
+    if (parts.size == 1 && hasTemplate(parts[0]) && (trusted || patterns.none { it["screen"]?.toString() == parts[0] })) {
         val params = query + extra.mapKeys { it.key.toString() }
         return Resolved(entry(normal, null, parts[0], params, null, null), null, params, null, false, emptyList())
     }
@@ -159,27 +184,35 @@ private fun entry(link: String, pattern: String?, screen: String, with: Map<Stri
     transition?.let { put("transition", it) }
 }
 
+/** The events a navigation step emits, emitted once it has let go of [Spellbook.navigation], for their rules to navigate too. */
+private typealias Said = List<Pair<String, Map<String, Any?>>>
+
 /**
  * Opens [link]: resolves it and puts what it resolves to on the stack, as the step `{"open": link}` does, with the
  * step's `replace`, `root`, `present`, `transition` and `with` in [options]. [source] says where it came from.
  */
 public suspend fun Spellbook.open(link: String, source: String = LinkSource.INTERNAL, options: Map<*, *> = emptyMap<String, Any?>()) {
+    val said = navigation.withLock { opening(link, source, options) }
+    for ((event, properties) in said) emit(event, properties)
+}
+
+/** [open], holding [Spellbook.navigation]: what it does, and the events to emit after. */
+private suspend fun Spellbook.opening(link: String, source: String, options: Map<*, *>): Said {
     val before = read(SCREEN)
     // The app around Conjure, if there is one, has first say; see HostNavigation.
     val host = hostNavigation
     if (host != null && host.open(normalLink(link), options.mapKeys { it.key.toString() } - "open")) {
-        emit("link.opened", mapOf("link" to normalLink(link), "source" to source, "host" to true))
-        return
+        return listOf("link.opened" to mapOf("link" to normalLink(link), "source" to source, "host" to true))
     }
     val resolved = resolve(link, options["with"] as? Map<*, *> ?: emptyMap<String, Any?>())
     if (resolved == null) {
-        emit("link.unmatched", mapOf("link" to normalLink(link), "source" to source))
-        if (host?.unmatched(normalLink(link)) == true) return
-        val notFound = read(listOf("nav", "notFound"))?.toString() ?: return
+        val unmatched = listOf("link.unmatched" to mapOf<String, Any?>("link" to normalLink(link), "source" to source))
+        if (host?.unmatched(normalLink(link)) == true) return unmatched
+        val notFound = read(listOf("nav", "notFound"))?.toString() ?: return unmatched
         val state = state()
         state.stacks[state.tab] = state.stack() + mapOf("link" to notFound, "screen" to notFound, "with" to mapOf("link" to normalLink(link)))
         commit(state)
-        return
+        return unmatched
     }
     val state = state()
     if (resolved.isTab) {
@@ -205,8 +238,10 @@ public suspend fun Spellbook.open(link: String, source: String = LinkSource.INTE
         state.stacks[state.tab] = stack + entry
     }
     commit(state)
-    emit("link.opened", mapOf("link" to resolved.entry["link"], "pattern" to resolved.pattern, "params" to resolved.params, "source" to source))
-    emit("navigate", mapOf("step" to "open", "screen" to read(SCREEN), "from" to before))
+    return listOf(
+        "link.opened" to mapOf("link" to resolved.entry["link"], "pattern" to resolved.pattern, "params" to resolved.params, "source" to source),
+        "navigate" to mapOf("step" to "open", "screen" to read(SCREEN), "from" to before),
+    )
 }
 
 /** Performs one navigation step, if [step] is one; false if it isn't. */
@@ -216,17 +251,23 @@ internal suspend fun Spellbook.navigate(step: Map<*, *>): Boolean {
         return true
     }
     val kind = NAVIGATION_STEPS.firstOrNull { it in step } ?: return false
+    val said = navigation.withLock { stepping(kind, step) } ?: return false
+    for ((event, properties) in said) emit(event, properties)
+    return true
+}
+
+/** A step other than `open`, holding [Spellbook.navigation]: the events to emit after, or null if it isn't one. */
+private suspend fun Spellbook.stepping(kind: String, step: Map<*, *>): Said? {
     val before = read(SCREEN)
     val state = state()
     val stack = state.stack()
     // With nothing of Conjure's own to go back from, going back is the app's.
     if ((kind == "back" || kind == "dismiss") && stack.isEmpty() && hostNavigation?.back() == true) {
-        emit("navigate", mapOf("step" to kind, "screen" to before, "from" to before, "host" to true))
-        return true
+        return listOf("navigate" to mapOf("step" to kind, "screen" to before, "from" to before, "host" to true))
     }
     when (kind) {
         "push", "replace" -> {
-            val screen = step[kind]?.toString() ?: return false
+            val screen = step[kind]?.toString() ?: return null
             val with = (step["with"] as? Map<*, *>).orEmpty().mapKeys { it.key.toString() }
             val (link, pattern) = linkFor(screen, with)
             val entry = entry(link, pattern, screen, with, step["present"], step["transition"])
@@ -245,38 +286,56 @@ internal suspend fun Spellbook.navigate(step: Map<*, *>): Boolean {
         "root" -> state.stacks[state.tab] = emptyList()
         "tab" -> {
             // Switching tab used to clear the stack; the tab's own stack is kept now, as `open "tab/…"` keeps it.
-            val tab = step["tab"]?.toString() ?: return false
+            val tab = step["tab"]?.toString() ?: return null
             if (tab == state.tab) state.stacks[tab] = emptyList() else state.tab = tab
         }
     }
     commit(state)
-    emit("navigate", mapOf("step" to kind, "screen" to read(SCREEN), "from" to before))
-    return true
+    return listOf("navigate" to mapOf("step" to kind, "screen" to read(SCREEN), "from" to before))
 }
 
 internal val NAVIGATION_STEPS = listOf("open", "push", "replace", "back", "dismiss", "popTo", "root", "tab")
 
 /**
  * Resolves the links kept in `session.stacks` again, as at start after `session` is restored, so content that has
- * changed since still works: entries whose links no longer resolve are dropped. A `session.stack` kept from before
- * there were stacks becomes the current tab's.
+ * changed since still works: entries whose links no longer resolve are dropped, and so are tabs content no longer
+ * has, for [fallback], the tab content started with, or else the first tab its patterns name. A `session.stack` kept
+ * from before there were stacks becomes the current tab's.
  */
-public suspend fun Spellbook.restoreNavigation() {
+public suspend fun Spellbook.restoreNavigation(fallback: String? = null): Unit = navigation.withLock {
     val state = state()
     if (state.stacks.isEmpty()) {
         val old = typed(read(STACK))
         if (old.isNotEmpty()) state.stacks[state.tab] = old
     }
+    val patterns = patterns()
+    if (!hasTab(state.tab, patterns)) {
+        val instead = (listOfNotNull(fallback) + firstTabs(patterns)).firstOrNull { it != state.tab && hasTab(it, patterns) }
+        if (instead != null) state.tab = instead
+    }
+    for (tab in state.stacks.keys.toList()) if (tab != state.tab && !hasTab(tab, patterns)) state.stacks.remove(tab)
     for ((tab, entries) in state.stacks.toMap()) {
         state.stacks[tab] = entries.mapNotNull { kept ->
             val link = kept["link"]?.toString()
             if (link == null) return@mapNotNull kept.takeIf { hasTemplate(kept["screen"]?.toString() ?: return@mapNotNull null) }
-            val r = resolve(link, (kept["with"] as? Map<*, *>).orEmpty()) ?: return@mapNotNull null
+            // An entry pushed by content, without a pattern, was Conjure's own, so its screen is resolved as it was.
+            val r = resolve(link, (kept["with"] as? Map<*, *>).orEmpty(), trusted = kept["pattern"] == null) ?: return@mapNotNull null
             if (r.isTab) return@mapNotNull null
             r.entry + kept.filterKeys { it == "present" || it == "transition" }.mapKeys { it.key.toString() }
         }
     }
     commit(state)
+}
+
+/** Whether content still has the tab [name]: a template for its screen, or a pattern that names it. */
+private suspend fun Spellbook.hasTab(name: String, patterns: List<Map<*, *>>): Boolean =
+    name.isNotEmpty() && (hasTemplate(name) || patterns.any { p ->
+        p["tab"] == name || (p["tab"] == true && p["screen"] == name) || p["path"] == "tab/$name"
+    })
+
+/** The tabs [patterns] name, in order. */
+private fun firstTabs(patterns: List<Map<*, *>>): List<String> = patterns.mapNotNull { p ->
+    (p["tab"] as? String) ?: (if (p["tab"] == true) p["screen"]?.toString() else null)
 }
 
 /** The tab and every tab's stack, to change and [commit]. */
@@ -378,19 +437,27 @@ private const val MAX_REDIRECTS = 4
  * Links waiting to be opened, from outside the app: a system deep link, a tapped notification, a launch argument. They
  * are kept until [SpellbookProvider] is drawn and navigation is ready, then each is opened in turn, so a link that
  * started the app, cold, goes where it says once there is somewhere to go.
+ *
+ * Each link is opened by one Spellbook: of those draining an inbox, the first whose navigation was ready, until it
+ * stops, when the next takes over. So an app with a second Spellbook, in a drop-in screen, say, doesn't have its links
+ * shared out between them.
  */
 public class LinkInbox {
     private val waiting = Channel<Pair<String, String>>(Channel.UNLIMITED)
+    private val draining = Mutex()
 
     /** Queues [link] to be opened, saying it came from [source]. Safe to call from any thread, before anything is ready. */
     public fun deliver(link: String, source: String = LinkSource.EXTERNAL) {
         waiting.trySend(link to source)
     }
 
-    /** Opens every link delivered, now and from now on, once `session.tab` says navigation is ready; until cancelled. */
+    /**
+     * Opens every link delivered, now and from now on, once `session.tab` says navigation is ready, and no other
+     * Spellbook is draining this inbox; until cancelled.
+     */
     public suspend fun drainInto(spellbook: Spellbook) {
         spellbook.stored(TAB).first { it != null }
-        for ((link, source) in waiting) spellbook.open(link, source)
+        draining.withLock { for ((link, source) in waiting) spellbook.open(link, source) }
     }
 }
 

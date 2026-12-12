@@ -67,10 +67,12 @@ public class Persistence(
      */
     public suspend fun restore() {
         val (disk, inMemory) = places(spellbook.stored(listOf("persist")).first())
+        // The tab content starts with, to go back to if the one kept is no longer there.
+        val startingTab = spellbook.stored(TAB).first()?.toString()
         val kept = read(storage).filterKeys { it in disk } + (memory?.let { m -> read(m).filterKeys { it in inMemory } } ?: emptyMap())
         for ((path, value) in kept) spellbook.set(route(path), value)
         // Navigation is kept as links, resolved again against content as it is now.
-        if (kept.keys.any { it == "session" || it.startsWith("session.") }) spellbook.restoreNavigation()
+        if (kept.keys.any { it == "session" || it.startsWith("session.") }) spellbook.restoreNavigation(startingTab)
     }
 
     /** Saves the routes at `persist` whenever they, or the list, change, until [scope] ends. */
