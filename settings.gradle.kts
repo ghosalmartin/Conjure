@@ -27,5 +27,7 @@ if (file("../Spellbook/settings.gradle.kts").exists()) includeBuild("../Spellboo
 
 // The framework.
 include(":conjure")
+// Optional: remote notifications through Firebase Cloud Messaging, for Android apps that want it.
+include(":conjure-push-fcm")
 // A gallery of everything Conjure draws, for Android, iOS and desktop, made entirely of content in gallery/content.
 include(":gallery:shared", ":gallery:desktopApp", ":gallery:androidApp")
