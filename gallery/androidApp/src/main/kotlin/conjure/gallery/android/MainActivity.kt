@@ -13,6 +13,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import conjure.gallery.DebugPushes
 import conjure.ConjureAndroid
+import conjure.installPayments
 import conjure.gallery.GalleryApp
 import java.io.File
 
@@ -39,6 +40,8 @@ class MainActivity : ComponentActivity() {
         // Where the gallery keeps what content asks to persist, the notification permission, and the link that started
         // it, if a link or a notification did.
         ConjureAndroid.attach(this)
+        // Google Pay, in its TEST environment: real cards are shown, and nothing is charged.
+        installPayments(this)
         val debug = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
         if (debug) {
             val filter = IntentFilter("conjure.gallery.PUSH")

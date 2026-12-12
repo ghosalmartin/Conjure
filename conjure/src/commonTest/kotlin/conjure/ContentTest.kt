@@ -61,6 +61,20 @@ class ContentTest {
     }
 
     @Test
+    fun `values with a type of their own and actions are not taken for components`() {
+        val content = mapOf("ux.common.card" to mapOf(Compute.RETURNS to mapOf("object" to mapOf(
+            "type" to "column",
+            "swap" to mapOf("type" to "slide"),
+            "gradient" to mapOf("type" to "radial", "colors" to listOf("a", "b")),
+            "onTap" to mapOf("pay" to mapOf("items" to listOf(mapOf("label" to "Tea", "type" to "final")))),
+            "children" to listOf(mapOf("type" to "text", "enter" to mapOf("type" to "fade"))),
+        ))))
+        assertEquals(emptyList(), validator.check(content))
+        val wrong = mapOf("ux.common.card" to mapOf("type" to "column", "children" to listOf(mapOf("type" to "nothing"))))
+        assertEquals(1, validator.check(wrong).size, "components are still checked where they can be")
+    }
+
+    @Test
     fun `the validator accepts good content and says where bad content is wrong`() {
         val good = mapOf("ux.common.card" to mapOf(Compute.RETURNS to mapOf("object" to mapOf(
             "type" to "column",

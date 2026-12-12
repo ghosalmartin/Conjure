@@ -3,6 +3,8 @@
     <!-- For images, video and audio from the network. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <application android:label="Conjure" android:theme="@android:style/Theme.Material.NoActionBar">
+        <!-- For Google Pay. -->
+        <meta-data android:name="com.google.android.gms.wallet.api.enabled" android:value="true" />
         <!-- singleTop, so a link or notification tapped while the app runs comes to onNewIntent rather than a second activity. -->
         <activity android:name=".android.MainActivity" android:exported="true" android:launchMode="singleTop">
             <intent-filter>

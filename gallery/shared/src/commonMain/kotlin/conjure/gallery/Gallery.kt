@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import conjure.Back
 import conjure.Network
+import conjure.Payments
 import conjure.emit
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.delay
@@ -60,7 +61,7 @@ object DebugPushes {
  * at `persist` put back from the last run, navigation and all, and kept from now on. [configure] adds what a platform
  * brings, such as its push provider.
  */
-suspend fun startGallery(scope: CoroutineScope, storage: Storage? = fileStorage("gallery.json"), device: Map<String, Any?> = emptyMap(), configure: (Spellbook) -> Unit = {}): Spellbook {
+suspend fun startGallery(scope: CoroutineScope, storage: Storage? = fileStorage("gallery.json"), device: Map<String, Any?> = emptyMap(), configure: (Spellbook) -> Unit = {}, payments: Payments? = null): Spellbook {
     val store = Store(Dispatchers.Default)
     store.set(Route("session"), mapOf("tab" to "type", "screen" to "type", "stack" to emptyList<String>()))
     val source = Source { route -> flow { emitAll(store.stream(Route(*route.toTypedArray()))) } }
@@ -100,6 +101,8 @@ suspend fun startGallery(scope: CoroutineScope, storage: Storage? = fileStorage(
         writeAll = { updates -> store.batch(updates.map { (route, value) -> Route(*route.toTypedArray()) to value }) },
     )
     spellbook.device = device
+    // The platform's payments unless the app gives others, such as FakePayments for a demo.
+    if (payments != null) spellbook.payments = payments
     emitting = spellbook
     configure(spellbook)
     // The content built into the app, trusted as it is, so not checked; content from elsewhere would be layered over it.
@@ -120,15 +123,15 @@ const val APP_VERSION = "0.1.0"
 /**
  * The whole app: it draws the component `app`, as content defines it for [platform]. It knows no screen, colour, type
  * style, shape or action. [debug] turns on the inspector, the performance overlay and pushes. [back] is given the way
- * to go back, for the platform to connect to its own back gesture, button or key.
+ * to go back, for the platform to connect to its own back gesture, button or key. [payments] replaces the platform's.
  */
 @Composable
-fun GalleryApp(platform: String, debug: Boolean, device: Map<String, Any?> = emptyMap(), configure: (Spellbook) -> Unit = {}, back: @Composable (Back) -> Unit = {}) {
+fun GalleryApp(platform: String, debug: Boolean, device: Map<String, Any?> = emptyMap(), configure: (Spellbook) -> Unit = {}, payments: Payments? = null, back: @Composable (Back) -> Unit = {}) {
     MaterialTheme(colorScheme = darkColorScheme()) {
         // The computing runs off the main thread, for as long as the app is showing.
         val work = remember { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
         DisposableEffect(work) { onDispose { work.cancel() } }
-        val spellbook by produceState<Spellbook?>(null, work) { value = startGallery(work, device = device, configure = configure) }
+        val spellbook by produceState<Spellbook?>(null, work) { value = startGallery(work, device = device, configure = configure, payments = payments) }
         when (val ready = spellbook) {
             null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             else -> {

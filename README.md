@@ -478,10 +478,10 @@ All of them take:
 - events: the live log of everything tracked, newest first;
 - network: a request, a remote route and an echoing WebSocket;
 - forms: a sign-up form checked by rules in content, inputs bound anywhere, focus steps, and what the device says;
-- the platform: share, copy, open a URL, links from outside, guards, notifications, and live readouts of `device`, `app.state` and the content in use.
-
+- the platform: share, copy, open a URL, links from outside, guards, notifications, and live readouts of `device`, `app.state` and the content in use;
 - motion: values that spring, interaction states, entrances and exits, swaps, loops, a timeline, gestures, Lottie, a
-  shared element to a detail screen, a collapsing header, swipe to remove, pull to refresh and paging.
+  shared element to a detail screen, a collapsing header, swipe to remove, pull to refresh and paging;
+- payments: what the device can pay with, a pay button for a £12.99 order, and how it ended.
 
 A screen's name mustn't be a primitive's: a screen called `canvas` would be drawn as an empty canvas.
 

@@ -18,14 +18,21 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: conjure.gallery
             CFBundleURLSchemes: [conjure]
+        # The Apple Pay merchant id for payments whose content names none.
+        ApplePayMerchantIdentifier: merchant.conjure.gallery
     # Universal links for a placeholder domain: replace it with yours, and serve
     # https://<domain>/.well-known/apple-app-site-association listing this app's ID and the paths it opens.
     # Remote notifications also need the aps-environment entitlement, which needs a provisioning profile that allows it.
+    # Apple Pay needs the In-App Payments capability with a merchant id. merchant.conjure.gallery is a placeholder: the
+    # simulator shows the sheet with its test cards anyway, but a device needs a merchant id registered to your team
+    # in an Apple developer account, with this replaced by it and DEVELOPMENT_TEAM set.
     entitlements:
       path: iosApp/ConjureGallery.entitlements
       properties:
         com.apple.developer.associated-domains:
           - applinks:conjure.example.com
+        com.apple.developer.in-app-payments:
+          - merchant.conjure.gallery
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: conjure.gallery

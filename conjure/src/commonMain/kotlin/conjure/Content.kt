@@ -185,7 +185,7 @@ public class ContentValidator(private val vocabulary: Map<String, Keyword>, priv
                     (value["type"] as? String)?.let { if (it !in types) problems += "$path: no component \"$it\", neither a primitive nor a template" }
                     (value["each"] as? String)?.let { if (it !in types) problems += "$path.each: no component \"$it\", neither a primitive nor a template" }
                 }
-                for ((k, v) in value) walk(v, "$path.$k", components && k.toString() !in NOT_COMPONENTS, problems)
+                for ((k, v) in value) walk(v, "$path.$k", components && holdsComponents(k), problems)
             }
         }
     }
@@ -228,7 +228,7 @@ public class ContentValidator(private val vocabulary: Map<String, Keyword>, priv
             is Shape.MapOf -> {
                 if (value !is Map<*, *>) return wrong("a map")
                 // An `object`'s fields are a component's values when it makes one, so the same keys hold none.
-                for ((k, v) in value) shape(shape.element, v, "$path.$k", components && k.toString() !in NOT_COMPONENTS, problems, shape.computed)
+                for ((k, v) in value) shape(shape.element, v, "$path.$k", components && holdsComponents(k), problems, shape.computed)
             }
             is Shape.Fields -> {
                 if (value !is Map<*, *>) return wrong("a map")
@@ -248,6 +248,12 @@ public class ContentValidator(private val vocabulary: Map<String, Keyword>, priv
     }
 
     private fun short(value: Any?): String = value?.pretty()?.replace(Regex("\\s+"), " ")?.let { if (it.length > 60) it.take(57) + "..." else it } ?: "null"
+
+    /** Whether a component's value at [key] may hold components: not its actions, `onTap` and the like, nor [NOT_COMPONENTS]. */
+    private fun holdsComponents(key: Any?): Boolean {
+        val k = key.toString()
+        return k !in NOT_COMPONENTS && !(k.length > 2 && k.startsWith("on") && k[2].isUpperCase())
+    }
 
     private companion object {
         /** Values of components that hold no components, though their maps may have a `type`: shapes, transitions... */

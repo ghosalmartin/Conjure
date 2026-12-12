@@ -1,0 +1,405 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "screen",
+      "depth": {
+        "{returns}": {
+          "item": [
+            "depth"
+          ]
+        },
+        "default": 0
+      },
+      "title": "Payments",
+      "subtitle": "Google Pay and Apple Pay as data: a pay step authorises on the device, writes its status to the store and performs an action with the token, for a server to charge.",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "Available here",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "type": "text",
+                          "style": "bodySmall",
+                          "color": "muted",
+                          "text": "payments.available, checked at start, so content shows the right button."
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "style": "body",
+                              "text": {
+                                "{returns}": {
+                                  "list": [
+                                    "Google Pay: ",
+                                    {
+                                      "{returns}": {
+                                        "either": [
+                                          {
+                                            "condition": {
+                                              "{returns}": {
+                                                "from": [
+                                                  "payments",
+                                                  "available",
+                                                  "googlePay"
+                                                ]
+                                              },
+                                              "default": false
+                                            },
+                                            "value": "yes"
+                                          },
+                                          {
+                                            "value": "no"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "style": "body",
+                              "text": {
+                                "{returns}": {
+                                  "list": [
+                                    "Apple Pay: ",
+                                    {
+                                      "{returns}": {
+                                        "either": [
+                                          {
+                                            "condition": {
+                                              "{returns}": {
+                                                "from": [
+                                                  "payments",
+                                                  "available",
+                                                  "applePay"
+                                                ]
+                                              },
+                                              "default": false
+                                            },
+                                            "value": "yes"
+                                          },
+                                          {
+                                            "value": "no"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "A £12.99 order",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "type": "text",
+                          "style": "bodySmall",
+                          "color": "muted",
+                          "text": "One poster, paid with the platform's own sheet in its TEST environment: Google Pay's example gateway, Apple Pay's simulator cards. On desktop the step fails, unless the app gives FakePayments."
+                        },
+                        {
+                          "type": "payButton",
+                          "kind": "buy",
+                          "style": "dark",
+                          "corners": 12,
+                          "onTap": {
+                            "pay": {
+                              "id": "gallery-order",
+                              "total": {
+                                "amount": 12.99,
+                                "currency": "GBP",
+                                "label": "Conjure Gallery"
+                              },
+                              "items": [
+                                {
+                                  "label": "Poster, A2",
+                                  "amount": 12.99,
+                                  "type": "final"
+                                }
+                              ],
+                              "country": "GB",
+                              "merchant": {
+                                "name": "Conjure Gallery"
+                              },
+                              "networks": [
+                                "visa",
+                                "mastercard",
+                                "amex"
+                              ],
+                              "contact": {
+                                "email": true
+                              },
+                              "gateway": {
+                                "name": "example",
+                                "merchant": "exampleGatewayMerchantId"
+                              },
+                              "onSuccess": {
+                                "do": [
+                                  {
+                                    "set": "session.payment",
+                                    "to": {
+                                      "outcome": "Authorised",
+                                      "method": {
+                                        "{returns}": {
+                                          "item": [
+                                            "method"
+                                          ]
+                                        }
+                                      },
+                                      "network": {
+                                        "{returns}": {
+                                          "item": [
+                                            "network"
+                                          ]
+                                        }
+                                      },
+                                      "amount": {
+                                        "{returns}": {
+                                          "item": [
+                                            "amount"
+                                          ]
+                                        }
+                                      },
+                                      "currency": {
+                                        "{returns}": {
+                                          "item": [
+                                            "currency"
+                                          ]
+                                        }
+                                      },
+                                      "note": "A real app posts the token to its server here, with an http request, to charge it."
+                                    }
+                                  }
+                                ]
+                              },
+                              "onCancel": {
+                                "set": "session.payment",
+                                "to": {
+                                  "outcome": "Cancelled"
+                                }
+                              },
+                              "onFailure": {
+                                "set": "session.payment",
+                                "to": {
+                                  "outcome": "Failed",
+                                  "error": {
+                                    "{returns}": {
+                                      "item": [
+                                        "error"
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "What happened",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "style": "body",
+                              "text": {
+                                "{returns}": {
+                                  "list": [
+                                    "Status: ",
+                                    {
+                                      "{returns}": {
+                                        "from": [
+                                          "payments",
+                                          "gallery-order",
+                                          "status"
+                                        ]
+                                      },
+                                      "default": "not started"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "style": "title",
+                              "text": {
+                                "{returns}": {
+                                  "list": [
+                                    "Outcome: ",
+                                    {
+                                      "{returns}": {
+                                        "from": [
+                                          "session",
+                                          "payment",
+                                          "outcome"
+                                        ]
+                                      },
+                                      "default": "—"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "style": "code",
+                              "text": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "{returns}": {
+                                        "from": [
+                                          "session",
+                                          "payment",
+                                          "method"
+                                        ]
+                                      },
+                                      "default": ""
+                                    },
+                                    " ",
+                                    {
+                                      "{returns}": {
+                                        "from": [
+                                          "session",
+                                          "payment",
+                                          "network"
+                                        ]
+                                      },
+                                      "default": ""
+                                    },
+                                    " ",
+                                    {
+                                      "{returns}": {
+                                        "from": [
+                                          "session",
+                                          "payment",
+                                          "currency"
+                                        ]
+                                      },
+                                      "default": ""
+                                    },
+                                    " ",
+                                    {
+                                      "{returns}": {
+                                        "from": [
+                                          "session",
+                                          "payment",
+                                          "amount"
+                                        ]
+                                      },
+                                      "default": ""
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "style": "body",
+                              "text": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "{returns}": {
+                                        "from": [
+                                          "session",
+                                          "payment",
+                                          "error"
+                                        ]
+                                      },
+                                      "default": ""
+                                    }
+                                  ]
+                                }
+                              },
+                              "color": "danger"
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "style": "bodySmall",
+                              "text": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "{returns}": {
+                                        "from": [
+                                          "session",
+                                          "payment",
+                                          "note"
+                                        ]
+                                      },
+                                      "default": ""
+                                    }
+                                  ]
+                                }
+                              },
+                              "color": "muted"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
