@@ -1,0 +1,69 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "column",
+      "fill": "width",
+      "padding": {
+        "horizontal": "gutter"
+      },
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "{returns}": {
+                "object": {
+                  "type": "card",
+                  "title": {
+                    "{returns}": {
+                      "item": [
+                        "title"
+                      ]
+                    }
+                  },
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "text": {
+                                "{returns}": {
+                                  "item": [
+                                    "caption"
+                                  ]
+                                }
+                              },
+                              "style": "bodySmall"
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "column",
+                              "spacing": "m",
+                              "fill": "width",
+                              "children": {
+                                "{returns}": {
+                                  "item": [
+                                    "children"
+                                  ]
+                                },
+                                "default": []
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "column",
+      "fill": true,
+      "background": "ink",
+      "spacing": "xl",
+      "padding": {
+        "horizontal": "gutter",
+        "top": "l"
+      },
+      "children": [
+        {
+          "type": "text",
+          "text": "‹ Back",
+          "style": "label",
+          "color": "accent",
+          "onTap": {
+            "do": [
+              {
+                "back": true
+              }
+            ]
+          }
+        },
+        {
+          "type": "box",
+          "fill": "width",
+          "height": 280,
+          "shape": "large",
+          "gradient": "glow",
+          "shared": "orb"
+        },
+        {
+          "type": "text",
+          "text": "Open the orb",
+          "style": "headline",
+          "shared": "orbTitle"
+        },
+        {
+          "type": "text",
+          "text": "The orb and its title came from the motion screen, and go back there with you.",
+          "style": "body",
+          "color": "muted",
+          "enter": {
+            "base": "rise",
+            "delay": 200
+          }
+        }
+      ]
+    }
+  }
+}

@@ -227,7 +227,8 @@ public class ContentValidator(private val vocabulary: Map<String, Keyword>, priv
             }
             is Shape.MapOf -> {
                 if (value !is Map<*, *>) return wrong("a map")
-                for ((k, v) in value) shape(shape.element, v, "$path.$k", components, problems, shape.computed)
+                // An `object`'s fields are a component's values when it makes one, so the same keys hold none.
+                for ((k, v) in value) shape(shape.element, v, "$path.$k", components && k.toString() !in NOT_COMPONENTS, problems, shape.computed)
             }
             is Shape.Fields -> {
                 if (value !is Map<*, *>) return wrong("a map")
@@ -250,6 +251,10 @@ public class ContentValidator(private val vocabulary: Map<String, Keyword>, priv
 
     private companion object {
         /** Values of components that hold no components, though their maps may have a `type`: shapes, transitions... */
-        val NOT_COMPONENTS = setOf("shape", "transition", "gradient", "fill", "stroke", "draw", "border", "shadow", "analytics", "with", "style")
+        // Values that are maps with a `type` of their own, a kind of swap or gradient, say, rather than a component.
+        val NOT_COMPONENTS = setOf(
+            "shape", "transition", "gradient", "fill", "stroke", "draw", "border", "shadow", "analytics", "with", "style",
+            "swap", "enter", "exit", "loop", "timeline", "animate", "onScroll", "draggable", "a11y", "options",
+        )
     }
 }

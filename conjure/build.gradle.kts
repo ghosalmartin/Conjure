@@ -57,3 +57,6 @@ kotlin {
         }
     }
 }
+
+// The gallery's content is checked by a JVM test, so changing it runs the test again.
+tasks.named<Test>("jvmTest") { inputs.dir(rootProject.file("gallery/content")).withPropertyName("galleryContent") }

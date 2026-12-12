@@ -1,0 +1,2370 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "column",
+      "fill": true,
+      "background": "ink",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "{returns}": {
+                "object": {
+                  "type": "column",
+                  "fill": "width",
+                  "shape": "none",
+                  "animate": "snappy",
+                  "height": {
+                    "{returns}": {
+                      "either": [
+                        {
+                          "condition": {
+                            "{returns}": {
+                              "comparison": {
+                                "equal": {
+                                  "first_operand": {
+                                    "{returns}": {
+                                      "from": [
+                                        "motion",
+                                        "scroll",
+                                        "atTop"
+                                      ]
+                                    },
+                                    "default": true
+                                  },
+                                  "second_operand": true
+                                }
+                              }
+                            }
+                          },
+                          "value": 128
+                        },
+                        {
+                          "value": 64
+                        }
+                      ]
+                    }
+                  },
+                  "padding": {
+                    "horizontal": "gutter",
+                    "top": "m"
+                  },
+                  "spacing": "xs",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "either": [
+                              {
+                                "condition": {
+                                  "{returns}": {
+                                    "comparison": {
+                                      "equal": {
+                                        "first_operand": {
+                                          "{returns}": {
+                                            "comparison": {
+                                              "greater": {
+                                                "first_operand": {
+                                                  "{returns}": {
+                                                    "item": [
+                                                      "depth"
+                                                    ]
+                                                  },
+                                                  "default": 0
+                                                },
+                                                "second_operand": 0
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "second_operand": true
+                                      }
+                                    }
+                                  }
+                                },
+                                "value": {
+                                  "type": "text",
+                                  "text": "‹ Back",
+                                  "style": "label",
+                                  "color": "accent",
+                                  "onTap": {
+                                    "do": [
+                                      {
+                                        "back": true
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "value": null
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "text": "Motion",
+                              "style": "headline",
+                              "scale": {
+                                "{returns}": {
+                                  "either": [
+                                    {
+                                      "condition": {
+                                        "{returns}": {
+                                          "comparison": {
+                                            "equal": {
+                                              "first_operand": {
+                                                "{returns}": {
+                                                  "from": [
+                                                    "motion",
+                                                    "scroll",
+                                                    "atTop"
+                                                  ]
+                                                },
+                                                "default": true
+                                              },
+                                              "second_operand": true
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "value": 1
+                                    },
+                                    {
+                                      "value": 0.75
+                                    }
+                                  ]
+                                }
+                              },
+                              "pivot": [
+                                0,
+                                0.5
+                              ],
+                              "animate": "snappy"
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "text": "Animation and gestures as data. Pull down to refresh.",
+                              "style": "bodySmall",
+                              "alpha": {
+                                "{returns}": {
+                                  "either": [
+                                    {
+                                      "condition": {
+                                        "{returns}": {
+                                          "comparison": {
+                                            "equal": {
+                                              "first_operand": {
+                                                "{returns}": {
+                                                  "from": [
+                                                    "motion",
+                                                    "scroll",
+                                                    "atTop"
+                                                  ]
+                                                },
+                                                "default": true
+                                              },
+                                              "second_operand": true
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "value": 1
+                                    },
+                                    {
+                                      "value": 0
+                                    }
+                                  ]
+                                }
+                              },
+                              "animate": "quick"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "list",
+                  "weight": 1,
+                  "fill": "width",
+                  "spacing": "l",
+                  "contentPadding": {
+                    "top": "s",
+                    "bottom": "xxl"
+                  },
+                  "animateItems": true,
+                  "scrollState": "motion.scroll",
+                  "refreshing": {
+                    "{returns}": {
+                      "comparison": {
+                        "equal": {
+                          "first_operand": {
+                            "{returns}": {
+                              "from": [
+                                "motion",
+                                "refreshing"
+                              ]
+                            },
+                            "default": false
+                          },
+                          "second_operand": true
+                        }
+                      }
+                    }
+                  },
+                  "onRefresh": {
+                    "do": [
+                      {
+                        "set": "motion.refreshing",
+                        "to": true
+                      },
+                      {
+                        "haptic": "light"
+                      },
+                      {
+                        "wait": 1200
+                      },
+                      {
+                        "set": "motion.gone",
+                        "to": {}
+                      },
+                      {
+                        "set": "motion.refreshing",
+                        "to": false
+                      },
+                      {
+                        "haptic": "success"
+                      }
+                    ]
+                  },
+                  "onEndReached": {
+                    "do": [
+                      {
+                        "wait": 600
+                      },
+                      {
+                        "set": "motion.pages",
+                        "to": {
+                          "{returns}": {
+                            "list": [
+                              {
+                                "{returns}": {
+                                  "from": [
+                                    "motion",
+                                    "pages"
+                                  ]
+                                },
+                                "default": []
+                              },
+                              {
+                                "{returns}": {
+                                  "object": {
+                                    "type": "box",
+                                    "id": {
+                                      "{returns}": {
+                                        "item": [
+                                          "count"
+                                        ]
+                                      }
+                                    },
+                                    "margin": {
+                                      "horizontal": "gutter"
+                                    },
+                                    "fill": "width",
+                                    "shape": "medium",
+                                    "background": "raised",
+                                    "padding": "l",
+                                    "enter": "rise",
+                                    "children": {
+                                      "{returns}": {
+                                        "list": [
+                                          {
+                                            "{returns}": {
+                                              "object": {
+                                                "type": "text",
+                                                "style": "bodySmall",
+                                                "text": {
+                                                  "{returns}": {
+                                                    "list": [
+                                                      "Loaded as element ",
+                                                      {
+                                                        "{returns}": {
+                                                          "item": [
+                                                            "count"
+                                                          ]
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "endThreshold": 2,
+                  "items": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "type": "box",
+                          "id": "hero",
+                          "fill": "width",
+                          "height": 170,
+                          "margin": {
+                            "horizontal": "gutter"
+                          },
+                          "shape": "large",
+                          "gradient": "sunrise",
+                          "contentAlign": "bottomStart",
+                          "padding": "l",
+                          "parallax": 0.35,
+                          "children": [
+                            {
+                              "type": "column",
+                              "spacing": "xxs",
+                              "onScroll": [
+                                {
+                                  "property": "alpha",
+                                  "from": {
+                                    "offset": 0,
+                                    "value": 1
+                                  },
+                                  "to": {
+                                    "offset": 140,
+                                    "value": 0
+                                  }
+                                },
+                                {
+                                  "property": "translateY",
+                                  "from": {
+                                    "offset": 0,
+                                    "value": 0
+                                  },
+                                  "to": {
+                                    "offset": 140,
+                                    "value": -24
+                                  }
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "text": "Scroll me",
+                                  "style": "title",
+                                  "color": "ink"
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "The card lags behind, its words fade, and the header folds away.",
+                                  "style": "bodySmall",
+                                  "color": "ink"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "box",
+                          "id": "h-values",
+                          "sticky": true,
+                          "fill": "width",
+                          "background": "ink",
+                          "padding": {
+                            "horizontal": "gutter",
+                            "vertical": "s"
+                          },
+                          "children": [
+                            {
+                              "type": "text",
+                              "text": "Values",
+                              "style": "overline",
+                              "color": "accent"
+                            }
+                          ]
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "motionDemo",
+                              "id": "values",
+                              "title": "Values that move",
+                              "caption": "Every shared value springs to its new one when the store flips.",
+                              "children": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "box",
+                                          "fill": "width",
+                                          "height": 72,
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "box",
+                                                      "height": 56,
+                                                      "animate": "bouncy",
+                                                      "width": {
+                                                        "{returns}": {
+                                                          "either": [
+                                                            {
+                                                              "condition": {
+                                                                "{returns}": {
+                                                                  "comparison": {
+                                                                    "equal": {
+                                                                      "first_operand": {
+                                                                        "{returns}": {
+                                                                          "from": [
+                                                                            "motion",
+                                                                            "on"
+                                                                          ]
+                                                                        },
+                                                                        "default": false
+                                                                      },
+                                                                      "second_operand": true
+                                                                    }
+                                                                  }
+                                                                }
+                                                              },
+                                                              "value": 220
+                                                            },
+                                                            {
+                                                              "value": 96
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "background": {
+                                                        "{returns}": {
+                                                          "either": [
+                                                            {
+                                                              "condition": {
+                                                                "{returns}": {
+                                                                  "comparison": {
+                                                                    "equal": {
+                                                                      "first_operand": {
+                                                                        "{returns}": {
+                                                                          "from": [
+                                                                            "motion",
+                                                                            "on"
+                                                                          ]
+                                                                        },
+                                                                        "default": false
+                                                                      },
+                                                                      "second_operand": true
+                                                                    }
+                                                                  }
+                                                                }
+                                                              },
+                                                              "value": "pink"
+                                                            },
+                                                            {
+                                                              "value": "accent"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "corners": {
+                                                        "{returns}": {
+                                                          "either": [
+                                                            {
+                                                              "condition": {
+                                                                "{returns}": {
+                                                                  "comparison": {
+                                                                    "equal": {
+                                                                      "first_operand": {
+                                                                        "{returns}": {
+                                                                          "from": [
+                                                                            "motion",
+                                                                            "on"
+                                                                          ]
+                                                                        },
+                                                                        "default": false
+                                                                      },
+                                                                      "second_operand": true
+                                                                    }
+                                                                  }
+                                                                }
+                                                              },
+                                                              "value": 28
+                                                            },
+                                                            {
+                                                              "value": 10
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "rotate": {
+                                                        "{returns}": {
+                                                          "either": [
+                                                            {
+                                                              "condition": {
+                                                                "{returns}": {
+                                                                  "comparison": {
+                                                                    "equal": {
+                                                                      "first_operand": {
+                                                                        "{returns}": {
+                                                                          "from": [
+                                                                            "motion",
+                                                                            "on"
+                                                                          ]
+                                                                        },
+                                                                        "default": false
+                                                                      },
+                                                                      "second_operand": true
+                                                                    }
+                                                                  }
+                                                                }
+                                                              },
+                                                              "value": 4
+                                                            },
+                                                            {
+                                                              "value": 0
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "translate": {
+                                                        "{returns}": {
+                                                          "either": [
+                                                            {
+                                                              "condition": {
+                                                                "{returns}": {
+                                                                  "comparison": {
+                                                                    "equal": {
+                                                                      "first_operand": {
+                                                                        "{returns}": {
+                                                                          "from": [
+                                                                            "motion",
+                                                                            "on"
+                                                                          ]
+                                                                        },
+                                                                        "default": false
+                                                                      },
+                                                                      "second_operand": true
+                                                                    }
+                                                                  }
+                                                                }
+                                                              },
+                                                              "value": {
+                                                                "x": 40,
+                                                                "y": 8
+                                                              }
+                                                            },
+                                                            {
+                                                              "value": {
+                                                                "x": 0,
+                                                                "y": 0
+                                                              }
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "shadow": {
+                                                        "{returns}": {
+                                                          "either": [
+                                                            {
+                                                              "condition": {
+                                                                "{returns}": {
+                                                                  "comparison": {
+                                                                    "equal": {
+                                                                      "first_operand": {
+                                                                        "{returns}": {
+                                                                          "from": [
+                                                                            "motion",
+                                                                            "on"
+                                                                          ]
+                                                                        },
+                                                                        "default": false
+                                                                      },
+                                                                      "second_operand": true
+                                                                    }
+                                                                  }
+                                                                }
+                                                              },
+                                                              "value": 12
+                                                            },
+                                                            {
+                                                              "value": 0
+                                                            }
+                                                          ]
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "spacing": "m",
+                                          "align": "center",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "button",
+                                                  "label": "Flip",
+                                                  "size": "small",
+                                                  "variant": "tonal",
+                                                  "onTap": {
+                                                    "do": [
+                                                      {
+                                                        "set": "motion.on",
+                                                        "to": {
+                                                          "{returns}": {
+                                                            "comparison": {
+                                                              "equal": {
+                                                                "first_operand": {
+                                                                  "{returns}": {
+                                                                    "from": [
+                                                                      "motion",
+                                                                      "on"
+                                                                    ]
+                                                                  },
+                                                                  "default": false
+                                                                },
+                                                                "second_operand": false
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "haptic": "selection"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "pressed": {
+                                                    "scale": 0.94
+                                                  }
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "either": [
+                                                            {
+                                                              "condition": {
+                                                                "{returns}": {
+                                                                  "comparison": {
+                                                                    "equal": {
+                                                                      "first_operand": {
+                                                                        "{returns}": {
+                                                                          "from": [
+                                                                            "motion",
+                                                                            "on"
+                                                                          ]
+                                                                        },
+                                                                        "default": false
+                                                                      },
+                                                                      "second_operand": true
+                                                                    }
+                                                                  }
+                                                                }
+                                                              },
+                                                              "value": "on"
+                                                            },
+                                                            {
+                                                              "value": "off"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "style": "code",
+                                                      "swap": {
+                                                        "type": "slide",
+                                                        "direction": "up"
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "motionDemo",
+                              "id": "states",
+                              "title": "Interaction states",
+                              "caption": "Pressed, hovered, selected and disabled are values over a component's own.",
+                              "children": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "spacing": "m",
+                                          "align": "center",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "box",
+                                                  "width": 96,
+                                                  "height": 64,
+                                                  "shape": "medium",
+                                                  "background": "raised",
+                                                  "contentAlign": "center",
+                                                  "pressed": {
+                                                    "scale": 0.92,
+                                                    "background": "accentSoft"
+                                                  },
+                                                  "hovered": {
+                                                    "shadow": 14,
+                                                    "translate": {
+                                                      "y": -4
+                                                    }
+                                                  },
+                                                  "onTap": {
+                                                    "do": [
+                                                      {
+                                                        "haptic": "light"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "text": "Press",
+                                                      "style": "label"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "chip",
+                                                      "label": "Selected",
+                                                      "onTap": {
+                                                        "do": [
+                                                          {
+                                                            "set": "motion.selected",
+                                                            "to": {
+                                                              "{returns}": {
+                                                                "comparison": {
+                                                                  "equal": {
+                                                                    "first_operand": {
+                                                                      "{returns}": {
+                                                                        "from": [
+                                                                          "motion",
+                                                                          "selected"
+                                                                        ]
+                                                                      },
+                                                                      "default": false
+                                                                    },
+                                                                    "second_operand": false
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          },
+                                                          {
+                                                            "haptic": "selection"
+                                                          }
+                                                        ]
+                                                      },
+                                                      "selected": {
+                                                        "{returns}": {
+                                                          "object": {
+                                                            "if": {
+                                                              "{returns}": {
+                                                                "comparison": {
+                                                                  "equal": {
+                                                                    "first_operand": {
+                                                                      "{returns}": {
+                                                                        "from": [
+                                                                          "motion",
+                                                                          "selected"
+                                                                        ]
+                                                                      },
+                                                                      "default": false
+                                                                    },
+                                                                    "second_operand": true
+                                                                  }
+                                                                }
+                                                              }
+                                                            },
+                                                            "scale": 1.08
+                                                          }
+                                                        }
+                                                      },
+                                                      "animate": "bouncy"
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "type": "box",
+                                                  "width": 96,
+                                                  "height": 64,
+                                                  "shape": "medium",
+                                                  "background": "raised",
+                                                  "contentAlign": "center",
+                                                  "disabled": {
+                                                    "alpha": 0.35
+                                                  },
+                                                  "onTap": {
+                                                    "do": [
+                                                      {
+                                                        "haptic": "heavy"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "text": "Disabled",
+                                                      "style": "label"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "box",
+                          "id": "h-arrive",
+                          "sticky": true,
+                          "fill": "width",
+                          "background": "ink",
+                          "padding": {
+                            "horizontal": "gutter",
+                            "vertical": "s"
+                          },
+                          "children": [
+                            {
+                              "type": "text",
+                              "text": "Arriving and going",
+                              "style": "overline",
+                              "color": "accent"
+                            }
+                          ]
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "motionDemo",
+                              "id": "arrive",
+                              "title": "Entering, leaving and swapping",
+                              "caption": "Things arrive and go as data: enter, exit, stagger, swap, count and roll.",
+                              "children": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "spacing": "m",
+                                          "align": "center",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "button",
+                                                      "label": {
+                                                        "{returns}": {
+                                                          "either": [
+                                                            {
+                                                              "condition": {
+                                                                "{returns}": {
+                                                                  "comparison": {
+                                                                    "equal": {
+                                                                      "first_operand": {
+                                                                        "{returns}": {
+                                                                          "from": [
+                                                                            "motion",
+                                                                            "shown"
+                                                                          ]
+                                                                        },
+                                                                        "default": false
+                                                                      },
+                                                                      "second_operand": true
+                                                                    }
+                                                                  }
+                                                                }
+                                                              },
+                                                              "value": "Hide"
+                                                            },
+                                                            {
+                                                              "value": "Show"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      "size": "small",
+                                                      "variant": "tonal",
+                                                      "onTap": {
+                                                        "do": [
+                                                          {
+                                                            "set": "motion.shown",
+                                                            "to": {
+                                                              "{returns}": {
+                                                                "comparison": {
+                                                                  "equal": {
+                                                                    "first_operand": {
+                                                                      "{returns}": {
+                                                                        "from": [
+                                                                          "motion",
+                                                                          "shown"
+                                                                        ]
+                                                                      },
+                                                                      "default": false
+                                                                    },
+                                                                    "second_operand": false
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          },
+                                                          {
+                                                            "haptic": "selection"
+                                                          }
+                                                        ]
+                                                      },
+                                                      "pressed": {
+                                                        "scale": 0.94
+                                                      }
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "type": "button",
+                                                  "label": "Replay",
+                                                  "size": "small",
+                                                  "variant": "tonal",
+                                                  "onTap": {
+                                                    "do": [
+                                                      {
+                                                        "set": "motion.replay",
+                                                        "to": {
+                                                          "{returns}": {
+                                                            "comparison": {
+                                                              "equal": {
+                                                                "first_operand": {
+                                                                  "{returns}": {
+                                                                    "from": [
+                                                                      "motion",
+                                                                      "replay"
+                                                                    ]
+                                                                  },
+                                                                  "default": false
+                                                                },
+                                                                "second_operand": false
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "haptic": "selection"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "pressed": {
+                                                    "scale": 0.94
+                                                  }
+                                                },
+                                                {
+                                                  "type": "button",
+                                                  "label": "Next number",
+                                                  "size": "small",
+                                                  "variant": "tonal",
+                                                  "onTap": {
+                                                    "do": [
+                                                      {
+                                                        "set": "motion.number",
+                                                        "to": {
+                                                          "{returns}": {
+                                                            "either": [
+                                                              {
+                                                                "condition": {
+                                                                  "{returns}": {
+                                                                    "comparison": {
+                                                                      "equal": {
+                                                                        "first_operand": {
+                                                                          "{returns}": {
+                                                                            "from": [
+                                                                              "motion",
+                                                                              "number"
+                                                                            ]
+                                                                          },
+                                                                          "default": 0
+                                                                        },
+                                                                        "second_operand": 0
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                },
+                                                                "value": 128
+                                                              },
+                                                              {
+                                                                "condition": {
+                                                                  "{returns}": {
+                                                                    "comparison": {
+                                                                      "equal": {
+                                                                        "first_operand": {
+                                                                          "{returns}": {
+                                                                            "from": [
+                                                                              "motion",
+                                                                              "number"
+                                                                            ]
+                                                                          },
+                                                                          "default": 0
+                                                                        },
+                                                                        "second_operand": 128
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                },
+                                                                "value": 2048
+                                                              },
+                                                              {
+                                                                "condition": {
+                                                                  "{returns}": {
+                                                                    "comparison": {
+                                                                      "equal": {
+                                                                        "first_operand": {
+                                                                          "{returns}": {
+                                                                            "from": [
+                                                                              "motion",
+                                                                              "number"
+                                                                            ]
+                                                                          },
+                                                                          "default": 0
+                                                                        },
+                                                                        "second_operand": 2048
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                },
+                                                                "value": 42
+                                                              },
+                                                              {
+                                                                "condition": {
+                                                                  "{returns}": {
+                                                                    "comparison": {
+                                                                      "equal": {
+                                                                        "first_operand": {
+                                                                          "{returns}": {
+                                                                            "from": [
+                                                                              "motion",
+                                                                              "number"
+                                                                            ]
+                                                                          },
+                                                                          "default": 0
+                                                                        },
+                                                                        "second_operand": 42
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                },
+                                                                "value": 0
+                                                              },
+                                                              {
+                                                                "value": 128
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "haptic": "selection"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "pressed": {
+                                                    "scale": 0.94
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "column",
+                                          "spacing": "s",
+                                          "fill": "width",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "{returns}": {
+                                                    "either": [
+                                                      {
+                                                        "condition": {
+                                                          "{returns}": {
+                                                            "comparison": {
+                                                              "equal": {
+                                                                "first_operand": {
+                                                                  "{returns}": {
+                                                                    "from": [
+                                                                      "motion",
+                                                                      "shown"
+                                                                    ]
+                                                                  },
+                                                                  "default": false
+                                                                },
+                                                                "second_operand": true
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        "value": {
+                                                          "type": "box",
+                                                          "id": "toast",
+                                                          "fill": "width",
+                                                          "shape": "medium",
+                                                          "background": "accentSoft",
+                                                          "padding": "m",
+                                                          "enter": "pop",
+                                                          "exit": "fade+slideDown",
+                                                          "children": [
+                                                            {
+                                                              "type": "text",
+                                                              "text": "Hello: I popped in, and I slide out.",
+                                                              "style": "label",
+                                                              "color": "accent"
+                                                            }
+                                                          ]
+                                                        }
+                                                      },
+                                                      {
+                                                        "value": null
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "row",
+                                                      "key": {
+                                                        "{returns}": {
+                                                          "from": [
+                                                            "motion",
+                                                            "replay"
+                                                          ]
+                                                        },
+                                                        "default": false
+                                                      },
+                                                      "spacing": "s",
+                                                      "children": [
+                                                        {
+                                                          "type": "box",
+                                                          "width": 28,
+                                                          "height": 28,
+                                                          "shape": "circle",
+                                                          "background": "accent",
+                                                          "enter": {
+                                                            "fade": true,
+                                                            "slide": "bottom",
+                                                            "distance": 18,
+                                                            "stagger": 90,
+                                                            "base": "bouncy"
+                                                          }
+                                                        },
+                                                        {
+                                                          "type": "box",
+                                                          "width": 28,
+                                                          "height": 28,
+                                                          "shape": "circle",
+                                                          "background": "violet",
+                                                          "enter": {
+                                                            "fade": true,
+                                                            "slide": "bottom",
+                                                            "distance": 18,
+                                                            "stagger": 90,
+                                                            "base": "bouncy"
+                                                          }
+                                                        },
+                                                        {
+                                                          "type": "box",
+                                                          "width": 28,
+                                                          "height": 28,
+                                                          "shape": "circle",
+                                                          "background": "pink",
+                                                          "enter": {
+                                                            "fade": true,
+                                                            "slide": "bottom",
+                                                            "distance": 18,
+                                                            "stagger": 90,
+                                                            "base": "bouncy"
+                                                          }
+                                                        },
+                                                        {
+                                                          "type": "box",
+                                                          "width": 28,
+                                                          "height": 28,
+                                                          "shape": "circle",
+                                                          "background": "orange",
+                                                          "enter": {
+                                                            "fade": true,
+                                                            "slide": "bottom",
+                                                            "distance": 18,
+                                                            "stagger": 90,
+                                                            "base": "bouncy"
+                                                          }
+                                                        },
+                                                        {
+                                                          "type": "box",
+                                                          "width": 28,
+                                                          "height": 28,
+                                                          "shape": "circle",
+                                                          "background": "warning",
+                                                          "enter": {
+                                                            "fade": true,
+                                                            "slide": "bottom",
+                                                            "distance": 18,
+                                                            "stagger": 90,
+                                                            "base": "bouncy"
+                                                          }
+                                                        },
+                                                        {
+                                                          "type": "box",
+                                                          "width": 28,
+                                                          "height": 28,
+                                                          "shape": "circle",
+                                                          "background": "teal",
+                                                          "enter": {
+                                                            "fade": true,
+                                                            "slide": "bottom",
+                                                            "distance": 18,
+                                                            "stagger": 90,
+                                                            "base": "bouncy"
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "spacing": "xl",
+                                          "align": "center",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "column",
+                                                      "children": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "type": "text",
+                                                              "text": "count",
+                                                              "style": "caption"
+                                                            },
+                                                            {
+                                                              "{returns}": {
+                                                                "object": {
+                                                                  "type": "text",
+                                                                  "text": {
+                                                                    "{returns}": {
+                                                                      "from": [
+                                                                        "motion",
+                                                                        "number"
+                                                                      ]
+                                                                    },
+                                                                    "default": 0
+                                                                  },
+                                                                  "style": "title",
+                                                                  "count": true
+                                                                }
+                                                              }
+                                                            }
+                                                          ]
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "column",
+                                                      "children": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "type": "text",
+                                                              "text": "roll",
+                                                              "style": "caption"
+                                                            },
+                                                            {
+                                                              "{returns}": {
+                                                                "object": {
+                                                                  "type": "text",
+                                                                  "text": {
+                                                                    "{returns}": {
+                                                                      "from": [
+                                                                        "motion",
+                                                                        "number"
+                                                                      ]
+                                                                    },
+                                                                    "default": 0
+                                                                  },
+                                                                  "style": "title",
+                                                                  "roll": true
+                                                                }
+                                                              }
+                                                            }
+                                                          ]
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "column",
+                                                      "children": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "type": "text",
+                                                              "text": "flip",
+                                                              "style": "caption"
+                                                            },
+                                                            {
+                                                              "{returns}": {
+                                                                "object": {
+                                                                  "type": "text",
+                                                                  "text": {
+                                                                    "{returns}": {
+                                                                      "either": [
+                                                                        {
+                                                                          "condition": {
+                                                                            "{returns}": {
+                                                                              "comparison": {
+                                                                                "equal": {
+                                                                                  "first_operand": {
+                                                                                    "{returns}": {
+                                                                                      "from": [
+                                                                                        "motion",
+                                                                                        "on"
+                                                                                      ]
+                                                                                    },
+                                                                                    "default": false
+                                                                                  },
+                                                                                  "second_operand": true
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          },
+                                                                          "value": "☀"
+                                                                        },
+                                                                        {
+                                                                          "value": "☾"
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  },
+                                                                  "style": "title",
+                                                                  "swap": "flip"
+                                                                }
+                                                              }
+                                                            }
+                                                          ]
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "motionDemo",
+                          "id": "loops",
+                          "title": "Loops",
+                          "caption": "Pulses, spinners and shimmers repeat for as long as they are drawn.",
+                          "children": [
+                            {
+                              "type": "row",
+                              "spacing": "xl",
+                              "align": "center",
+                              "children": [
+                                {
+                                  "type": "box",
+                                  "width": 44,
+                                  "height": 44,
+                                  "shape": "circle",
+                                  "background": "danger",
+                                  "loop": [
+                                    {
+                                      "property": "scale",
+                                      "from": 0.85,
+                                      "to": 1.1,
+                                      "duration": 700,
+                                      "reverse": true
+                                    },
+                                    {
+                                      "property": "alpha",
+                                      "from": 0.6,
+                                      "to": 1,
+                                      "duration": 700,
+                                      "reverse": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "canvas",
+                                  "width": 44,
+                                  "height": 44,
+                                  "loop": {
+                                    "property": "rotate",
+                                    "from": 0,
+                                    "to": 360,
+                                    "duration": 900
+                                  },
+                                  "draw": [
+                                    {
+                                      "shape": "arc",
+                                      "x": 4,
+                                      "y": 4,
+                                      "width": 36,
+                                      "height": 36,
+                                      "start": 0,
+                                      "sweep": 270,
+                                      "stroke": {
+                                        "width": 4,
+                                        "color": "accent",
+                                        "cap": "round"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "↻",
+                                  "style": "title",
+                                  "color": "teal",
+                                  "loop": {
+                                    "property": "rotateY",
+                                    "from": 0,
+                                    "to": 360,
+                                    "duration": 1600
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "column",
+                              "spacing": "s",
+                              "fill": "width",
+                              "children": [
+                                {
+                                  "type": "shimmer",
+                                  "height": 14,
+                                  "width": 220
+                                },
+                                {
+                                  "type": "shimmer",
+                                  "height": 14
+                                },
+                                {
+                                  "type": "shimmer",
+                                  "height": 14,
+                                  "width": 160
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "motionDemo",
+                              "id": "timeline",
+                              "title": "Timelines",
+                              "caption": "Steps at set times, played when drawn and whenever a store value changes.",
+                              "children": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "spacing": "xl",
+                                          "align": "center",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "box",
+                                                      "width": 64,
+                                                      "height": 64,
+                                                      "shape": "large",
+                                                      "gradient": "sunrise",
+                                                      "trigger": {
+                                                        "{returns}": {
+                                                          "from": [
+                                                            "motion",
+                                                            "bump"
+                                                          ]
+                                                        },
+                                                        "default": false
+                                                      },
+                                                      "timeline": [
+                                                        {
+                                                          "at": 0,
+                                                          "values": {
+                                                            "scale": 1.25,
+                                                            "rotate": -10
+                                                          },
+                                                          "duration": 120
+                                                        },
+                                                        {
+                                                          "at": 120,
+                                                          "values": {
+                                                            "rotate": 10
+                                                          },
+                                                          "duration": 120
+                                                        },
+                                                        {
+                                                          "at": 240,
+                                                          "values": {
+                                                            "rotate": -5
+                                                          },
+                                                          "duration": 120
+                                                        },
+                                                        {
+                                                          "at": 360,
+                                                          "values": {
+                                                            "scale": 1,
+                                                            "rotate": 0
+                                                          },
+                                                          "duration": 420,
+                                                          "easing": "overshoot"
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "type": "button",
+                                                  "label": "Bump",
+                                                  "size": "small",
+                                                  "variant": "tonal",
+                                                  "onTap": {
+                                                    "do": [
+                                                      {
+                                                        "set": "motion.bump",
+                                                        "to": {
+                                                          "{returns}": {
+                                                            "comparison": {
+                                                              "equal": {
+                                                                "first_operand": {
+                                                                  "{returns}": {
+                                                                    "from": [
+                                                                      "motion",
+                                                                      "bump"
+                                                                    ]
+                                                                  },
+                                                                  "default": false
+                                                                },
+                                                                "second_operand": false
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "haptic": "selection"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "pressed": {
+                                                    "scale": 0.94
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "box",
+                          "id": "h-gestures",
+                          "sticky": true,
+                          "fill": "width",
+                          "background": "ink",
+                          "padding": {
+                            "horizontal": "gutter",
+                            "vertical": "s"
+                          },
+                          "children": [
+                            {
+                              "type": "text",
+                              "text": "Gestures",
+                              "style": "overline",
+                              "color": "accent"
+                            }
+                          ]
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "motionDemo",
+                              "id": "gestures",
+                              "title": "Gestures",
+                              "caption": "Swipes, long presses, double taps and dragging, as actions in content.",
+                              "children": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "type": "box",
+                                      "fill": "width",
+                                      "height": 120,
+                                      "shape": "large",
+                                      "gradient": "glow",
+                                      "contentAlign": "center",
+                                      "swipe": {
+                                        "tilt": 10,
+                                        "away": true,
+                                        "onSwipeLeft": {
+                                          "do": [
+                                            {
+                                              "set": "motion.gesture",
+                                              "to": "Swiped left"
+                                            },
+                                            {
+                                              "haptic": "medium"
+                                            }
+                                          ]
+                                        },
+                                        "onSwipeRight": {
+                                          "do": [
+                                            {
+                                              "set": "motion.gesture",
+                                              "to": "Swiped right"
+                                            },
+                                            {
+                                              "haptic": "success"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "text": "Swipe me",
+                                          "style": "subtitle"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "spacing": "m",
+                                          "align": "center",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "box",
+                                                  "width": 120,
+                                                  "height": 56,
+                                                  "shape": "medium",
+                                                  "background": "raised",
+                                                  "contentAlign": "center",
+                                                  "pressed": {
+                                                    "scale": 0.95
+                                                  },
+                                                  "onLongPress": {
+                                                    "do": [
+                                                      {
+                                                        "set": "motion.gesture",
+                                                        "to": "Held"
+                                                      },
+                                                      {
+                                                        "haptic": "heavy"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "onDoubleTap": {
+                                                    "do": [
+                                                      {
+                                                        "set": "motion.gesture",
+                                                        "to": "Tapped twice"
+                                                      },
+                                                      {
+                                                        "haptic": "light"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "text": "Hold / tap twice",
+                                                      "style": "caption",
+                                                      "color": "text"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "text",
+                                                      "text": {
+                                                        "{returns}": {
+                                                          "from": [
+                                                            "motion",
+                                                            "gesture"
+                                                          ]
+                                                        },
+                                                        "default": "Swipe the card, hold or double tap the box"
+                                                      },
+                                                      "style": "bodySmall",
+                                                      "weight": 1,
+                                                      "swap": "fade"
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "box",
+                                      "fill": "width",
+                                      "height": 48,
+                                      "shape": "pill",
+                                      "background": "raised",
+                                      "padding": 4,
+                                      "children": [
+                                        {
+                                          "type": "box",
+                                          "width": 72,
+                                          "height": 40,
+                                          "shape": "pill",
+                                          "background": "accent",
+                                          "contentAlign": "center",
+                                          "draggable": {
+                                            "axis": "horizontal",
+                                            "snap": [
+                                              0,
+                                              110,
+                                              220
+                                            ],
+                                            "route": "motion.chip",
+                                            "onRelease": {
+                                              "do": [
+                                                {
+                                                  "haptic": "selection"
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "text": "Drag",
+                                              "style": "label",
+                                              "color": "onAccent"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "text",
+                                          "text": {
+                                            "{returns}": {
+                                              "list": [
+                                                "Snapped to point ",
+                                                {
+                                                  "{returns}": {
+                                                    "from": [
+                                                      "motion",
+                                                      "chip",
+                                                      "index"
+                                                    ]
+                                                  },
+                                                  "default": 0
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          "style": "caption"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "box",
+                          "id": "h-drawing",
+                          "sticky": true,
+                          "fill": "width",
+                          "background": "ink",
+                          "padding": {
+                            "horizontal": "gutter",
+                            "vertical": "s"
+                          },
+                          "children": [
+                            {
+                              "type": "text",
+                              "text": "Drawing",
+                              "style": "overline",
+                              "color": "accent"
+                            }
+                          ]
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "motionDemo",
+                              "id": "drawing",
+                              "title": "Animations and drawing",
+                              "caption": "A Lottie animation from content, a ring and a check mark that draw themselves.",
+                              "children": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "spacing": "xl",
+                                          "align": "center",
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "animation",
+                                                      "width": 72,
+                                                      "height": 72,
+                                                      "loop": true,
+                                                      "source": {
+                                                        "{returns}": {
+                                                          "from": [
+                                                            "motion",
+                                                            "lottie"
+                                                          ]
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "canvas",
+                                                      "width": 72,
+                                                      "height": 72,
+                                                      "draw": {
+                                                        "{returns}": {
+                                                          "list": [
+                                                            {
+                                                              "shape": "arc",
+                                                              "x": 6,
+                                                              "y": 6,
+                                                              "width": 60,
+                                                              "height": 60,
+                                                              "start": 0,
+                                                              "sweep": 360,
+                                                              "stroke": {
+                                                                "width": 6,
+                                                                "color": "line"
+                                                              }
+                                                            },
+                                                            {
+                                                              "{returns}": {
+                                                                "object": {
+                                                                  "shape": "arc",
+                                                                  "x": 6,
+                                                                  "y": 6,
+                                                                  "width": 60,
+                                                                  "height": 60,
+                                                                  "start": -90,
+                                                                  "sweep": {
+                                                                    "{returns}": {
+                                                                      "either": [
+                                                                        {
+                                                                          "condition": {
+                                                                            "{returns}": {
+                                                                              "comparison": {
+                                                                                "equal": {
+                                                                                  "first_operand": {
+                                                                                    "{returns}": {
+                                                                                      "from": [
+                                                                                        "motion",
+                                                                                        "on"
+                                                                                      ]
+                                                                                    },
+                                                                                    "default": false
+                                                                                  },
+                                                                                  "second_operand": true
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          },
+                                                                          "value": 300
+                                                                        },
+                                                                        {
+                                                                          "value": 110
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  },
+                                                                  "stroke": {
+                                                                    "width": 6,
+                                                                    "color": "teal",
+                                                                    "cap": "round"
+                                                                  },
+                                                                  "animate": {
+                                                                    "duration": 900,
+                                                                    "easing": "emphasized",
+                                                                    "from": {
+                                                                      "sweep": 0
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          ]
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "{returns}": {
+                                                    "object": {
+                                                      "type": "canvas",
+                                                      "width": 72,
+                                                      "height": 72,
+                                                      "key": {
+                                                        "{returns}": {
+                                                          "from": [
+                                                            "motion",
+                                                            "replay"
+                                                          ]
+                                                        },
+                                                        "default": false
+                                                      },
+                                                      "draw": [
+                                                        {
+                                                          "shape": "path",
+                                                          "d": "M5 13 L10 18 L19 7",
+                                                          "viewBox": [
+                                                            24,
+                                                            24
+                                                          ],
+                                                          "stroke": {
+                                                            "width": 5,
+                                                            "color": "success",
+                                                            "cap": "round"
+                                                          },
+                                                          "trim": 1,
+                                                          "animate": {
+                                                            "duration": 700,
+                                                            "easing": "decelerate",
+                                                            "from": {
+                                                              "trim": 0
+                                                            }
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "motionDemo",
+                          "id": "shared",
+                          "title": "Shared elements",
+                          "caption": "The orb and its title move to the next screen and back.",
+                          "children": [
+                            {
+                              "type": "row",
+                              "spacing": "m",
+                              "align": "center",
+                              "fill": "width",
+                              "pressed": {
+                                "scale": 0.97
+                              },
+                              "onTap": {
+                                "do": [
+                                  {
+                                    "push": "motionDetail"
+                                  }
+                                ]
+                              },
+                              "children": [
+                                {
+                                  "type": "box",
+                                  "width": 64,
+                                  "height": 64,
+                                  "shape": "circle",
+                                  "gradient": "glow",
+                                  "shared": "orb"
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "Open the orb",
+                                  "style": "subtitle",
+                                  "shared": "orbTitle"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "box",
+                          "id": "h-list",
+                          "sticky": true,
+                          "fill": "width",
+                          "background": "ink",
+                          "padding": {
+                            "horizontal": "gutter",
+                            "vertical": "s"
+                          },
+                          "children": [
+                            {
+                              "type": "text",
+                              "text": "Swipe to remove, pull to bring back",
+                              "style": "overline",
+                              "color": "accent"
+                            }
+                          ]
+                        },
+                        {
+                          "{returns}": {
+                            "array_map": {
+                              "over": {
+                                "{returns}": {
+                                  "array_filter": {
+                                    "array": {
+                                      "{returns}": {
+                                        "from": [
+                                          "motion",
+                                          "todos"
+                                        ]
+                                      },
+                                      "default": []
+                                    },
+                                    "predicate": {
+                                      "{returns}": {
+                                        "comparison": {
+                                          "equal": {
+                                            "first_operand": {
+                                              "{returns}": {
+                                                "from": [
+                                                  "motion",
+                                                  "gone",
+                                                  {
+                                                    "{returns}": {
+                                                      "item": [
+                                                        "id"
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "default": false
+                                            },
+                                            "second_operand": true,
+                                            "not": true
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "copy": [
+                                {
+                                  "value": "row",
+                                  "to": [
+                                    "type"
+                                  ]
+                                },
+                                {
+                                  "value": {
+                                    "{returns}": {
+                                      "item": [
+                                        "id"
+                                      ]
+                                    }
+                                  },
+                                  "to": [
+                                    "id"
+                                  ]
+                                },
+                                {
+                                  "value": "width",
+                                  "to": [
+                                    "fill"
+                                  ]
+                                },
+                                {
+                                  "value": {
+                                    "horizontal": "gutter"
+                                  },
+                                  "to": [
+                                    "margin"
+                                  ]
+                                },
+                                {
+                                  "value": "medium",
+                                  "to": [
+                                    "shape"
+                                  ]
+                                },
+                                {
+                                  "value": "surface",
+                                  "to": [
+                                    "background"
+                                  ]
+                                },
+                                {
+                                  "value": "l",
+                                  "to": [
+                                    "padding"
+                                  ]
+                                },
+                                {
+                                  "value": "m",
+                                  "to": [
+                                    "spacing"
+                                  ]
+                                },
+                                {
+                                  "value": {
+                                    "onDismiss": {
+                                      "do": [
+                                        {
+                                          "set": [
+                                            "motion",
+                                            "gone",
+                                            {
+                                              "{returns}": {
+                                                "item": [
+                                                  "id"
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "to": true
+                                        },
+                                        {
+                                          "haptic": "warning"
+                                        }
+                                      ]
+                                    },
+                                    "background": {
+                                      "type": "box",
+                                      "fill": true,
+                                      "margin": {
+                                        "horizontal": "gutter"
+                                      },
+                                      "shape": "medium",
+                                      "background": "danger/60",
+                                      "padding": {
+                                        "horizontal": "l"
+                                      },
+                                      "contentAlign": "centerEnd",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "text": "Remove",
+                                          "style": "label"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "to": [
+                                    "dismissible"
+                                  ]
+                                },
+                                {
+                                  "value": {
+                                    "{returns}": {
+                                      "list": [
+                                        {
+                                          "type": "box",
+                                          "width": 10,
+                                          "height": 10,
+                                          "shape": "circle",
+                                          "background": "accent"
+                                        },
+                                        {
+                                          "{returns}": {
+                                            "object": {
+                                              "type": "text",
+                                              "text": {
+                                                "{returns}": {
+                                                  "item": [
+                                                    "title"
+                                                  ]
+                                                }
+                                              },
+                                              "style": "label"
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "to": [
+                                    "children"
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "type": "box",
+                          "id": "h-pages",
+                          "sticky": true,
+                          "fill": "width",
+                          "background": "ink",
+                          "padding": {
+                            "horizontal": "gutter",
+                            "vertical": "s"
+                          },
+                          "children": [
+                            {
+                              "type": "text",
+                              "text": "Pages, loaded as you reach the end",
+                              "style": "overline",
+                              "color": "accent"
+                            }
+                          ]
+                        },
+                        {
+                          "{returns}": {
+                            "from": [
+                              "motion",
+                              "pages"
+                            ]
+                          },
+                          "default": []
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
