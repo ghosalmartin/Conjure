@@ -83,7 +83,10 @@ public object GooglePay : Payments {
             val waiting = CompletableDeferred<ApiTaskResult<PaymentData>>()
             pending = waiting
             try {
-                launcher.launch(client.loadPaymentData(PaymentDataRequest.fromJson(jsonText(googlePayRequest(request, merchantId)))))
+                // The contract takes the task once it has finished: then it shows the sheet if the task needs one, or
+                // hands back the result, or the failure, as it is.
+                val task = client.loadPaymentData(PaymentDataRequest.fromJson(jsonText(googlePayRequest(request, merchantId))))
+                task.addOnCompleteListener { done -> launcher.launch(done) }
                 waiting.await()
             } finally {
                 pending = null
