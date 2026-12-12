@@ -1,0 +1,19 @@
+[
+  {
+    "route": [
+      "api",
+      "post",
+      "{id}"
+    ],
+    "data": {
+      "{returns}": {
+        "http": {
+          "request": {
+            "url": "https://jsonplaceholder.typicode.com/posts/{id}"
+          },
+          "action": "post"
+        }
+      }
+    }
+  }
+]

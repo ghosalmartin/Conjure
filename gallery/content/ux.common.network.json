@@ -1,0 +1,287 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "screen",
+      "depth": {
+        "{returns}": {
+          "item": [
+            "depth"
+          ]
+        },
+        "default": 0
+      },
+      "title": "Network",
+      "subtitle": "Requests, remote routes and sockets are expressions: they load, update and fail like anything else, and say what they do as events.",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "A request",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "column",
+                              "spacing": "s",
+                              "children": {
+                                "{returns}": {
+                                  "array_map": {
+                                    "over": {
+                                      "{returns}": {
+                                        "map": {
+                                          "src": {
+                                            "{returns}": {
+                                              "http": {
+                                                "request": {
+                                                  "url": "https://jsonplaceholder.typicode.com/posts?_limit=4"
+                                                },
+                                                "action": "posts",
+                                                "refresh": {
+                                                  "{returns}": {
+                                                    "from": [
+                                                      "session",
+                                                      "refreshPosts"
+                                                    ]
+                                                  },
+                                                  "default": 0
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "copy": [
+                                            {
+                                              "value": {
+                                                "{returns}": {
+                                                  "item": [
+                                                    "body"
+                                                  ]
+                                                }
+                                              },
+                                              "to": []
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "default": [
+                                        {
+                                          "title": "Loading…"
+                                        }
+                                      ]
+                                    },
+                                    "copy": [
+                                      {
+                                        "value": "text",
+                                        "to": [
+                                          "type"
+                                        ]
+                                      },
+                                      {
+                                        "value": {
+                                          "{returns}": {
+                                            "item": [
+                                              "title"
+                                            ]
+                                          }
+                                        },
+                                        "to": [
+                                          "text"
+                                        ]
+                                      },
+                                      {
+                                        "value": "body",
+                                        "to": [
+                                          "style"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "label": "Fetch again",
+                          "variant": "tonal",
+                          "onTap": {
+                            "do": [
+                              {
+                                "set": "session.refreshPosts",
+                                "to": {
+                                  "{returns}": {
+                                    "either": [
+                                      {
+                                        "condition": {
+                                          "{returns}": {
+                                            "comparison": {
+                                              "equal": {
+                                                "first_operand": {
+                                                  "{returns}": {
+                                                    "from": [
+                                                      "session",
+                                                      "refreshPosts"
+                                                    ]
+                                                  },
+                                                  "default": 0
+                                                },
+                                                "second_operand": 1
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "value": 0
+                                      },
+                                      {
+                                        "value": 1
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "A remote route",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "type": "text",
+                          "style": "bodySmall",
+                          "text": "api/post/{id} is defined in content as a request; reading api/post/3/body/title fetches it."
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "style": "title",
+                              "text": {
+                                "{returns}": {
+                                  "from": [
+                                    "api",
+                                    "post",
+                                    "3",
+                                    "body",
+                                    "title"
+                                  ]
+                                },
+                                "default": "Loading…"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "A socket",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "type": "text",
+                          "style": "bodySmall",
+                          "text": "The last five messages from an echo server, live."
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "column",
+                              "spacing": "xs",
+                              "children": {
+                                "{returns}": {
+                                  "array_map": {
+                                    "over": {
+                                      "{returns}": {
+                                        "socket": {
+                                          "url": "wss://echo.websocket.org",
+                                          "accumulate": 5,
+                                          "action": "echo"
+                                        }
+                                      },
+                                      "default": [
+                                        "Connecting…"
+                                      ]
+                                    },
+                                    "copy": [
+                                      {
+                                        "value": "text",
+                                        "to": [
+                                          "type"
+                                        ]
+                                      },
+                                      {
+                                        "value": {
+                                          "{returns}": {
+                                            "item": []
+                                          }
+                                        },
+                                        "to": [
+                                          "text"
+                                        ]
+                                      },
+                                      {
+                                        "value": "code",
+                                        "to": [
+                                          "style"
+                                        ]
+                                      },
+                                      {
+                                        "value": 12,
+                                        "to": [
+                                          "size"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "label": "Send hello",
+                          "onTap": {
+                            "do": [
+                              {
+                                "send": "wss://echo.websocket.org",
+                                "message": "Hello from Conjure"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

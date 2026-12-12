@@ -19,6 +19,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import conjure.Back
+import conjure.Network
+import conjure.emit
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.launch
 import conjure.Analytics
@@ -59,7 +61,14 @@ suspend fun startGallery(scope: CoroutineScope, storage: Storage? = fileStorage(
     store.set(Route("session"), mapOf("tab" to "type", "screen" to "type", "stack" to emptyList<String>()))
     for ((path, json) in content) store.set(Route(*route(path).toTypedArray()), parseJson(json))
     val source = Source { route -> flow { emitAll(store.stream(Route(*route.toTypedArray()))) } }
-    val reactive = Reactive(source, expressionsAt = { it.firstOrNull() == "ux" }, scope = scope)
+    // Requests, sockets and the remote routes content defines at `remotes`; what they emit becomes events.
+    val network = Network()
+    var emitting: Spellbook? = null
+    val reactive = Reactive(
+        source, expressionsAt = { it.firstOrNull() == "ux" || it.firstOrNull() == "remotes" }, scope = scope,
+        http = network.http, sockets = network.sockets, remotes = listOf("remotes"),
+        events = { name, context -> emitting?.let { book -> scope.launch { book.emit(name, context) } } },
+    )
     // Where tracked events go: here, the log, as the newest few at `log.events` for the Events tab to show, and the
     // console. An app would send them to its analytics instead, or as well.
     val log = ArrayDeque<Map<String, Any?>>()
@@ -76,6 +85,7 @@ suspend fun startGallery(scope: CoroutineScope, storage: Storage? = fileStorage(
     }
     val spellbook = Spellbook(reactive, source::stream, write = { route, value -> store.set(Route(*route.toTypedArray()), value) }, analytics = analytics)
     spellbook.device = device
+    emitting = spellbook
     if (storage != null) Persistence(spellbook, storage).apply {
         restore()
         keep(scope)

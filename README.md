@@ -86,6 +86,18 @@ Events matching `events.remember` are counted at `events.seen.<name>`, as `{at, 
 
 Apps emit their own with `spellbook.emit(name, properties)`, such as `app.background`, and content with an `emit` step. Actions run in the provider's scope, so a tap that navigates away still finishes.
 
+## Network
+
+Spellbook's `http` and `socket` keywords fetch and listen from content, and its remote routes make an API part of the store: `remotes` lists patterns such as `["api", "post", "{id}"]` with a request for each, so reading `api/post/3/body/title` fetches it. `Network` gives them Ktor clients on each platform:
+
+```kotlin
+val network = Network()
+Reactive(source, scope = scope, http = network.http, sockets = network.sockets, remotes = listOf("remotes"),
+    events = { name, context -> scope.launch { spellbook.emit(name, context) } })
+```
+
+Requests and sockets tagged with an `action` emit events (`posts.request.succeeded`, `echo.socket.opened`...) through the same rules as everything else. A `{"send": url, "message": …}` step sends on an open socket.
+
 ## Persistence
 
 Content lists the routes to keep between runs at `persist`, e.g. `["session", "themes.overrides"]`. `Persistence` restores them at start, over whatever the store holds there, and saves them a moment after they change. It writes through a `Storage`; `fileStorage(name)` keeps a file in the platform's place for an app's own files:
@@ -222,7 +234,8 @@ All of them take:
 - canvas: shapes, a chart and a donut from data, a clock and a flower from `repeat`, and SVG paths;
 - media: posters in a lazy row with blur-up, every fit and treatment, and a video and an audio driven by actions, showing their progress from the store;
 - persistence: an accent colour that survives a restart, along with where you were;
-- events: the live log of everything tracked, newest first.
+- events: the live log of everything tracked, newest first;
+- network: a request, a remote route and an echoing WebSocket.
 
 A screen's name mustn't be a primitive's: a screen called `canvas` would be drawn as an empty canvas.
 

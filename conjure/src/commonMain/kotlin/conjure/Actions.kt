@@ -20,6 +20,7 @@ import spellbook.reactive.Computed
  *
  * - `{"set": route, "to": value}` writes `value` at `route`, a dotted string or a list of keys.
  * - `{"track": {"event": "play", "id": …}}` sends an event to [Spellbook.analytics], every other value of it a property.
+ * - `{"send": url, "message": …}` sends a message on the WebSocket at `url` that a `socket` expression is reading.
  * - `{"emit": "name", "with": {…}}` emits an event, which rules at `events.on` may act on; see [emit].
  * - `{"media": "play", "id": …}` plays, pauses, toggles, mutes, unmutes or seeks a video or audio; see [MediaController].
  * - Navigation: `push`, `replace`, `back`, `dismiss`, `popTo`, `root`, `tab` and `open`; see [Navigator].
@@ -50,6 +51,11 @@ public suspend fun Spellbook.perform(action: Any?, element: Any? = null) {
         if (step !is Map<*, *>) continue
         if ("if" in step && step["if"] != true) continue
         when {
+            "send" in step -> {
+                // A message on the socket at that url, which some expression must be reading.
+                val url = step["send"]?.toString() ?: continue
+                reactive.send(url, step["message"])
+            }
             "emit" in step -> {
                 val name = step["emit"]?.toString() ?: continue
                 val with = (step["with"] as? Map<*, *>).orEmpty().mapKeys { it.key.toString() }

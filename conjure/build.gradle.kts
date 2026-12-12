@@ -30,6 +30,8 @@ kotlin {
             // Images: Coil, fetching over Ktor, with each platform's engine below.
             implementation("io.coil-kt.coil3:coil-compose:3.7.0")
             implementation("io.coil-kt.coil3:coil-network-ktor3:3.7.0")
+            implementation("io.ktor:ktor-client-core:3.6.2")
+            implementation("io.ktor:ktor-client-websockets:3.6.2")
         }
         androidMain.dependencies {
             implementation("io.ktor:ktor-client-okhttp:3.6.2")
