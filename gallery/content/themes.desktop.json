@@ -21,5 +21,11 @@
   },
   "spacing": {
     "gutter": 32
+  },
+  "transitions": {
+    "push": {
+      "type": "fade",
+      "duration": 160
+    }
   }
 }

@@ -2,6 +2,14 @@
   "{returns}": {
     "object": {
       "type": "screen",
+      "depth": {
+        "{returns}": {
+          "item": [
+            "depth"
+          ]
+        },
+        "default": 0
+      },
       "title": "Shapes",
       "subtitle": "Named in the theme: rounded, cut, circle, pill, or corners each their own.",
       "children": {

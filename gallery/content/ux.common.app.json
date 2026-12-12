@@ -18,48 +18,8 @@
                     "{returns}": {
                       "list": [
                         {
-                          "{returns}": {
-                            "object": {
-                              "type": "box",
-                              "fill": true,
-                              "children": {
-                                "{returns}": {
-                                  "list": [
-                                    {
-                                      "{returns}": {
-                                        "object": {
-                                          "type": "crossfade",
-                                          "fill": true,
-                                          "key": {
-                                            "{returns}": {
-                                              "from": [
-                                                "session",
-                                                "screen"
-                                              ]
-                                            }
-                                          },
-                                          "child": {
-                                            "{returns}": {
-                                              "object": {
-                                                "type": {
-                                                  "{returns}": {
-                                                    "from": [
-                                                      "session",
-                                                      "screen"
-                                                    ]
-                                                  }
-                                                }
-                                              }
-                                            }
-                                          }
-                                        }
-                                      }
-                                    }
-                                  ]
-                                }
-                              }
-                            }
-                          }
+                          "type": "navigator",
+                          "fill": true
                         }
                       ]
                     }
@@ -200,6 +160,39 @@
                                 "do": [
                                   {
                                     "tab": "colours"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "id": "navigate",
+                              "label": "Navigate",
+                              "glyph": "↗",
+                              "selected": {
+                                "{returns}": {
+                                  "comparison": {
+                                    "equal": {
+                                      "first_operand": {
+                                        "{returns}": {
+                                          "from": [
+                                            "session",
+                                            "tab"
+                                          ]
+                                        }
+                                      },
+                                      "second_operand": "navigate"
+                                    }
+                                  }
+                                }
+                              },
+                              "onTap": {
+                                "do": [
+                                  {
+                                    "tab": "navigate"
                                   }
                                 ]
                               }

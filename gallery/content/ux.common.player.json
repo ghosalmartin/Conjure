@@ -1,0 +1,82 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "box",
+      "fill": true,
+      "gradient": {
+        "colors": [
+          "violet",
+          "ink"
+        ]
+      },
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "{returns}": {
+                "object": {
+                  "type": "column",
+                  "align": "center",
+                  "spacing": "l",
+                  "padding": "xxl",
+                  "fill": "width",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "type": "text",
+                          "text": "‹ Back",
+                          "style": "label",
+                          "onTap": {
+                            "do": [
+                              {
+                                "back": true
+                              }
+                            ]
+                          },
+                          "padding": {
+                            "vertical": "m"
+                          }
+                        },
+                        {
+                          "type": "box",
+                          "width": 220,
+                          "height": 220,
+                          "shape": "large",
+                          "gradient": {
+                            "colors": [
+                              "pink",
+                              "orange"
+                            ]
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "Now playing",
+                          "style": "overline"
+                        },
+                        {
+                          "type": "text",
+                          "text": "Slid up, because nav.screens says so",
+                          "style": "title",
+                          "textAlign": "center"
+                        },
+                        {
+                          "type": "progress",
+                          "value": 0.4,
+                          "height": 4,
+                          "fill": "width",
+                          "color": "text"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

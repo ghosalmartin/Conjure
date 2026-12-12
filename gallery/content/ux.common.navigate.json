@@ -1,0 +1,287 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "screen",
+      "depth": {
+        "{returns}": {
+          "item": [
+            "depth"
+          ]
+        },
+        "default": 0
+      },
+      "title": "Navigation",
+      "subtitle": "Navigation is data in the store. Each push can choose its own transition; screens and themes choose defaults.",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "type": "section",
+              "title": "Transitions",
+              "children": [
+                {
+                  "type": "navRow",
+                  "title": "Default",
+                  "detail": "Whatever this platform's theme says",
+                  "onTap": {
+                    "do": [
+                      {
+                        "push": "page",
+                        "with": {
+                          "title": "Default",
+                          "how": "the theme's default"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "navRow",
+                  "title": "Slide",
+                  "detail": "From the end",
+                  "onTap": {
+                    "do": [
+                      {
+                        "push": "page",
+                        "with": {
+                          "title": "Slide",
+                          "how": "slide"
+                        },
+                        "transition": "slide"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "navRow",
+                  "title": "Slide up",
+                  "detail": "From the bottom",
+                  "onTap": {
+                    "do": [
+                      {
+                        "push": "page",
+                        "with": {
+                          "title": "Slide up",
+                          "how": "slideUp"
+                        },
+                        "transition": "slideUp"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "navRow",
+                  "title": "Fade",
+                  "detail": "Cross-fade",
+                  "onTap": {
+                    "do": [
+                      {
+                        "push": "page",
+                        "with": {
+                          "title": "Fade",
+                          "how": "fade"
+                        },
+                        "transition": "fade"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "navRow",
+                  "title": "Scale",
+                  "detail": "Grow into place",
+                  "onTap": {
+                    "do": [
+                      {
+                        "push": "page",
+                        "with": {
+                          "title": "Scale",
+                          "how": "scale"
+                        },
+                        "transition": "scale"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "navRow",
+                  "title": "None",
+                  "detail": "Cut straight to it",
+                  "onTap": {
+                    "do": [
+                      {
+                        "push": "page",
+                        "with": {
+                          "title": "None",
+                          "how": "none"
+                        },
+                        "transition": "none"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "navRow",
+                  "title": "Gentle",
+                  "detail": "A named transition in the theme",
+                  "onTap": {
+                    "do": [
+                      {
+                        "push": "page",
+                        "with": {
+                          "title": "Gentle",
+                          "how": "gentle"
+                        },
+                        "transition": "gentle"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "navRow",
+                  "title": "Drop",
+                  "detail": "Another, from the top",
+                  "onTap": {
+                    "do": [
+                      {
+                        "push": "page",
+                        "with": {
+                          "title": "Drop",
+                          "how": "drop"
+                        },
+                        "transition": "drop"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "navRow",
+                  "title": "Written inline",
+                  "detail": "A spec in the push itself: slide from the start, 900ms",
+                  "onTap": {
+                    "do": [
+                      {
+                        "push": "page",
+                        "with": {
+                          "title": "Inline",
+                          "how": "a spec written inline"
+                        },
+                        "transition": {
+                          "type": "slide",
+                          "from": "start",
+                          "duration": 900
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Presenting",
+              "children": [
+                {
+                  "type": "navRow",
+                  "title": "Sheet",
+                  "detail": "Presented as a sheet by nav.screens",
+                  "onTap": {
+                    "do": [
+                      {
+                        "push": "sheet"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "navRow",
+                  "title": "Dialog",
+                  "detail": "Presented as a dialog",
+                  "onTap": {
+                    "do": [
+                      {
+                        "push": "dialog"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "navRow",
+                  "title": "Player",
+                  "detail": "nav.screens gives it a transition of its own",
+                  "onTap": {
+                    "do": [
+                      {
+                        "push": "player"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Links and the stack",
+              "children": [
+                {
+                  "type": "navRow",
+                  "title": "Open colour/pink",
+                  "detail": "A deep link, matched against nav.links",
+                  "onTap": {
+                    "do": [
+                      {
+                        "open": "conjure://colour/pink"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "navRow",
+                  "title": "Open colour/teal",
+                  "detail": "Another",
+                  "onTap": {
+                    "do": [
+                      {
+                        "open": "colour/teal"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "navRow",
+                  "title": "Three deep",
+                  "detail": "Push three pages in one action",
+                  "onTap": {
+                    "do": [
+                      {
+                        "push": "page",
+                        "with": {
+                          "title": "One",
+                          "how": "the theme's default"
+                        }
+                      },
+                      {
+                        "push": "page",
+                        "with": {
+                          "title": "Two",
+                          "how": "the theme's default"
+                        }
+                      },
+                      {
+                        "push": "page",
+                        "with": {
+                          "title": "Three",
+                          "how": "the theme's default"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

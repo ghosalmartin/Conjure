@@ -72,4 +72,55 @@ class ActionsTest {
         assertEquals(listOf("fine" to emptyMap<String, Any?>()), events)
         assertEquals("i1", store.at(store.root.value, listOf("session", "selected")))
     }
+
+    private fun session(store: FakeStore, key: String) = store.at(store.root.value, listOf("session", key))
+
+    @Test
+    fun `a push carries its arguments computed with item and back returns`() = runTest {
+        val store = FakeStore(mapOf("session" to mapOf("tab" to "home", "stack" to emptyList<Any>())))
+        val book = spellbook(store, mutableListOf(), backgroundScope)
+        book.perform(mapOf("push" to "detail", "with" to mapOf("id" to item("id")), "transition" to "slideUp"), mapOf("id" to "i9"))
+        assertEquals(listOf(mapOf("screen" to "detail", "with" to mapOf("id" to "i9"), "transition" to "slideUp")), session(store, "stack"))
+        assertEquals("detail", session(store, "screen"))
+        assertEquals(mapOf("id" to "i9"), session(store, "with"))
+        book.perform(mapOf("back" to true))
+        assertEquals(emptyList<Any>(), session(store, "stack"))
+        assertEquals("home", session(store, "screen"))
+    }
+
+    @Test
+    fun `a sheet leaves the screen under it showing`() = runTest {
+        val store = FakeStore(mapOf("session" to mapOf("tab" to "home", "stack" to emptyList<Any>())))
+        val book = spellbook(store, mutableListOf(), backgroundScope)
+        book.perform(mapOf("do" to listOf(mapOf("push" to "detail"), mapOf("push" to "share", "present" to "sheet"))))
+        assertEquals("detail", session(store, "screen"))
+        book.perform(mapOf("dismiss" to true))
+        assertEquals(listOf(mapOf("screen" to "detail")), session(store, "stack"))
+    }
+
+    @Test
+    fun `popTo root and tab trim the stack`() = runTest {
+        val store = FakeStore(mapOf("session" to mapOf("tab" to "home", "stack" to emptyList<Any>())))
+        val book = spellbook(store, mutableListOf(), backgroundScope)
+        book.perform(mapOf("do" to listOf(mapOf("push" to "a"), mapOf("push" to "b"), mapOf("push" to "c"), mapOf("popTo" to "a"))))
+        assertEquals(listOf(mapOf("screen" to "a")), session(store, "stack"))
+        book.perform(mapOf("do" to listOf(mapOf("push" to "b"), mapOf("root" to true))))
+        assertEquals(emptyList<Any>(), session(store, "stack"))
+        book.perform(mapOf("do" to listOf(mapOf("push" to "b"), mapOf("tab" to "search"))))
+        assertEquals(emptyList<Any>(), session(store, "stack"))
+        assertEquals("search", session(store, "screen"))
+    }
+
+    @Test
+    fun `open matches a link against nav links`() = runTest {
+        val store = FakeStore(mapOf(
+            "session" to mapOf("tab" to "home", "stack" to emptyList<Any>()),
+            "nav" to mapOf("links" to listOf(mapOf("path" to "detail/{id}", "screen" to "detail", "present" to "sheet"))),
+        ))
+        val book = spellbook(store, mutableListOf(), backgroundScope)
+        book.perform(mapOf("open" to "conjure://detail/42?from=mail"))
+        assertEquals(listOf(mapOf("screen" to "detail", "with" to mapOf("from" to "mail", "id" to "42"), "present" to "sheet")), session(store, "stack"))
+        book.perform(mapOf("open" to "nowhere/at/all"))
+        assertEquals(1, (session(store, "stack") as List<*>).size)
+    }
 }

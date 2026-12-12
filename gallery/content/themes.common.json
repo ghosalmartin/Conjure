@@ -17,7 +17,8 @@
     "violet": "#A78BFA",
     "pink": "#F472B6",
     "teal": "#2DD4BF",
-    "orange": "#FB923C"
+    "orange": "#FB923C",
+    "scrim": "#99000000"
   },
   "typography": {
     "display": {
@@ -133,6 +134,29 @@
         "topStart": 16,
         "topEnd": 16
       }
+    }
+  },
+  "transitions": {
+    "push": {
+      "type": "slide",
+      "from": "end",
+      "duration": 320,
+      "easing": "emphasized"
+    },
+    "tab": {
+      "type": "fade",
+      "duration": 180
+    },
+    "gentle": {
+      "type": "fade",
+      "duration": 600,
+      "easing": "linear"
+    },
+    "drop": {
+      "type": "slide",
+      "from": "top",
+      "duration": 420,
+      "easing": "emphasized"
     }
   }
 }

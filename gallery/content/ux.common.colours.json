@@ -2,6 +2,14 @@
   "{returns}": {
     "object": {
       "type": "screen",
+      "depth": {
+        "{returns}": {
+          "item": [
+            "depth"
+          ]
+        },
+        "default": 0
+      },
       "title": "Colour",
       "subtitle": "Every colour is a token. Tokens can name other tokens, and take an opacity: accent/40.",
       "children": {
@@ -517,6 +525,34 @@
                         {
                           "type": "text",
                           "text": "#FB923C",
+                          "size": 11,
+                          "style": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "column",
+                      "spacing": "xs",
+                      "children": [
+                        {
+                          "type": "box",
+                          "fill": "width",
+                          "height": 64,
+                          "shape": "medium",
+                          "background": "scrim",
+                          "border": {
+                            "width": 1,
+                            "color": "line"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "scrim",
+                          "style": "label"
+                        },
+                        {
+                          "type": "text",
+                          "text": "#99000000",
                           "size": 11,
                           "style": "code"
                         }

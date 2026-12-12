@@ -36,5 +36,12 @@
   "colors": {
     "accent": "#0A84FF",
     "onAccent": "#FFFFFF"
+  },
+  "transitions": {
+    "push": {
+      "type": "slide",
+      "from": "end",
+      "duration": 350
+    }
   }
 }

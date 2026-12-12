@@ -1,0 +1,9 @@
+{
+  "transitions": {
+    "push": {
+      "type": "scale",
+      "duration": 260,
+      "easing": "emphasized"
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "column",
+      "fill": "width",
+      "shape": "tab",
+      "background": "surface",
+      "padding": {
+        "horizontal": "gutter",
+        "top": "m",
+        "bottom": "xxl"
+      },
+      "insets": "bottom",
+      "spacing": "m",
+      "align": "center",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "type": "box",
+              "width": 40,
+              "height": 4,
+              "shape": "pill",
+              "background": "line"
+            },
+            {
+              "type": "text",
+              "text": "A sheet",
+              "style": "title"
+            },
+            {
+              "type": "text",
+              "text": "Over the screen below it, which stays where it was. Tap outside, or here, to dismiss it.",
+              "style": "body",
+              "textAlign": "center"
+            },
+            {
+              "type": "button",
+              "label": "Dismiss",
+              "fill": "width",
+              "onTap": {
+                "do": [
+                  {
+                    "dismiss": true
+                  }
+                ]
+              }
+            },
+            {
+              "type": "button",
+              "label": "Push a page from here",
+              "variant": "outlined",
+              "fill": "width",
+              "onTap": {
+                "do": [
+                  {
+                    "dismiss": true
+                  },
+                  {
+                    "push": "page",
+                    "with": {
+                      "title": "From a sheet",
+                      "how": "slideUp"
+                    },
+                    "transition": "slideUp"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

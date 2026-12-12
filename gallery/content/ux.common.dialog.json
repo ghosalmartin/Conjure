@@ -1,0 +1,67 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "column",
+      "width": 300,
+      "shape": "large",
+      "background": "raised",
+      "padding": "xl",
+      "spacing": "m",
+      "shadow": {
+        "elevation": 24,
+        "color": "#000000"
+      },
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "type": "text",
+              "text": "A dialog",
+              "style": "title"
+            },
+            {
+              "type": "text",
+              "text": "Also just a screen, presented as a dialog. Its buttons are actions like any other.",
+              "style": "body"
+            },
+            {
+              "type": "row",
+              "spacing": "s",
+              "arrange": "end",
+              "fill": "width",
+              "children": [
+                {
+                  "type": "button",
+                  "label": "Cancel",
+                  "variant": "text",
+                  "onTap": {
+                    "do": [
+                      {
+                        "dismiss": true
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "button",
+                  "label": "OK",
+                  "onTap": {
+                    "do": [
+                      {
+                        "dismiss": true
+                      },
+                      {
+                        "set": "session.tapped",
+                        "to": "OK in a dialog"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

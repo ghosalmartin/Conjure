@@ -1,0 +1,60 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "screen",
+      "depth": {
+        "{returns}": {
+          "item": [
+            "depth"
+          ]
+        },
+        "default": 0
+      },
+      "title": {
+        "{returns}": {
+          "item": [
+            "name"
+          ]
+        }
+      },
+      "subtitle": "Opened by a link: its name came from the path.",
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "Colour",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "box",
+                              "fill": "width",
+                              "height": 200,
+                              "shape": "large",
+                              "background": {
+                                "{returns}": {
+                                  "item": [
+                                    "name"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

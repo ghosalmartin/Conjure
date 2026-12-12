@@ -2,6 +2,14 @@
   "{returns}": {
     "object": {
       "type": "screen",
+      "depth": {
+        "{returns}": {
+          "item": [
+            "depth"
+          ]
+        },
+        "default": 0
+      },
       "title": "Typography",
       "subtitle": "Every style here is a token in the theme: size, weight, line height, letter spacing, family.",
       "children": {

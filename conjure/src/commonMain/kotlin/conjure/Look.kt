@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
  * - `typography`: names to text styles: `size`, `weight` (100 to 900, or a name), `lineHeight`, `spacing` (letter spacing,
  *   in em), `family` ("sans", "serif", "mono" or "cursive"), `italic`, `decoration` ("underline", "lineThrough"),
  *   `uppercase` and `color`. A style may name another as `base`, and take its values for any it doesn't give.
+ * - `transitions`: names to transitions, `push` and `tab` among them, for navigation to use by default.
  */
 @Immutable
 public class Look(private val theme: Map<*, *>) {
@@ -41,6 +42,10 @@ public class Look(private val theme: Map<*, *>) {
     private val spacing = theme["spacing"] as? Map<*, *> ?: emptyMap<Any, Any>()
     private val shapes = theme["shapes"] as? Map<*, *> ?: emptyMap<Any, Any>()
     private val typography = theme["typography"] as? Map<*, *> ?: emptyMap<Any, Any>()
+    private val transitions = theme["transitions"] as? Map<*, *> ?: emptyMap<Any, Any>()
+
+    /** Named transitions, for navigation: see [Navigator]. */
+    internal fun transitions(): Map<*, *> = transitions
 
     /** A colour, from hex or a token's name, with an opacity after a slash. */
     public fun colour(value: Any?): Color? = colour(value, 0)

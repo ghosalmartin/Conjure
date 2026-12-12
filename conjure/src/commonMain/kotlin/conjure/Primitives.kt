@@ -142,6 +142,7 @@ internal val primitives: Map<String, Renderer> = mapOf(
         )
     },
     "list" to { node -> LazyList(node) },
+    "navigator" to { node -> Navigator(node) },
     "crossfade" to { node ->
         // What is drawn for each key, so the one going out keeps drawing what it drew.
         val drawn = remember { HashMap<Any?, Any?>() }
@@ -272,6 +273,10 @@ internal sealed interface Slot {
 internal val LocalSlot = staticCompositionLocalOf<Slot> { Slot.None }
 
 /** Every primitive's own modifiers, from its node, taking on the tap and the inspection its component or list gave it. */
+/** Every primitive's own modifiers, for primitives drawn elsewhere. */
+@Composable
+internal fun Map<*, *>.modifierFor(): Modifier = modifier()
+
 @Composable
 private fun Map<*, *>.modifier(): Modifier {
     val node = this

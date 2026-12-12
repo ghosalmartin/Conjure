@@ -1,0 +1,23 @@
+{
+  "screens": {
+    "sheet": {
+      "present": "sheet"
+    },
+    "dialog": {
+      "present": "dialog"
+    },
+    "player": {
+      "transition": "slideUp"
+    }
+  },
+  "links": [
+    {
+      "path": "colour/{name}",
+      "screen": "swatch"
+    },
+    {
+      "path": "page/{title}",
+      "screen": "page"
+    }
+  ]
+}

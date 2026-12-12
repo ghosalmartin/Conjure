@@ -2,6 +2,14 @@
   "{returns}": {
     "object": {
       "type": "screen",
+      "depth": {
+        "{returns}": {
+          "item": [
+            "depth"
+          ]
+        },
+        "default": 0
+      },
       "title": "Buttons",
       "subtitle": "One template, its variants and sizes chosen by data. Tap one.",
       "children": {

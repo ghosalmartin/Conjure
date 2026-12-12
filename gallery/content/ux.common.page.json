@@ -1,0 +1,100 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "screen",
+      "depth": {
+        "{returns}": {
+          "item": [
+            "depth"
+          ]
+        },
+        "default": 0
+      },
+      "title": {
+        "{returns}": {
+          "item": [
+            "title"
+          ]
+        },
+        "default": "Page"
+      },
+      "subtitle": {
+        "{returns}": {
+          "list": [
+            "Arrived by ",
+            {
+              "{returns}": {
+                "item": [
+                  "how"
+                ]
+              },
+              "default": "a link"
+            },
+            ", ",
+            {
+              "{returns}": {
+                "item": [
+                  "depth"
+                ]
+              }
+            },
+            " deep"
+          ]
+        }
+      },
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "type": "section",
+              "title": "From here",
+              "children": [
+                {
+                  "type": "button",
+                  "label": "Push another",
+                  "variant": "tonal",
+                  "onTap": {
+                    "do": [
+                      {
+                        "push": "page",
+                        "with": {
+                          "title": "Another",
+                          "how": "slide"
+                        },
+                        "transition": "slide"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "button",
+                  "label": "Back to the first page",
+                  "variant": "outlined",
+                  "onTap": {
+                    "do": [
+                      {
+                        "popTo": "page"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "button",
+                  "label": "All the way back",
+                  "variant": "text",
+                  "onTap": {
+                    "do": [
+                      {
+                        "root": true
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

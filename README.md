@@ -13,6 +13,32 @@ This is an early, cut-down version, starting with the UI. It will be split into 
 - **The theme is data.** Tokens at `themes.common`, with `themes.<platform>` over them, section by section. Wherever a primitive takes a colour, size, shape or text style, it takes the value or a token's name.
 - **Actions are data.** `onTap` is a plain map such as `{"do": [{"set": "session.tapped", "to": "Play"}, {"push": "detail"}]}`, computed when tapped, with what was tapped as `item`.
 
+## Navigation
+
+Navigation is data in the store, drawn by the `navigator` primitive wherever the app's template puts it:
+- `session.tab`;
+- `session.stack`, the entries over the tab, each `{screen, with, transition, present}`;
+- `session.screen` and `session.with`, the screen showing and the top entry's arguments.
+
+Actions navigate with these steps:
+
+| Step | Does |
+|---|---|
+| `{"push": "detail", "with": {"id": …}, "transition": "slideUp", "present": "sheet"}` | Puts a screen on the stack; `with`'s values can be expressions. |
+| `replace` | Swaps the top screen for another. |
+| `back`, `dismiss` | Removes the top screen. |
+| `popTo` | Goes back to the last entry for a screen. |
+| `root` | Clears the stack. |
+| `tab` | Switches tab and clears the stack. |
+| `{"open": "conjure://detail/42"}` | Matches the link against `nav.links`, e.g. `{"path": "detail/{id}", "screen": "detail"}`, and pushes what it matches. |
+
+- **Screens:** a screen is drawn as the component of its name, with its arguments and its `depth` as `item`.
+- **Presenting:** sheets and dialogs are drawn over the screen below them. A tap outside one goes back.
+- **Transitions:**
+  - Built in: `fade`, `slide`, `slideUp`, `scale` and `none`.
+  - Or a name from the theme's `transitions`, or a spec: `{type, from, duration, easing}`.
+  - Chosen in this order: the push itself, then `nav.screens.<screen>`, then the theme's `transitions.push` (or `transitions.tab` when switching tabs).
+
 ## Primitives
 
 | Type | Draws | Its own values |
@@ -25,6 +51,7 @@ This is an early, cut-down version, starting with the UI. It will be split into 
 | `progress` | a bar | `value`, `color`, `track` |
 | `field` | a text input | `placeholder`, `text`, `onChange`, and a text style |
 | `crossfade` | `child`, fading when `key` changes | |
+| `navigator` | the screen showing, sheets and dialogs, with transitions | |
 
 All of them take:
 - `width`, `height`, `fill`, `aspect`, `weight` and `align`;
@@ -59,7 +86,8 @@ All of them take:
 - the type scale, families, weights and treatments;
 - buttons in every variant, size and shape, with icons and disabled, plus chips, badges and avatars;
 - shapes, elevation, borders and gradients;
-- the palette and its opacities.
+- the palette and its opacities;
+- navigation: every transition, sheets, dialogs, deep links and the stack.
 
 Each platform has its own look:
 - desktop puts the tabs in a sidebar;

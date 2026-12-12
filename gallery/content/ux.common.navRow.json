@@ -1,0 +1,77 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "row",
+      "fill": "width",
+      "align": "center",
+      "spacing": "m",
+      "shape": "medium",
+      "background": "surface",
+      "padding": "l",
+      "onTap": {
+        "{returns}": {
+          "item": [
+            "onTap"
+          ]
+        }
+      },
+      "children": {
+        "{returns}": {
+          "list": [
+            {
+              "{returns}": {
+                "object": {
+                  "type": "column",
+                  "weight": 1,
+                  "spacing": "xxs",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "text": {
+                                "{returns}": {
+                                  "item": [
+                                    "title"
+                                  ]
+                                }
+                              },
+                              "style": "label"
+                            }
+                          }
+                        },
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "text",
+                              "text": {
+                                "{returns}": {
+                                  "item": [
+                                    "detail"
+                                  ]
+                                }
+                              },
+                              "style": "bodySmall"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "text",
+              "text": "›",
+              "style": "title",
+              "color": "faint"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

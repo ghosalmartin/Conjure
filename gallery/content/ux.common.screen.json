@@ -13,6 +13,55 @@
           "list": [
             {
               "{returns}": {
+                "either": [
+                  {
+                    "condition": {
+                      "{returns}": {
+                        "comparison": {
+                          "greater": {
+                            "first_operand": {
+                              "{returns}": {
+                                "item": [
+                                  "depth"
+                                ]
+                              },
+                              "default": 0
+                            },
+                            "second_operand": 0
+                          }
+                        }
+                      }
+                    },
+                    "value": {
+                      "{returns}": {
+                        "object": {
+                          "type": "text",
+                          "text": "‹ Back",
+                          "style": "label",
+                          "color": "accent",
+                          "padding": {
+                            "horizontal": "gutter",
+                            "top": "l"
+                          },
+                          "onTap": {
+                            "do": [
+                              {
+                                "back": true
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "value": null
+                  }
+                ]
+              }
+            },
+            {
+              "{returns}": {
                 "object": {
                   "type": "column",
                   "spacing": "xs",
