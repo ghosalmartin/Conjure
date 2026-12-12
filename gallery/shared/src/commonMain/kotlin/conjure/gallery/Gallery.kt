@@ -40,6 +40,8 @@ import conjure.SpellbookProvider
 import conjure.parseJson
 import conjure.rememberBack
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -121,6 +123,20 @@ suspend fun startGallery(scope: CoroutineScope, storage: Storage? = fileStorage(
  */
 private val memory = MemoryStorage()
 
+/** The gallery's Spellbook and the scope its computing runs in, off the main thread, for as long as the process lives. */
+private object Kept {
+    private val work = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var started: Deferred<Spellbook>? = null
+
+    /** The Spellbook, if it is made already. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val ready: Spellbook? get() = started?.takeIf { it.isCompleted }?.getCompleted()
+
+    /** The Spellbook, made by [start] the first time it is asked for. */
+    suspend fun spellbook(start: suspend (CoroutineScope) -> Spellbook): Spellbook =
+        (started ?: work.async { start(work) }.also { started = it }).await()
+}
+
 private const val LOGGED = 60
 private const val LOG_EVERY = 400L
 
@@ -135,10 +151,9 @@ const val APP_VERSION = "0.1.0"
 @Composable
 fun GalleryApp(platform: String, debug: Boolean, device: Map<String, Any?> = emptyMap(), configure: (Spellbook) -> Unit = {}, payments: Payments? = null, back: @Composable (Back) -> Unit = {}) {
     MaterialTheme(colorScheme = darkColorScheme()) {
-        // The computing runs off the main thread, for as long as the app is showing.
-        val work = remember { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
-        DisposableEffect(work) { onDispose { work.cancel() } }
-        val spellbook by produceState<Spellbook?>(null, work) { value = startGallery(work, device = device, configure = configure, payments = payments) }
+        // One Spellbook for the app's process, not one for each time the platform draws the app, so a rotation or a
+        // window made again keeps everything in the store, and work under way, such as a payment, finishes in it.
+        val spellbook by produceState(Kept.ready) { value = Kept.spellbook { work -> startGallery(work, device = device, configure = configure, payments = payments) } }
         when (val ready = spellbook) {
             null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             else -> {
