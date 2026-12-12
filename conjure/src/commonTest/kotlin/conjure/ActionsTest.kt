@@ -80,7 +80,7 @@ class ActionsTest {
         val store = FakeStore(mapOf("session" to mapOf("tab" to "home", "stack" to emptyList<Any>())))
         val book = spellbook(store, mutableListOf(), backgroundScope)
         book.perform(mapOf("push" to "detail", "with" to mapOf("id" to item("id")), "transition" to "slideUp"), mapOf("id" to "i9"))
-        assertEquals(listOf(mapOf("screen" to "detail", "with" to mapOf("id" to "i9"), "transition" to "slideUp")), session(store, "stack"))
+        assertEquals(listOf(mapOf("link" to "detail?id=i9", "screen" to "detail", "with" to mapOf("id" to "i9"), "transition" to "slideUp")), session(store, "stack"))
         assertEquals("detail", session(store, "screen"))
         assertEquals(mapOf("id" to "i9"), session(store, "with"))
         book.perform(mapOf("back" to true))
@@ -95,7 +95,7 @@ class ActionsTest {
         book.perform(mapOf("do" to listOf(mapOf("push" to "detail"), mapOf("push" to "share", "present" to "sheet"))))
         assertEquals("detail", session(store, "screen"))
         book.perform(mapOf("dismiss" to true))
-        assertEquals(listOf(mapOf("screen" to "detail")), session(store, "stack"))
+        assertEquals(listOf(mapOf("link" to "detail", "screen" to "detail")), session(store, "stack"))
     }
 
     @Test
@@ -103,7 +103,7 @@ class ActionsTest {
         val store = FakeStore(mapOf("session" to mapOf("tab" to "home", "stack" to emptyList<Any>())))
         val book = spellbook(store, mutableListOf(), backgroundScope)
         book.perform(mapOf("do" to listOf(mapOf("push" to "a"), mapOf("push" to "b"), mapOf("push" to "c"), mapOf("popTo" to "a"))))
-        assertEquals(listOf(mapOf("screen" to "a")), session(store, "stack"))
+        assertEquals(listOf(mapOf("link" to "a", "screen" to "a")), session(store, "stack"))
         book.perform(mapOf("do" to listOf(mapOf("push" to "b"), mapOf("root" to true))))
         assertEquals(emptyList<Any>(), session(store, "stack"))
         book.perform(mapOf("do" to listOf(mapOf("push" to "b"), mapOf("tab" to "search"))))
@@ -119,7 +119,7 @@ class ActionsTest {
         ))
         val book = spellbook(store, mutableListOf(), backgroundScope)
         book.perform(mapOf("open" to "conjure://detail/42?from=mail"))
-        assertEquals(listOf(mapOf("screen" to "detail", "with" to mapOf("from" to "mail", "id" to "42"), "present" to "sheet")), session(store, "stack"))
+        assertEquals(listOf(mapOf("link" to "detail/42?from=mail", "pattern" to "detail/{id}", "screen" to "detail", "with" to mapOf("from" to "mail", "id" to "42"), "present" to "sheet")), session(store, "stack"))
         book.perform(mapOf("open" to "nowhere/at/all"))
         assertEquals(1, (session(store, "stack") as List<*>).size)
     }

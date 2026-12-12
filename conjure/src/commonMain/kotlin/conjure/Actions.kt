@@ -25,6 +25,8 @@ import spellbook.reactive.Computed
  * - `{"media": "play", "id": …}` plays, pauses, toggles, mutes, unmutes or seeks a video or audio; see [MediaController].
  * - Navigation: `push`, `replace`, `back`, `dismiss`, `popTo`, `root`, `tab` and `open`; see [Navigator].
  * - Forms and focus: `submit`, `reset`, `focus` and `blur`; see Forms.
+ * - The platform's: `share`, `copy`, `openUrl`, `notifications`, `notify` and `cancelNotification`; see [Host].
+ * - An app's own, from [Spellbook.steps]; see [StepHandler].
  *
  * Any step may have an `if`: it is done only if that computes to true.
  *
@@ -51,30 +53,7 @@ public suspend fun Spellbook.perform(action: Any?, element: Any? = null) {
     for (step in done) {
         if (step !is Map<*, *>) continue
         if ("if" in step && step["if"] != true) continue
-        when {
-            "send" in step -> {
-                // A message on the socket at that url, which some expression must be reading.
-                val url = step["send"]?.toString() ?: continue
-                reactive.send(url, step["message"])
-            }
-            "emit" in step -> {
-                val name = step["emit"]?.toString() ?: continue
-                val with = (step["with"] as? Map<*, *>).orEmpty().mapKeys { it.key.toString() }
-                emit(name, with)
-            }
-            "set" in step -> {
-                val target = step["set"]
-                val route = if (target is String) route(target) else (target as? List<*>)?.map { it as Any } ?: continue
-                set(route, step["to"])
-            }
-            "track" in step -> {
-                val properties = step["track"] as? Map<*, *> ?: continue
-                val name = properties["event"]?.toString() ?: continue
-                analytics.track(name, properties.filterKeys { it != "event" }.mapKeys { it.key.toString() })
-            }
-            "media" in step -> media(step)
-            else -> if (!formStep(step)) navigate(step)
-        }
+        handle(step, element)
     }
 }
 

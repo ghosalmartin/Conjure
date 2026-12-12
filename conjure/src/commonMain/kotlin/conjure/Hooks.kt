@@ -33,7 +33,28 @@ public class Spellbook(
     private val write: suspend (Route, Any?) -> Unit,
     /** Where the events that content tracks go. */
     public val analytics: Analytics = Analytics.None,
+    /** An app's own primitives, by type, drawn as the built-in ones are; see [Primitive]. */
+    public val primitives: Map<String, Primitive> = emptyMap(),
+    /** An app's own action steps, by the key that marks them; see [StepHandler]. */
+    public val steps: Map<String, StepHandler> = emptyMap(),
+    /** Writes many routes at once, as one change, as a store's batch does; without it, they are written one by one. */
+    private val writeAll: (suspend (List<Pair<Route, Any?>>) -> Unit)? = null,
 ) {
+    /** Writes every route and value of [updates] as one change, where the store can, so nothing sees half of them. */
+    public suspend fun setAll(updates: List<Pair<Route, Any?>>) {
+        val all = writeAll
+        if (all != null) all(updates) else for ((route, value) in updates) write(route, value)
+    }
+
+    /** What the platform does for actions, which [SpellbookProvider] installs; see [Host]. */
+    public var host: Host = Host.None
+
+    /** Local notifications and the permission to show them, which the app installs; see [Notifications]. */
+    public var notifications: Notifications = Notifications.None
+
+    /** Registers for remote notifications once they are allowed; see [PushProvider]. */
+    public var push: PushProvider = PushProvider.None
+
     /** Writes [value] at [route]; everything computed from it follows. */
     public suspend fun set(route: Route, value: Any?): Unit = write(route, value)
 
@@ -113,7 +134,10 @@ public fun SpellbookProvider(spellbook: Spellbook, platform: String, debug: Bool
     val templates = remember(spellbook, platform, scope) { Templates(spellbook, platform, scope) }
     spellbook.platform = platform
     LaunchedEffect(spellbook) { spellbook.emit("app.start", mapOf("debug" to debug)) }
-    CompositionLocalProvider(LocalSpellbook provides spellbook, LocalInspector provides inspector, LocalTemplates provides templates, LocalActionScope provides scope) {
+    val renderers = LocalRenderers.current
+    val own = remember(spellbook, renderers) { renderers + spellbook.primitives.mapValues { renderer(it.value) } }
+    CompositionLocalProvider(LocalSpellbook provides spellbook, LocalInspector provides inspector, LocalTemplates provides templates, LocalActionScope provides scope, LocalRenderers provides own, LocalDebug provides debug) {
+        PlatformGlue(spellbook, platform)
         // Every theme, and the one chosen at `themes.current`; see Themes.
         val all = valueAt("themes") as? Map<*, *>
         val themes = remember(all, platform) { Themes(all.orEmpty(), platform) }

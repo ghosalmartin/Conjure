@@ -30,11 +30,13 @@ public expect fun fileStorage(name: String): Storage
  */
 public class Persistence(private val spellbook: Spellbook, private val storage: Storage, private val quiet: Long = 400) {
 
-    /** Puts back what was kept, over whatever the store holds there now. */
+    /** Puts back what was kept, over whatever the store holds there now, then the navigation it kept; see [restoreNavigation]. */
     public suspend fun restore() {
         val text = runCatching { storage.read() }.getOrNull() ?: return
         val kept = runCatching { parseJson(text) as? Map<*, *> }.getOrNull() ?: return
         for ((path, value) in kept) spellbook.set(route(path.toString()), value)
+        // Navigation is kept as links, resolved again against content as it is now.
+        if (kept.keys.any { it.toString().let { p -> p == "session" || p.startsWith("session.") } }) spellbook.restoreNavigation()
     }
 
     /** Saves the routes at `persist` whenever they, or the list, change, until [scope] ends. */

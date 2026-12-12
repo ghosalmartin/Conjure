@@ -146,7 +146,9 @@ private fun Expand(type: String, node: Map<*, *>) {
                     is Computed.Failed -> {
                         val emit = rememberEmit()
                         LaunchedEffect(c) { emit("error", mapOf("type" to type, "message" to c.exception.message)) }
-                        Problem("\"$type\" failed: ${c.exception.message}")
+                        // Its fallback, if it has one; otherwise a problem, shown in debug builds only.
+                        val fallback = node["fallback"]
+                        if (fallback != null) Render(fallback) else Problem("\"$type\" failed: ${c.exception.message}")
                     }
                     else -> Unit
                 }
@@ -155,8 +157,13 @@ private fun Expand(type: String, node: Map<*, *>) {
     }
 }
 
+/** Whether problems are shown: in debug builds, a box saying what is wrong; in release builds, nothing. */
+internal val LocalDebug = staticCompositionLocalOf { true }
+
+/** Something content got wrong, shown in debug builds only: release builds draw nothing in its place. */
 @Composable
 internal fun Problem(text: String) {
+    if (!LocalDebug.current) return
     Text(
         text, color = Color(0xFFFFC857), fontSize = 12.sp,
         modifier = Modifier.padding(8.dp).fillMaxWidth().background(Color(0x22FFC857), RoundedCornerShape(8.dp)).padding(10.dp),

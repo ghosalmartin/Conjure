@@ -32,8 +32,12 @@ kotlin {
             implementation("io.coil-kt.coil3:coil-network-ktor3:3.7.0")
             implementation("io.ktor:ktor-client-core:3.6.2")
             implementation("io.ktor:ktor-client-websockets:3.6.2")
+            // Lifecycle, for app.foreground and app.background; Compose UI brings it already.
+            implementation("org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:2.9.6")
         }
         androidMain.dependencies {
+            // For asking for the notification permission from the activity.
+            implementation("androidx.activity:activity-ktx:1.13.0")
             implementation("io.ktor:ktor-client-okhttp:3.6.2")
             // Video and audio: Media3's ExoPlayer, and its view for the picture and controls.
             implementation("androidx.media3:media3-exoplayer:1.11.1")
