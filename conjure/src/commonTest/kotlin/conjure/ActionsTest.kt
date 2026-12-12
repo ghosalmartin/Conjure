@@ -1,5 +1,8 @@
 package conjure
 
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -122,5 +125,34 @@ class ActionsTest {
         assertEquals(listOf(mapOf("link" to "detail/42?from=mail", "pattern" to "detail/{id}", "screen" to "detail", "with" to mapOf("from" to "mail", "id" to "42"), "present" to "sheet")), session(store, "stack"))
         book.perform(mapOf("open" to "nowhere/at/all"))
         assertEquals(1, (session(store, "stack") as List<*>).size)
+    }
+
+    @Test
+    fun `add and remove change lists, counting by a key, and every change counts`() = runTest {
+        val store = FakeStore(emptyMap())
+        val book = spellbook(store, mutableListOf(), backgroundScope)
+        fun basket() = store.at(store.root.value, listOf("basket")) as List<*>
+        val tea = mapOf("id" to 1, "title" to "Tea", "price" to 3.5)
+        val add = mapOf("add" to "basket", "value" to tea, "key" to "id", "count" to "quantity")
+        book.perform(add)
+        book.perform(add)
+        book.perform(add + ("value" to mapOf("id" to 2, "title" to "Cake")))
+        assertEquals(listOf(tea + ("quantity" to 2L), mapOf("id" to 2, "title" to "Cake", "quantity" to 1L)), basket())
+        book.perform(add + ("by" to -1))
+        assertEquals(1L, (basket()[0] as Map<*, *>)["quantity"])
+        book.perform(add + ("by" to -1))
+        assertEquals(listOf(2), basket().map { (it as Map<*, *>)["id"] }, "counted down to nothing, it goes")
+        book.perform(mapOf("remove" to "basket", "key" to "id", "value" to 2))
+        assertEquals(emptyList<Any?>(), basket())
+
+        // Without a key, it adds; with a limit, the oldest go.
+        repeat(4) { i -> book.perform(mapOf("add" to listOf("seen"), "value" to i, "at" to "start", "limit" to 3)) }
+        assertEquals(listOf(3, 2, 1), store.at(store.root.value, listOf("seen")))
+        book.perform(mapOf("remove" to "seen", "at" to 0))
+        assertEquals(listOf(2, 1), store.at(store.root.value, listOf("seen")))
+
+        // Many at once, none lost.
+        coroutineScope { repeat(20) { launch { book.perform(add) } } }
+        assertEquals(20L, (basket().single() as Map<*, *>)["quantity"])
     }
 }

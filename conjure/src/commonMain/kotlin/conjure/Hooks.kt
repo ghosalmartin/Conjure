@@ -82,6 +82,9 @@ public class Spellbook(
     /** The video and audio players drawn now, by `id`, for `media` steps to control; see [MediaController]. */
     public val media: MediaControllers = MediaControllers()
 
+    /** One list change at a time, for `add` and `remove`; see Collections. */
+    internal val lists: kotlinx.coroutines.sync.Mutex = kotlinx.coroutines.sync.Mutex()
+
     /** The forms drawn, and the focus actions ask for; see Forms. */
     internal val forms: Forms = Forms()
 

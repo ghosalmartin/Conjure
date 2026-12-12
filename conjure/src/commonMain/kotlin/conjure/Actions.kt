@@ -20,6 +20,7 @@ import spellbook.reactive.Computed
  * A step that fails to compute is skipped, never the rest.
  *
  * - `{"set": route, "to": value}` writes `value` at `route`, a dotted string or a list of keys.
+ * - `{"add": route, "value": …}` and `{"remove": route, …}` change a list, as a basket's; see Collections.
  * - `{"track": {"event": "play", "id": …}}` sends an event to [Spellbook.analytics], every other value of it a property.
  * - `{"send": url, "message": …}` sends a message on the WebSocket at `url` that a `socket` expression is reading.
  * - `{"emit": "name", "with": {…}}` emits an event, which rules at `events.on` may act on; see [emit].

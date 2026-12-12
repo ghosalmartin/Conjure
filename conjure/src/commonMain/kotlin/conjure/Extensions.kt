@@ -94,6 +94,8 @@ internal val builtInSteps: Map<String, StepHandler> = buildMap {
         val url = step["send"]?.toString() ?: return@StepHandler
         reactive.send(url, step["message"])
     })
+    put("add", StepHandler { step, _ -> addStep(step) })
+    put("remove", StepHandler { step, _ -> removeStep(step) })
     put("media", StepHandler { step, _ -> media(step) })
     put("pay", StepHandler { step, _ -> pay(step) })
     put("haptic", StepHandler { step, _ -> (haptics ?: feedback).perform(step["haptic"].toString()) })
