@@ -50,7 +50,7 @@ private object Unread
 
 /**
  * What is behind a long-pressed component: the component as drawn, what the store holds at its route before anything
- * is computed, and what that computes to, live. What the store holds can be edited here, as a server would change it.
+ * is computed, and what that computes to, live. What the store holds can be edited here, as new content would change it.
  */
 @Composable
 internal fun InspectorSheet(inspector: Inspector) {

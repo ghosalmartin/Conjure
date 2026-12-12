@@ -17,8 +17,8 @@ import conjure.gallery.GalleryApp
 import java.io.File
 
 /**
- * The gallery for Android, with the inspector in debuggable builds only. Those builds also take content pushes, as a
- * server would send them: a JSON file of routes and values, pushed to the app's files and announced with
+ * The gallery for Android, with the inspector in debuggable builds only. Those builds also take content pushes, as
+ * new content would arrive: a JSON file of routes and values, pushed to the app's files and announced with
  * `adb shell am broadcast -a conjure.gallery.PUSH --es file content.json`. The system back goes back through the
  * screens content has pushed, and from the first one leaves the app.
  */

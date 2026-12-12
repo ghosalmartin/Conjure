@@ -93,7 +93,7 @@ public fun SpellbookProvider(spellbook: Spellbook, platform: String, debug: Bool
     val templates = remember(spellbook, platform, scope) { Templates(spellbook, platform, scope) }
     CompositionLocalProvider(LocalSpellbook provides spellbook, LocalInspector provides inspector, LocalTemplates provides templates) {
         // The tokens at `themes.common`, with those at `themes.<platform>` over them, section by section, and over both,
-        // `themes.overrides`, for what the user or the server chooses while the app runs.
+        // `themes.overrides`, for what the user chooses, or new content sets, while the app runs.
         val common = valueAt("themes.common") as? Map<*, *>
         val own = valueAt("themes.$platform") as? Map<*, *>
         val overrides = valueAt("themes.overrides") as? Map<*, *>

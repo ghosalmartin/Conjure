@@ -40,15 +40,15 @@ import spellbook.reactive.Reactive
 import spellbook.reactive.Source
 
 /**
- * Content pushed while the app runs, in debug builds: a JSON object of routes and what to put at each, as a server
- * would send new content. On Android, `adb shell am broadcast` delivers them.
+ * Content pushed while the app runs, in debug builds: a JSON object of routes and what to put at each, as a newly
+ * delivered piece of content. On Android, `adb shell am broadcast` delivers them.
  */
 object DebugPushes {
     val pushes = MutableSharedFlow<String>(extraBufferCapacity = 64)
 }
 
 /**
- * A store holding the content in ../content, one file per route, as a server would serve it, with what content lists
+ * A store holding the content in ../content, one file per route, as it would be delivered, with what content lists
  * at `persist` put back from the last run and kept from now on.
  */
 suspend fun startGallery(scope: CoroutineScope, storage: Storage? = fileStorage("gallery.json")): Spellbook {

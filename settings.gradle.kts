@@ -1,4 +1,4 @@
-// Conjure: server-driven UI for Compose Multiplatform. Content describes everything on screen as data, computed by
+// Conjure: UI made of content, for Compose Multiplatform. Content describes everything on screen as data, computed by
 // Spellbook from an AnySubscripts store; Conjure draws it with a handful of primitives and the theme's tokens.
 pluginManagement {
     repositories {

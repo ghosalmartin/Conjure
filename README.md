@@ -1,6 +1,8 @@
 # Conjure
 
-Server-driven UI for Compose Multiplatform: Android, iOS and desktop. Content describes everything on screen as data: text, typography, colours, shapes, buttons, layouts and screens, with a different look for each platform if it likes. Conjure draws it with a handful of primitives.
+UI made of content, for Compose Multiplatform: Android, iOS and desktop. Content describes everything on screen as data: text, typography, colours, shapes, buttons, layouts, screens, navigation and what persists, with a different look for each platform if it likes. Conjure draws it with a handful of primitives.
+
+It isn't server-driven UI. A server, a file or a bundle only delivers content, and everything else happens on the device: computing, navigating, persisting and drawing, with no round trips. New content changes the app without a release.
 
 Content lives in an [AnySubscripts](https://github.com/ghosalmartin/AnySubscripts) store and is computed by [Spellbook](https://github.com/ghosalmartin/Spellbook) expressions, so it can read the store, choose, filter and map, and changes on screen as soon as the store does.
 

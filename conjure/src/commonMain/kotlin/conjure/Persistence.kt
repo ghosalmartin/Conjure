@@ -24,7 +24,7 @@ public interface Storage {
 public expect fun fileStorage(name: String): Storage
 
 /**
- * Keeps the routes content lists at `persist` between runs, as a server would keep a user's state: [restore] puts what
+ * Keeps the routes content lists at `persist` between runs, on the device: [restore] puts what
  * was kept back into the store, and [keep] saves those routes whenever they change, [quiet] milliseconds after the
  * last change. What is kept is a JSON object of routes and their values.
  */
