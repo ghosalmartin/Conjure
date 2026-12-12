@@ -14,9 +14,6 @@ import io.ktor.http.takeFrom
 import io.ktor.websocket.Frame
 import io.ktor.websocket.close
 import io.ktor.websocket.readText
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.flow.filterIsInstance
@@ -63,12 +60,12 @@ public class Network(private val client: HttpClient = HttpClient { install(HttpT
             for (h in request.headers) header(h.name, h.value)
             if (request.protocols.isNotEmpty()) header("Sec-WebSocket-Protocol", request.protocols.joinToString(", "))
         }
-        val closing = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         return object : SocketConnection {
             override val incoming: Flow<String> = session.incoming.consumeAsFlow().filterIsInstance<Frame.Text>().map { it.readText() }
             override suspend fun send(text: String) = session.send(Frame.Text(text))
             override fun close() {
-                closing.launch { session.close() }
+                // The session is a scope of its own, which ends with the socket, so closing leaves nothing behind.
+                session.launch { session.close() }
             }
         }
     }
