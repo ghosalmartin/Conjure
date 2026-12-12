@@ -3,6 +3,7 @@ package conjure
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import spellbook.Compute
 import spellbook.reactive.Reactive
@@ -113,5 +114,57 @@ class EventsTest {
         store.set(listOf("session"), mapOf("tab" to "home", "screen" to "home", "stack" to emptyList<Any>()))
         spellbook(store, backgroundScope).emit("loop")
         assertEquals(1, tracked.size)
+    }
+
+    @Test
+    fun `remembered events are counted at events seen, before the rules see them`() = runTest {
+        val store = Store(mapOf("events" to mapOf(
+            "remember" to listOf("paywall.*"),
+            "on" to listOf(forward("paywall.shown", condition = mapOf(Compute.RETURNS to mapOf("comparison" to mapOf("less" to mapOf(
+                "first_operand" to mapOf(Compute.RETURNS to mapOf("from" to listOf("events", "seen", "paywall.shown", "times"))),
+                "second_operand" to 3))))))
+        )))
+        val book = spellbook(store, backgroundScope)
+        repeat(4) { book.emit("paywall.shown") }
+        book.emit("other")
+        val seen = store.at(listOf("events", "seen")) as Map<*, *>
+        assertEquals(setOf("paywall.shown"), seen.keys)
+        assertEquals(4L, (seen["paywall.shown"] as Map<*, *>)["times"])
+        assertEquals(2, tracked.size, "shown at most so often: while it had been seen fewer than 3 times")
+    }
+
+    @Test
+    fun `an action waits for when, is dropped by discard, skips steps whose if is false, and emits`() = runTest {
+        val store = Store(mapOf(
+            "ready" to false, "cancel" to false,
+            "events" to mapOf("on" to listOf(forward("hello"))),
+        ))
+        val book = spellbook(store, backgroundScope)
+        val first = backgroundScope.launch {
+            book.perform(mapOf("when" to mapOf(Compute.RETURNS to mapOf("from" to listOf("ready"))), "do" to listOf(
+                mapOf("set" to "done", "to" to true),
+                mapOf("if" to false, "set" to "skipped", "to" to true),
+                mapOf("emit" to "hello", "with" to mapOf("n" to 1)),
+            )), null)
+        }
+        val second = backgroundScope.launch {
+            book.perform(mapOf(
+                "when" to mapOf(Compute.RETURNS to mapOf("from" to listOf("ready"))),
+                "discard" to mapOf(Compute.RETURNS to mapOf("from" to listOf("cancel"))),
+                "do" to listOf(mapOf("set" to "never", "to" to true)),
+            ), null)
+        }
+        kotlinx.coroutines.delay(100)
+        assertEquals(null, store.at(listOf("done")), "nothing happens until it is ready")
+        store.set(listOf("cancel"), true)
+        kotlinx.coroutines.delay(100)
+        assertTrue(second.isCompleted, "discarded")
+        store.set(listOf("ready"), true)
+        kotlinx.coroutines.delay(100)
+        assertTrue(first.isCompleted)
+        assertEquals(true, store.at(listOf("done")))
+        assertEquals(null, store.at(listOf("skipped")))
+        assertEquals(null, store.at(listOf("never")))
+        assertEquals(listOf("hello" to 1), tracked.map { it.first to it.second["n"] })
     }
 }

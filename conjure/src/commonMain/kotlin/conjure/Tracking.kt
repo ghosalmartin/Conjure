@@ -27,6 +27,9 @@ import kotlin.time.TimeSource
  * Each carries `component`, its type; `id`, its `id` or its data's; `values`, its own values that are text, numbers or
  * booleans; `path`, where it is, such as "app/home/rail[2]/poster[5]", and `lineage`, the same as a list; `index` and
  * `list`, the list's `context`, when it is an element of one; and `screen`.
+ *
+ * A component's `analytics`, a map, is added to its events and those of every component inside it, the nearest
+ * component's values winning: a rail can say `{"rail": "Trending"}` once, and every poster in it carries it.
  */
 
 /** A component, as its events describe it. */
@@ -42,6 +45,9 @@ internal val LocalLineage = compositionLocalOf<List<Map<String, Any?>>> { emptyL
 internal class ListItem(val index: Int, val context: Any?)
 
 internal val LocalListItem = compositionLocalOf<ListItem?> { null }
+
+/** The `analytics` of the components a component is inside, merged, the nearest winning. */
+internal val LocalAnalytics = compositionLocalOf<Map<String, Any?>> { emptyMap() }
 
 /** The screen being drawn, for events to say where they happened. */
 internal val LocalScreen = compositionLocalOf<Any?> { null }
@@ -61,14 +67,17 @@ internal fun appearRule(value: Any?): AppearRule {
 
 /** How [node] of [type] is described in its events, drawn where the composition says. */
 @Composable
-internal fun tracked(type: String, node: Map<*, *>): Pair<Tracked, List<Map<String, Any?>>> {
+internal fun tracked(type: String, node: Map<*, *>): Triple<Tracked, List<Map<String, Any?>>, Map<String, Any?>> {
     val lineage = LocalLineage.current
+    val inherited = LocalAnalytics.current
+    val analytics = (node["analytics"] as? Map<*, *>)?.let { own -> inherited + own.mapKeys { it.key.toString() } } ?: inherited
     val item = LocalListItem.current
     val id = node["id"] ?: (node["value"] as? Map<*, *>)?.get("id")
     val segment = mapOf("type" to type, "id" to id, "index" to item?.index)
     val path = lineage + segment
-    return remember(type, node, lineage, item) {
+    return Triple(remember(type, node, lineage, item, analytics) {
         Tracked(buildMap {
+            putAll(analytics)
             put("component", type)
             id?.let { put("id", it) }
             put("values", node.filter { (k, v) -> k != "type" && (v is String || v is Number || v is Boolean) }.mapKeys { it.key.toString() })
@@ -79,7 +88,7 @@ internal fun tracked(type: String, node: Map<*, *>): Pair<Tracked, List<Map<Stri
                 if (it.context != null) put("list", it.context)
             }
         })
-    } to path
+    }, path, analytics)
 }
 
 /** Watches what this primitive draws for [tracked] components: when it appears, and when it disappears. */

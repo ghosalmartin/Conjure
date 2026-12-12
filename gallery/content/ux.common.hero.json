@@ -1,0 +1,19 @@
+{
+  "{returns}": {
+    "object": {
+      "type": "column",
+      "spacing": "s",
+      "padding": "l",
+      "shape": "large",
+      "gradient": "sunrise",
+      "children": {
+        "{returns}": {
+          "item": [
+            "children"
+          ]
+        },
+        "default": []
+      }
+    }
+  }
+}

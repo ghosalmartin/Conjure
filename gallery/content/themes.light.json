@@ -1,0 +1,14 @@
+{
+  "colors": {
+    "ink": "#F6F7FB",
+    "surface": "#FFFFFF",
+    "raised": "#EEF0F6",
+    "line": "#D9DCE6",
+    "text": "#11131A",
+    "muted": "#555B6E",
+    "faint": "#8A90A3",
+    "accent": "#3B5BDB",
+    "onAccent": "#FFFFFF",
+    "scrim": "#11131A99"
+  }
+}

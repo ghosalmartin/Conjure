@@ -1,0 +1,8 @@
+{
+  "extends": "light",
+  "colors": {
+    "accent": "#E8590C",
+    "ink": "#FFF4E6",
+    "raised": "#FFE8CC"
+  }
+}

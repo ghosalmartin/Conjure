@@ -19,6 +19,226 @@
               "{returns}": {
                 "object": {
                   "type": "section",
+                  "title": "Theme",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "row",
+                              "spacing": "s",
+                              "children": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "chip",
+                                          "label": "Dark",
+                                          "selected": {
+                                            "{returns}": {
+                                              "comparison": {
+                                                "equal": {
+                                                  "first_operand": {
+                                                    "{returns}": {
+                                                      "from": [
+                                                        "themes",
+                                                        "current"
+                                                      ]
+                                                    },
+                                                    "default": null
+                                                  },
+                                                  "second_operand": null
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "onTap": {
+                                            "do": [
+                                              {
+                                                "set": "themes.current",
+                                                "to": null
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "chip",
+                                          "label": "Light",
+                                          "selected": {
+                                            "{returns}": {
+                                              "comparison": {
+                                                "equal": {
+                                                  "first_operand": {
+                                                    "{returns}": {
+                                                      "from": [
+                                                        "themes",
+                                                        "current"
+                                                      ]
+                                                    },
+                                                    "default": null
+                                                  },
+                                                  "second_operand": "light"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "onTap": {
+                                            "do": [
+                                              {
+                                                "set": "themes.current",
+                                                "to": "light"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "chip",
+                                          "label": "Sunset",
+                                          "selected": {
+                                            "{returns}": {
+                                              "comparison": {
+                                                "equal": {
+                                                  "first_operand": {
+                                                    "{returns}": {
+                                                      "from": [
+                                                        "themes",
+                                                        "current"
+                                                      ]
+                                                    },
+                                                    "default": null
+                                                  },
+                                                  "second_operand": "sunset"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "onTap": {
+                                            "do": [
+                                              {
+                                                "set": "themes.current",
+                                                "to": "sunset"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "style": "bodySmall",
+                          "text": "Themes extend one another and merge deeply: Sunset is Light with a warmer accent. The choice persists."
+                        },
+                        {
+                          "type": "card",
+                          "theme": "light",
+                          "title": "Drawn in the light theme",
+                          "children": [
+                            {
+                              "type": "text",
+                              "style": "bodySmall",
+                              "text": "A component with a theme draws everything inside it with that theme, whatever is around it."
+                            },
+                            {
+                              "type": "button",
+                              "label": "Light button"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "hero",
+                          "children": [
+                            {
+                              "type": "button",
+                              "label": "Styled by “hero button”"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "Gradients",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "row",
+                              "spacing": "s",
+                              "children": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "type": "box",
+                                      "width": 96,
+                                      "height": 64,
+                                      "shape": "medium",
+                                      "gradient": "sunrise"
+                                    },
+                                    {
+                                      "type": "box",
+                                      "width": 96,
+                                      "height": 64,
+                                      "shape": "medium",
+                                      "gradient": {
+                                        "colors": [
+                                          "accent",
+                                          "#2DD4BF"
+                                        ],
+                                        "angle": 45
+                                      }
+                                    },
+                                    {
+                                      "type": "box",
+                                      "width": 96,
+                                      "height": 64,
+                                      "shape": "medium",
+                                      "gradient": "glow"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "style": "bodySmall",
+                          "text": "Named in the theme, at any angle, radial, and with stops."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "{returns}": {
+                "object": {
+                  "type": "section",
                   "title": "Accent, kept between runs",
                   "children": {
                     "{returns}": {

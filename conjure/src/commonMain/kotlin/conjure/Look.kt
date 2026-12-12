@@ -1,5 +1,14 @@
 package conjure
 
+import kotlin.math.sin
+import kotlin.math.cos
+import kotlin.math.abs
+import kotlin.math.PI
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.Shader
+import androidx.compose.ui.graphics.LinearGradientShader
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CutCornerShape
@@ -37,7 +46,7 @@ import androidx.compose.ui.unit.sp
  * - `transitions`: names to transitions, `push` and `tab` among them, for navigation to use by default.
  */
 @Immutable
-public class Look(private val theme: Map<*, *>) {
+public class Look(internal val theme: Map<*, *>) {
     private val colors = theme["colors"] as? Map<*, *> ?: emptyMap<Any, Any>()
     private val spacing = theme["spacing"] as? Map<*, *> ?: emptyMap<Any, Any>()
     private val shapes = theme["shapes"] as? Map<*, *> ?: emptyMap<Any, Any>()
@@ -99,10 +108,37 @@ public class Look(private val theme: Map<*, *>) {
 
     /** A gradient: {colors, direction: "vertical" or "horizontal"}. */
     public fun gradient(value: Any?): Brush? {
-        val spec = value as? Map<*, *> ?: return null
+        // A name is one of the theme's `gradients`.
+        val spec = (if (value is String) (theme["gradients"] as? Map<*, *>)?.get(value) else value) as? Map<*, *> ?: return null
         val colours = (spec["colors"] as? List<*>).orEmpty().mapNotNull { colour(it) }
         if (colours.size < 2) return null
-        return if (spec["direction"] == "horizontal") Brush.horizontalGradient(colours) else Brush.verticalGradient(colours)
+        // Where each colour sits, from 0 to 1; evenly spaced if not given.
+        val at = (spec["stops"] as? List<*>)?.mapNotNull { (it as? Number)?.toFloat() }?.takeIf { it.size == colours.size }
+        val stops = colours.indices.map { i -> (at?.get(i) ?: (i.toFloat() / (colours.size - 1))) to colours[i] }.toTypedArray()
+        if (spec["type"] == "radial") return Brush.radialGradient(*stops)
+        // An angle as CSS has it: 0 towards the top, 90 towards the end, 180, the default, towards the bottom.
+        val angle = (spec["angle"] as? Number)?.toDouble() ?: when (spec["direction"]) {
+            "horizontal" -> 90.0
+            else -> 180.0
+        }
+        return angled(angle, stops)
+    }
+
+    private fun angled(degrees: Double, stops: Array<Pair<Float, Color>>): Brush = object : ShaderBrush() {
+        override fun createShader(size: Size): Shader {
+            val radians = degrees * PI / 180
+            val dx = sin(radians).toFloat()
+            val dy = -cos(radians).toFloat()
+            // As CSS does, the line is long enough that the corners get the first and last colours.
+            val half = (abs(size.width * dx) + abs(size.height * dy)) / 2
+            val centre = Offset(size.width / 2, size.height / 2)
+            return LinearGradientShader(
+                from = centre - Offset(dx * half, dy * half),
+                to = centre + Offset(dx * half, dy * half),
+                colors = stops.map { it.second },
+                colorStops = stops.map { it.first },
+            )
+        }
     }
 
     /** A text's values: its own, and for any it doesn't give, those of its `style`, and the style's `base`, in turn. */

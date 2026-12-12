@@ -13,7 +13,7 @@ This is an early, cut-down version, starting with the UI. It will be split into 
 - **Primitives are the only UI in code.** They lay out and paint, and know nothing about any app.
 - **Components are templates in content.** Any type that isn't a primitive is a component whose template is in the store at `ux.<platform>.<type>`, or for a type a platform doesn't define for itself, `ux.common.<type>`. The template is computed with the component as `item`, and what it computes to is drawn: primitives, or more components. A button, a card, a tab bar and the app itself are all content.
 - **The theme is data.** Tokens at `themes.common`, with `themes.<platform>` over them, section by section, and `themes.overrides` over both, for choices made while the app runs. Wherever a primitive takes a colour, size, shape or text style, it takes the value or a token's name.
-- **Actions are data.** `onTap` is a plain map such as `{"do": [{"set": "session.tapped", "to": "Play"}, {"push": "detail"}]}`, computed when tapped, with what was tapped as `item`.
+- **Actions are data.** `onTap` is a plain map such as `{"do": [{"set": "session.tapped", "to": "Play"}, {"push": "detail"}]}`, computed when tapped, with what was tapped as `item`. Steps are `set`, `track`, `emit` and navigation, and any step may have an `if`. An action with `when` waits until it is true, which may be long after, unless `discard` turns true first.
 
 ## Navigation
 
@@ -40,6 +40,15 @@ Actions navigate with these steps:
   - Built in: `fade`, `slide`, `slideUp`, `scale` and `none`.
   - Or a name from the theme's `transitions`, or a spec: `{type, from, duration, easing}`.
   - Chosen in this order: the push itself, then `nav.screens.<screen>`, then the theme's `transitions.push` (or `transitions.tab` when switching tabs).
+
+## Themes
+
+Every theme is at `themes`, each layer merged deeply over the one below, so a theme says only what it changes:
+1. `themes.common`, then `themes.<platform>`;
+2. the theme `themes.current` names, after any it `extends`, in turn: `{"extends": "light", "colors": {"accent": "#E8590C"}}`;
+3. `themes.overrides`, for what the user chooses, or new content sets, while the app runs.
+
+A component with a `theme` draws itself and everything inside it with that theme, through a composition local, so themes nest. A theme's `components` give components values they don't give themselves, by selector: `"button"` for every button, `"hero button"` for a button anywhere inside a hero. The longer selector wins, and a component's own values win over all of them. A theme's `gradients` are named gradients: `{"colors": [...], "angle": 135, "stops": [...]}`, or `"type": "radial"`.
 
 ## Events
 
@@ -71,7 +80,11 @@ Rules at `events.on` say what each event does, with the event as `item`. `on` is
 ]}}
 ```
 
-Apps emit their own with `spellbook.emit(name, properties)`, such as `app.background`. Actions run in the provider's scope, so a tap that navigates away still finishes.
+A component's `analytics`, a map, is added to its events and those of every component inside it, the nearest winning: a rail says `{"rail": "Trending"}` once and every poster in it carries it.
+
+Events matching `events.remember` are counted at `events.seen.<name>`, as `{at, times}`, before rules run: content can show something only so often, and persist the counts to keep them across runs.
+
+Apps emit their own with `spellbook.emit(name, properties)`, such as `app.background`, and content with an `emit` step. Actions run in the provider's scope, so a tap that navigates away still finishes.
 
 ## Persistence
 

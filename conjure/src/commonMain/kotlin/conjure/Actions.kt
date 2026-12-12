@@ -3,7 +3,12 @@ package conjure
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import spellbook.Compute
 import spellbook.reactive.Computed
@@ -15,9 +20,20 @@ import spellbook.reactive.Computed
  *
  * - `{"set": route, "to": value}` writes `value` at `route`, a dotted string or a list of keys.
  * - `{"track": {"event": "play", "id": …}}` sends an event to [Spellbook.analytics], every other value of it a property.
+ * - `{"emit": "name", "with": {…}}` emits an event, which rules at `events.on` may act on; see [emit].
  * - Navigation: `push`, `replace`, `back`, `dismiss`, `popTo`, `root`, `tab` and `open`; see [Navigator].
+ *
+ * Any step may have an `if`: it is done only if that computes to true.
+ *
+ * An action `{"do": [steps], "when": condition, "discard": condition}` waits: it is done once `when` is true, which may
+ * be at once or long after, as the store changes, unless `discard` turns true first, when it is dropped. Both are
+ * computed with [element] as `item`, and so is everything the action does.
  */
 public suspend fun Spellbook.perform(action: Any?, element: Any? = null) {
+    if (action is Map<*, *> && ("when" in action || "discard" in action)) {
+        if (!waitFor(action["when"], action["discard"], element)) return
+        return perform(action - "when" - "discard", element)
+    }
     val steps = when (action) {
         null -> return
         is List<*> -> action
@@ -31,7 +47,13 @@ public suspend fun Spellbook.perform(action: Any?, element: Any? = null) {
     val done = (computed as? Computed.Value)?.value as? List<*> ?: return
     for (step in done) {
         if (step !is Map<*, *>) continue
+        if ("if" in step && step["if"] != true) continue
         when {
+            "emit" in step -> {
+                val name = step["emit"]?.toString() ?: continue
+                val with = (step["with"] as? Map<*, *>).orEmpty().mapKeys { it.key.toString() }
+                emit(name, with)
+            }
             "set" in step -> {
                 val target = step["set"]
                 val route = if (target is String) route(target) else (target as? List<*>)?.map { it as Any } ?: continue
@@ -45,6 +67,17 @@ public suspend fun Spellbook.perform(action: Any?, element: Any? = null) {
             else -> navigate(step)
         }
     }
+}
+
+/**
+ * Waits until [condition] computes to true, and says so, or until [discard] does, and says not. Without a condition,
+ * it is true at once; a condition that fails counts as false, for now.
+ */
+private suspend fun Spellbook.waitFor(condition: Any?, discard: Any?, element: Any?): Boolean = coroutineScope {
+    fun truth(expression: Any?) = reactive.stream(computing(expression), element).map { (it as? Computed.Value)?.value == true }
+    val ready = if (condition == null) flowOf(true) else truth(condition)
+    val dropped = if (discard == null) flowOf(false) else truth(discard)
+    ready.combine(dropped) { r, d -> if (d) false else if (r) true else null }.filterNotNull().first()
 }
 
 /**

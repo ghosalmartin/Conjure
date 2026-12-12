@@ -7,6 +7,14 @@
         "horizontal": "m",
         "vertical": "xs"
       },
+      "onTap": {
+        "{returns}": {
+          "item": [
+            "onTap"
+          ]
+        },
+        "default": null
+      },
       "background": {
         "{returns}": {
           "either": [

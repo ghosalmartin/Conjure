@@ -107,14 +107,13 @@ public fun SpellbookProvider(spellbook: Spellbook, platform: String, debug: Bool
     spellbook.platform = platform
     LaunchedEffect(spellbook) { spellbook.emit("app.start", mapOf("debug" to debug)) }
     CompositionLocalProvider(LocalSpellbook provides spellbook, LocalInspector provides inspector, LocalTemplates provides templates, LocalActionScope provides scope) {
-        // The tokens at `themes.common`, with those at `themes.<platform>` over them, section by section, and over both,
-        // `themes.overrides`, for what the user chooses, or new content sets, while the app runs.
-        val common = valueAt("themes.common") as? Map<*, *>
-        val own = valueAt("themes.$platform") as? Map<*, *>
-        val overrides = valueAt("themes.overrides") as? Map<*, *>
-        val look = remember(common, own, overrides) { Look(merged(merged(common.orEmpty(), own.orEmpty()), overrides.orEmpty())) }
+        // Every theme, and the one chosen at `themes.current`; see Themes.
+        val all = valueAt("themes") as? Map<*, *>
+        val themes = remember(all, platform) { Themes(all.orEmpty(), platform) }
+        val current = all?.get("current")?.toString()
+        val look = remember(themes, current) { themes.look(current) }
         Box(Modifier.fillMaxSize()) {
-            CompositionLocalProvider(LocalLook provides look) { content() }
+            CompositionLocalProvider(LocalLook provides look, LocalThemes provides themes) { content() }
             if (inspector != null) InspectorSheet(inspector)
         }
     }
@@ -150,8 +149,4 @@ public fun rememberWrite(): (path: String, value: Any?) -> Unit {
 internal fun Modifier.clickable(onClick: () -> Unit, onLongClick: (() -> Unit)?): Modifier =
     combinedClickable(onClick = onClick, onLongClick = onLongClick)
 
-private fun merged(base: Map<*, *>, over: Map<*, *>): Map<*, *> = (base.keys + over.keys).associateWith { key ->
-    val a = base[key]
-    val b = over[key]
-    if (a is Map<*, *> && b is Map<*, *>) a + b else b ?: a
-}
+

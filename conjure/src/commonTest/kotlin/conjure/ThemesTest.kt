@@ -1,0 +1,42 @@
+package conjure
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class ThemesTest {
+    private val all = mapOf(
+        "common" to mapOf("colors" to mapOf("text" to "#000000", "accent" to "#0000FF"), "spacing" to mapOf("m" to 12)),
+        "android" to mapOf("colors" to mapOf("accent" to "#00FF00")),
+        "dark" to mapOf("colors" to mapOf("text" to "#FFFFFF", "surface" to "#111111")),
+        "midnight" to mapOf("extends" to "dark", "colors" to mapOf("surface" to "#000000")),
+        "loop" to mapOf("extends" to "loop", "colors" to mapOf("text" to "#123456")),
+        "overrides" to mapOf("colors" to mapOf("accent" to "#FF00FF")),
+    )
+
+    @Test
+    fun `a theme goes over the platform's, after those it extends, and overrides over all`() {
+        val themes = Themes(all, "android")
+        assertEquals(mapOf("text" to "#000000", "accent" to "#FF00FF"), themes.theme(null)["colors"])
+        assertEquals(mapOf("text" to "#FFFFFF", "accent" to "#FF00FF", "surface" to "#000000"), themes.theme("midnight")["colors"])
+        assertEquals(mapOf("m" to 12), themes.theme("midnight")["spacing"], "what a theme doesn't say comes from below")
+        assertEquals("#123456", (themes.theme("loop")["colors"] as Map<*, *>)["text"], "a theme extending itself stops")
+        assertEquals("#000000", (themes.theme("missing")["colors"] as Map<*, *>)["text"])
+    }
+
+    @Test
+    fun `component styles apply by selector, longer selectors winning and own values over all`() {
+        val look = Look(mapOf("components" to mapOf(
+            "button" to mapOf("variant" to "primary", "size" to "medium"),
+            "hero button" to mapOf("variant" to "inverse"),
+            "card hero button" to mapOf("size" to "large"),
+            "rail" to mapOf("spacing" to "s"),
+        )))
+        val inHero = listOf(mapOf("type" to "screen"), mapOf("type" to "card"), mapOf("type" to "section"), mapOf("type" to "hero"))
+        assertEquals(mapOf("variant" to "inverse", "size" to "large", "type" to "button"), look.styled("button", mapOf("type" to "button"), inHero))
+        assertEquals(mapOf("variant" to "primary", "size" to "medium", "type" to "button"), look.styled("button", mapOf("type" to "button"), emptyList()))
+        assertEquals("ghost", look.styled("button", mapOf("type" to "button", "variant" to "ghost"), inHero)["variant"])
+        val notInOrder = listOf(mapOf("type" to "hero"), mapOf("type" to "card"))
+        assertEquals("inverse", look.styled("button", mapOf("type" to "button"), notInOrder)["variant"])
+        assertEquals("medium", look.styled("button", mapOf("type" to "button"), notInOrder)["size"], "card hero needs card outside hero")
+    }
+}

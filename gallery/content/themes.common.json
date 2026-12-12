@@ -158,5 +158,27 @@
       "duration": 420,
       "easing": "emphasized"
     }
+  },
+  "gradients": {
+    "sunrise": {
+      "colors": [
+        "#F472B6",
+        "#FB923C",
+        "#FDE047"
+      ],
+      "angle": 135
+    },
+    "glow": {
+      "type": "radial",
+      "colors": [
+        "accent",
+        "surface"
+      ]
+    }
+  },
+  "components": {
+    "hero button": {
+      "variant": "outlined"
+    }
   }
 }

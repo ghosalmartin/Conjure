@@ -89,8 +89,11 @@ public fun Render(node: Any?) {
         is List<*> -> for (child in node) Render(child)
         is Map<*, *> -> {
             val type = node["type"]?.toString() ?: return Problem("A component with no type: ${node.keys}")
+            val theme = node["theme"] as? String
+            if (theme != null) return Themed(theme) { Render(node - "theme") }
+            val styled = LocalLook.current.styled(type, node, LocalLineage.current)
             val primitive = LocalRenderers.current[type]
-            if (primitive != null) primitive(node) else Expand(type, node)
+            if (primitive != null) primitive(styled) else Expand(type, styled)
         }
         else -> Problem("Not a component: $node")
     }
@@ -129,11 +132,12 @@ private fun Expand(type: String, node: Map<*, *>) {
             }
             val pending = LocalPending.current
             val target = Target(inspect ?: template.route, node, if (inspect == null) node else null)
-            val (me, lineage) = tracked(type, node)
+            val (me, lineage, analytics) = tracked(type, node)
             CompositionLocalProvider(
                 LocalDepth provides depth + 1,
                 LocalLineage provides lineage,
                 LocalTracked provides me,
+                LocalAnalytics provides analytics,
                 LocalListItem provides null,
                 LocalPending provides Pending(target, pending?.action, pending?.element, pending?.appear, pending?.after ?: 0, pending?.tracked.orEmpty() + me),
             ) {

@@ -11,6 +11,9 @@
       }
     }
   ],
+  "remember": [
+    "screen.shown"
+  ],
   "context": {
     "{returns}": {
       "object": {

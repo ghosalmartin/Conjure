@@ -27,6 +27,11 @@ import kotlin.time.ExperimentalTime
  *
  * Apps emit their own with [emit], such as `app.foreground` and `app.background`.
  *
+ * Events whose names match `events.remember` (names or prefixes, as `on`) are remembered at `events.seen.<name>`:
+ * `{at, times}`, when it last happened, as an ISO 8601 string, and how many times it has. Content can read them, to
+ * show something only so often, and persist them, to count across runs. They are written before the rules run, so a
+ * rule sees the event counted.
+ *
  * Content says what each does in rules at `events.on`: [{on: "screen.shown", if: condition, do: action}], where `on`
  * is an event's name, a list of them, a prefix such as "screen.*", or "*" for all. The event is `item` to the rule's
  * condition and action: its name as `event`, its values, `at`, the time in epoch milliseconds, `platform`, and whatever
@@ -39,6 +44,11 @@ public suspend fun Spellbook.emit(event: String, properties: Map<String, Any?> =
     // An action performed for an event can emit events of its own, but not without end.
     val depth = coroutineContext[Emitting]?.depth ?: 0
     if (depth >= MAX_EMIT_DEPTH) return
+    if (matches(stored(listOf("events", "remember")).first(), event)) {
+        val route = listOf("events", "seen", event)
+        val times = ((stored(route).first() as? Map<*, *>)?.get("times") as? Number)?.toLong() ?: 0L
+        set(route, mapOf("at" to Clock.System.now().toString(), "times" to times + 1))
+    }
     val rules = (stored(listOf("events", "on")).first() as? List<*>).orEmpty().filterIsInstance<Map<*, *>>().filter { matches(it["on"], event) }
     if (rules.isEmpty()) return
     // Content's context is an expression wherever it is kept, so it is computed here rather than read.
