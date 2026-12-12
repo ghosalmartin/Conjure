@@ -28,6 +28,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -44,7 +45,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.coroutineScope
@@ -66,7 +73,9 @@ import kotlin.time.TimeSource
  *   names a token to start from. A spring takes no duration; damping 1 doesn't bounce, 0.5 bounces, and stiffness is
  *   a number or "high", "medium", "low" or "veryLow".
  * - `pressed`, `hovered`, `focused`, `selected` and `disabled`: values put over its own while that holds, moving
- *   with its `animate`, or a quick spring: `{"pressed": {"scale": 0.96}}`. The first three hold while it is pressed,
+ *   with its `animate`, or a quick spring: `{"pressed": {"scale": 0.96}}`. A value it has none of its own for moves
+ *   from where it would rest: scales and alpha from 1, turns, moves, corners and shadows from 0, a size from the size
+ *   it has without one, and a background from none. The first three hold while it is pressed,
  *   hovered by a pointer or focused, and each may say `if`, a condition, to hold only when that is also true;
  *   `selected` and `disabled` hold while their `if` is true, or always without one, so content computes them. While
  *   `disabled` holds, taps and gestures do nothing. A theme's `components` can give them, so every button squishes.
@@ -103,7 +112,7 @@ internal val CARRIED = setOf(
 private val INTERACTIONS = listOf("pressed", "hovered", "focused")
 
 /** The values a component carries to the primitive it draws outermost, and its entrance, if it has one. */
-internal class Carried(val values: Map<*, *>, val entrance: EntranceState?)
+internal data class Carried(val values: Map<*, *>, val entrance: EntranceState?)
 
 /**
  * What the next primitive drawn takes on. As with [LocalPending], only that primitive is meant to: anything that draws
@@ -329,7 +338,7 @@ internal class EntranceState(val enter: Entrance?, val exit: Entrance?, initial:
 }
 
 /** When the children drawn together were first drawn, and which of them this is, for staggering. */
-internal class Stagger(val start: TimeMark, val index: Int)
+internal data class Stagger(val start: TimeMark, val index: Int)
 
 internal val LocalStagger = compositionLocalOf<Stagger?> { null }
 
@@ -466,21 +475,57 @@ private data class Positional(val index: Int)
 internal class Prop(val percent: Boolean, val read: () -> Float)
 
 /**
+ * A size along one axis as drawn. One that moves is read as it is laid out, not as it is composed, so a primitive
+ * whose size moves is laid out again each frame and what it draws inside isn't composed again.
+ */
+internal sealed interface Extent {
+    class Fixed(val dp: Dp) : Extent
+
+    class Moving(val state: State<Dp>) : Extent
+
+    /** Moving between the size it has of itself, without one, and the size a state gives it, as [towards] goes to 1. */
+    class FromNatural(val towards: State<Float>, val sizes: NaturalSize) : Extent
+}
+
+/** The size a state gives, and the size it had of itself when last laid out with none, in px. */
+internal class NaturalSize {
+    var target: Dp = 0.dp
+    var natural: Int = 0
+}
+
+/**
  * A primitive's values as drawn now: [node] with its states over it, and those that move, moved: sizes, corners,
- * background, shadow, and the layer's properties.
+ * background, shadow, and the layer's properties. A [movingBackground] or [movingElevation] is read only as it is drawn.
  */
 internal class Visual(
     val node: Map<*, *>,
-    val width: Dp?,
-    val height: Dp?,
+    val width: Extent?,
+    val height: Extent?,
     val corners: Dp?,
     val background: Color?,
+    val movingBackground: State<Color>?,
     val elevation: Dp?,
+    val movingElevation: State<Dp>?,
     val props: Map<String, Prop>,
     val disabled: Boolean,
 )
 
 private val LAYER = listOf("alpha", "scale", "scaleX", "scaleY", "rotate", "rotateX", "rotateY")
+
+private val STATES = listOf("selected", "hovered", "focused", "pressed", "disabled")
+
+/**
+ * Where a layer property rests when nothing gives it a value: scales and alpha at 1, turns and moves at 0. A state that
+ * gives one moves it from here and back, as it would from a value of its own.
+ */
+internal fun resting(property: String): Float = if (property.startsWith("scale") || property == "alpha") 1f else 0f
+
+/** The values any of the states in [carried] give, whether they hold now or not, those put over the others winning. */
+internal fun stated(carried: Map<*, *>): Map<Any?, Any?> {
+    val out = HashMap<Any?, Any?>()
+    for (state in STATES) (carried[state] as? Map<*, *>)?.forEach { (k, v) -> if (k != "if") out[k] = v }
+    return out
+}
 
 /** The states that hold for [node], given what [interactions] says, and their values over its own. */
 @Composable
@@ -490,7 +535,7 @@ internal fun Map<*, *>.visual(look: Look, carried: Map<*, *>, interactions: Muta
     val focused = interactions?.collectIsFocusedAsState()?.value == true
     var node: Map<*, *> = this
     var disabled = false
-    for (state in listOf("selected", "hovered", "focused", "pressed", "disabled")) {
+    for (state in STATES) {
         val spec = carried[state]
         val on = when (state) {
             "pressed" -> pressed
@@ -508,40 +553,93 @@ internal fun Map<*, *>.visual(look: Look, carried: Map<*, *>, interactions: Muta
 
     val width = look.dp(node["width"])
     val height = look.dp(node["height"])
-    val corners = if (node["shape"] == null) look.dp(node["corners"]) else null
+    val shaped = node["shape"] != null
+    val corners = if (shaped) null else look.dp(node["corners"])
     val background = look.colour(node["background"])
     val shadow = node["shadow"]
     val elevation = look.dp(if (shadow is Map<*, *>) shadow["elevation"] else shadow)
     val translate = node["translate"]
     val tx = length(if (translate is List<*>) translate.getOrNull(0) else (translate as? Map<*, *>)?.get("x"))
     val ty = length(if (translate is List<*>) translate.getOrNull(1) else (translate as? Map<*, *>)?.get("y"))
-    val statics = LAYER.mapNotNull { p -> (node[p] as? Number)?.toFloat()?.let { p to it } }
 
     if (motion == null) {
         val props = HashMap<String, Prop>()
-        for ((p, v) in statics) props[p] = Prop(false) { v }
+        for (p in LAYER) (node[p] as? Number)?.toFloat()?.let { v -> props[p] = Prop(false) { v } }
         tx?.let { props["translateX"] = Prop(it.percent) { it.amount } }
         ty?.let { props["translateY"] = Prop(it.percent) { it.amount } }
-        return Visual(node, width, height, corners, background, elevation, props, disabled)
+        return Visual(node, width?.let { Extent.Fixed(it) }, height?.let { Extent.Fixed(it) }, corners, background, null, elevation, null, props, disabled)
     }
+    // Whatever a state gives moves to and from where it rests, even with no value of its own to rest at.
+    val given = if (stateful) remember(carried) { stated(carried) } else emptyMap()
     val dp = motion.spec<Dp>(0.5.dp)
     val props = HashMap<String, Prop>()
-    for ((p, v) in statics) key(p) {
-        val s = animateFloatAsState(v, motion.spec(0.001f))
-        props[p] = Prop(false) { s.value }
+    for (p in LAYER) {
+        val v = (node[p] as? Number)?.toFloat() ?: if (p in given) resting(p) else continue
+        key(p) {
+            val s = animateFloatAsState(v, motion.spec(0.001f))
+            props[p] = Prop(false) { s.value }
+        }
     }
-    tx?.let { key("translateX") { val s = animateFloatAsState(it.amount, motion.spec(0.01f)); props["translateX"] = Prop(it.percent) { s.value } } }
-    ty?.let { key("translateY") { val s = animateFloatAsState(it.amount, motion.spec(0.01f)); props["translateY"] = Prop(it.percent) { s.value } } }
+    if (tx != null || ty != null || "translate" in given) {
+        val (gx, gy) = given["translate"].let { t -> length(if (t is List<*>) t.getOrNull(0) else (t as? Map<*, *>)?.get("x")) to length(if (t is List<*>) t.getOrNull(1) else (t as? Map<*, *>)?.get("y")) }
+        val x = animateFloatAsState(tx?.amount ?: 0f, motion.spec(0.01f))
+        val y = animateFloatAsState(ty?.amount ?: 0f, motion.spec(0.01f))
+        props["translateX"] = Prop(tx?.percent ?: gx?.percent ?: false) { x.value }
+        props["translateY"] = Prop(ty?.percent ?: gy?.percent ?: false) { y.value }
+    }
+
+    @Composable
+    fun extent(now: Dp?, key: String): Extent? = when {
+        look.dp(this[key]) == null && key in given -> {
+            val sizes = remember { NaturalSize() }
+            if (now != null) sizes.target = now
+            Extent.FromNatural(animateFloatAsState(if (now != null) 1f else 0f, motion.spec(0.001f)), sizes)
+        }
+        now != null -> Extent.Moving(animateDpAsState(now, dp))
+        else -> null
+    }
+
+    val restingColour = if (background == null && "background" in given) look.colour(given["background"])?.copy(alpha = 0f) else null
+    val colour = background ?: restingColour
     return Visual(
         node = node,
-        width = width?.let { animateDpAsState(it, dp).value },
-        height = height?.let { animateDpAsState(it, dp).value },
-        corners = corners?.let { animateDpAsState(it, dp).value },
-        background = background?.let { animateColorAsState(it, motion.spec()).value },
-        elevation = elevation?.let { animateDpAsState(it, dp).value },
+        width = extent(width, "width"),
+        height = extent(height, "height"),
+        // The shape is clipped to, shadowed and filled together, so corners that move are read as it is composed.
+        corners = (corners ?: if (!shaped && "corners" in given) 0.dp else null)?.let { animateDpAsState(it, dp).value },
+        background = null,
+        movingBackground = colour?.let { animateColorAsState(it, motion.spec()) },
+        elevation = null,
+        movingElevation = (elevation ?: if ("shadow" in given) 0.dp else null)?.let { animateDpAsState(it, dp) },
         props = props,
         disabled = disabled,
     )
+}
+
+/** Lays out [extent] along the width, or with [horizontal] false the height, as `width` and `height` do. */
+internal fun Modifier.extent(extent: Extent?, horizontal: Boolean): Modifier = when (extent) {
+    null -> this
+    is Extent.Fixed -> if (horizontal) width(extent.dp) else height(extent.dp)
+    is Extent.Moving -> layout { measurable, constraints -> exactly(measurable, constraints, extent.state.value.roundToPx(), horizontal) }
+    is Extent.FromNatural -> layout { measurable, constraints ->
+        val f = extent.towards.value
+        if (f <= 0f) {
+            val placeable = measurable.measure(constraints)
+            extent.sizes.natural = if (horizontal) placeable.width else placeable.height
+            layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+        } else {
+            val natural = extent.sizes.natural
+            exactly(measurable, constraints, natural + ((extent.sizes.target.roundToPx() - natural) * f).roundToInt(), horizontal)
+        }
+    }
+}
+
+private fun MeasureScope.exactly(measurable: Measurable, constraints: Constraints, px: Int, horizontal: Boolean): MeasureResult {
+    val placeable = measurable.measure(
+        if (horizontal) px.coerceIn(constraints.minWidth, constraints.maxWidth).let { constraints.copy(minWidth = it, maxWidth = it) }
+        else px.coerceIn(constraints.minHeight, constraints.maxHeight).let { constraints.copy(minHeight = it, maxHeight = it) },
+    )
+    return layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }
 
 /** Whether a node has interaction states, which need a source of interactions. */

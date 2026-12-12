@@ -57,7 +57,7 @@ import kotlin.time.TimeSource
  */
 
 /** Where an element of a lazy list is drawn: its outermost primitive takes [extra], its item animation. */
-internal class InLazy(private val extra: Modifier) : Slot {
+internal data class InLazy(private val extra: Modifier) : Slot {
     override fun Modifier.place(node: Map<*, *>): Modifier = then(extra)
 }
 

@@ -101,6 +101,23 @@ class MotionTest {
     }
 
     @Test
+    fun `what a state gives moves from where it rests when there is no value of its own`() {
+        assertEquals(1f, resting("scale"))
+        assertEquals(1f, resting("scaleY"))
+        assertEquals(1f, resting("alpha"))
+        assertEquals(0f, resting("rotate"))
+        val carried = mapOf(
+            "pressed" to mapOf("scale" to 0.94, "if" to true),
+            "hovered" to mapOf("scale" to 1.02, "background" to "raised"),
+            "selected" to true,
+            "animate" to "quick",
+        )
+        val given = stated(carried)
+        assertEquals(setOf("scale", "background"), given.keys, "every state's values, held or not, without their conditions")
+        assertEquals(0.94, given["scale"], "where two give one, the one put over the other wins, as when both hold")
+    }
+
+    @Test
     fun `scroll links hold at their ends`() {
         assertEquals(0f, between(-10f, 0f, 200f))
         assertEquals(0.5f, between(100f, 0f, 200f))

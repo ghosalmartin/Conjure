@@ -53,6 +53,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -275,7 +278,11 @@ private fun Children(node: Map<*, *>, slot: Slot) {
     }
 }
 
-/** Where a primitive is being drawn, for the modifiers only a parent's scope can give: `weight` and `align`. */
+/**
+ * Where a primitive is being drawn, for the modifiers only a parent's scope can give: `weight` and `align`. Slots are
+ * equal when their scopes are, so a parent composed again, as each frame of its own motion may, gives its children the
+ * same slot, and they aren't composed again with it.
+ */
 internal sealed interface Slot {
     fun Modifier.place(node: Map<*, *>): Modifier
 
@@ -283,18 +290,18 @@ internal sealed interface Slot {
         override fun Modifier.place(node: Map<*, *>) = this
     }
 
-    class InBox(private val scope: BoxScope) : Slot {
+    data class InBox(private val scope: BoxScope) : Slot {
         override fun Modifier.place(node: Map<*, *>) = if (node["align"] == null) this else with(scope) { align(alignment(node["align"])) }
     }
 
-    class InColumn(private val scope: ColumnScope) : Slot {
+    data class InColumn(private val scope: ColumnScope) : Slot {
         override fun Modifier.place(node: Map<*, *>) = with(scope) {
             val weight = node.number("weight")?.toFloat()
             if (weight != null && weight > 0) weight(weight) else this@place
         }
     }
 
-    class InRow(private val scope: RowScope) : Slot {
+    data class InRow(private val scope: RowScope) : Slot {
         override fun Modifier.place(node: Map<*, *>) = with(scope) {
             val weight = node.number("weight")?.toFloat()
             if (weight != null && weight > 0) weight(weight) else this@place
@@ -327,8 +334,7 @@ private fun Map<*, *>.modifier(): Modifier {
         "width" -> m = m.fillMaxWidth()
         "height" -> m = m.fillMaxHeight()
     }
-    visual.width?.let { m = m.width(it) }
-    visual.height?.let { m = m.height(it) }
+    m = m.extent(visual.width, horizontal = true).extent(visual.height, horizontal = false)
     node.number("aspect")?.let { m = m.aspectRatio(it.toFloat()) }
     insets(node["insets"])?.let { m = m.windowInsetsPadding(it) }
     m = m.moving(visual, carried)
@@ -338,14 +344,31 @@ private fun Map<*, *>.modifier(): Modifier {
     val shape = look.shape(node["shape"], visual.corners?.value ?: node["corners"])
     // A shadow is an elevation, or {elevation, color} for a shadow that shows on dark backgrounds too.
     val shadow = node["shadow"]
+    val fill = shape ?: RectangleShape
+    val tint = (shadow as? Map<*, *>)?.let { look.colour(it["color"]) } ?: Color.Black
     val elevation = visual.elevation
-    if (elevation != null && elevation.value > 0) {
-        val tint = (shadow as? Map<*, *>)?.let { look.colour(it["color"]) } ?: Color.Black
-        m = m.shadow(elevation, shape ?: RectangleShape, clip = false, ambientColor = tint, spotColor = tint)
+    val movingElevation = visual.movingElevation
+    // What moves is read as it is drawn, so a shadow or a background moving doesn't compose anything again.
+    if (movingElevation != null) m = m.graphicsLayer {
+        shadowElevation = movingElevation.value.toPx()
+        this.shape = fill
+        clip = false
+        ambientShadowColor = tint
+        spotShadowColor = tint
+    } else if (elevation != null && elevation.value > 0) {
+        m = m.shadow(elevation, fill, clip = false, ambientColor = tint, spotColor = tint)
     }
     if (shape != null) m = m.clip(shape)
-    val fill = shape ?: RectangleShape
-    look.gradient(node["gradient"])?.let { m = m.background(it, fill) } ?: visual.background?.let { m = m.background(it, fill) }
+    val gradient = look.gradient(node["gradient"])
+    val movingBackground = visual.movingBackground
+    when {
+        gradient != null -> m = m.background(gradient, fill)
+        movingBackground != null -> m = m.drawWithCache {
+            val outline = fill.createOutline(size, layoutDirection, this)
+            onDrawBehind { drawOutline(outline, movingBackground.value) }
+        }
+        visual.background != null -> m = m.background(visual.background, fill)
+    }
     (node["border"] as? Map<*, *>)?.let { border ->
         m = m.border(look.dp(border["width"]) ?: 1.dp, look.colour(border["color"]) ?: Color.White, fill)
     }
