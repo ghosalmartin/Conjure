@@ -111,13 +111,13 @@ Things happen, and content decides what to do about them. Every component is tra
 
 | Event | When | Also carries |
 |---|---|---|
-| `app.start` | once a run | `debug` |
+| `app.start` | once a run, for each `Spellbook`, however often it is drawn | `debug` |
 | `screen.shown`, `screen.hidden` | what is on top changes | `presented`, `with`, and for hidden, `shownFor` ms |
 | `navigate` | a navigation step | `step`, `from` |
 | `component.appear` | a component has been at least `events.appear.visible` of itself on screen (0.5) for `events.appear.after` ms (500) | |
 | `component.disappear` | it leaves the screen, or goes | `shownFor` ms |
 | `component.tap` | a tap inside it performs an action | `action`, `label` (the text tapped), `item` (its data) |
-| `error` | a component's template fails | `type`, `message` |
+| `error` | a component's template fails, or rules loop | `type`, `message`, and for a loop, `looping`, the event |
 | `app.foreground`, `app.background` | the app comes and goes; `app.state` says which. In the background sockets close, keeping their values, and players pause, unless they have `"background": "play"`; both come back with the app | |
 | `link.opened`, `link.unmatched` | a link is opened, or matches nothing | `link`, `pattern`, `params`, `source` |
 | `notification.permission`, `.token`, `.received`, `.opened` | see Notifications | `status`, `token`, `payload` |
@@ -138,6 +138,8 @@ Rules at `events.on` say what each event does, with the event as `item`. `on` is
    "do": {"set": "seen.paywall", "to": true}}
 ]}}
 ```
+
+Conditions are computed as the event happens, in order, and the actions then start in that order and run on their own, in the Spellbook's `scope`: one that waits, for a `when` or a `wait`, holds up no other event, and finishes even if the screen that emitted it has gone. An action's own events go only a few deep, and if one event's rules run more than 50 times in 2 seconds, as only a loop makes them (a rule on `screen.shown` that pushes a screen, say), they are held back until it stops, and `error` says so.
 
 A component's `analytics`, a map, is added to its events and those of every component inside it, the nearest winning: a rail says `{"rail": "Trending"}` once and every poster in it carries it.
 

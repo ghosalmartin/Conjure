@@ -84,7 +84,9 @@ public fun widthClass(width: Float): String = when {
  */
 public suspend fun Spellbook.appState(foreground: Boolean) {
     val state = if (foreground) "foreground" else "background"
-    if (read(APP_STATE) == state) return
+    // Kept here rather than read back from the store, which what is computed follows only a moment later.
+    if (appState == state) return
+    appState = state
     set(APP_STATE, state)
     reactive.connected = foreground
     if (foreground) media.resume() else media.pause()

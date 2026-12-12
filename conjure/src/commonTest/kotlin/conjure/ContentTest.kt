@@ -1,6 +1,7 @@
 package conjure
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -49,6 +50,7 @@ class ContentTest {
         write = { route, value -> store.set(route, value) },
         analytics = { event, properties -> events += event to properties },
         writeAll = { updates -> store.changes += updates.size; for ((r, v) in updates) store.set(r, v) },
+        scope = scope,
     )
 
     private val validator = ContentValidator(Compute.standard, setOf("text", "column", "card"))
@@ -112,6 +114,7 @@ class ContentTest {
         assertEquals("#FF0000", store.at(listOf("themes", "common", "colors", "accent")))
         assertEquals("2.0.0", store.at(listOf("app", "content", "version")))
         assertEquals("remote", store.at(listOf("app", "content", "source")))
+        delay(100)
         val event = events.single { it.first == "content.applied" }.second
         assertEquals(listOf("content", "themes.common.colors.accent", "ux.common.home"), event["routes"])
     }
@@ -124,6 +127,7 @@ class ContentTest {
         val loader = ContentLoader(book, "1.0.0", emptyList())
         assertFalse(loader.apply(Delivery(mapOf("themes.common.colors.accent" to "#FF0000", "ux.common.home" to mapOf("type" to "nothing")), "remote")))
         assertEquals("#00FF00", store.at(listOf("themes", "common", "colors", "accent")), "nothing of it applied")
+        delay(100)
         val rejected = events.single { it.first == "content.rejected" }.second
         assertTrue((rejected["reasons"] as List<*>).single().toString().contains("no component \"nothing\""))
 

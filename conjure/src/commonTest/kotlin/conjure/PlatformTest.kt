@@ -1,6 +1,7 @@
 package conjure
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -68,6 +69,7 @@ class PlatformTest {
         analytics = { event, properties -> events += event to properties },
         steps = steps,
         writeAll = { updates -> store.batches++; for ((r, v) in updates) store.set(r, v) },
+        scope = scope,
     )
 
     private fun item(vararg path: String) = mapOf(Compute.RETURNS to mapOf("item" to path.toList()))
@@ -124,6 +126,7 @@ class PlatformTest {
         assertEquals(mapOf("darkMode" to true, "width" to "medium", "online" to false), store.at(listOf("device")), "another writer's keys stay")
         assertEquals(1, store.batches)
         book.emit("ping")
+        delay(100)
         assertEquals("medium", events.single().second["width"])
         assertEquals(listOf("compact", "medium", "expanded"), listOf(widthClass(400f), widthClass(600f), widthClass(840f)))
     }
@@ -136,6 +139,7 @@ class PlatformTest {
         book.appState(true)
         book.appState(true)
         book.appState(false)
+        delay(100)
         assertEquals(listOf("app.foreground", "app.background"), events.map { it.first })
         assertEquals("background", store.at(listOf("app", "state")))
     }
@@ -151,6 +155,7 @@ class PlatformTest {
         book.push = PushProvider { registered++ }
         book.perform(mapOf("notifications" to "request"))
         assertEquals("granted", store.at(listOf("device", "notifications")))
+        delay(100)
         assertEquals("granted", events.single { it.first == "notification.permission" }.second["status"])
         assertEquals(1, registered)
         notifications.status = "denied"
@@ -194,6 +199,7 @@ class PlatformTest {
         assertEquals("Hi", notifications.scheduled.single().title, "content asked for messages in the foreground to be shown")
         book.notificationOpened(mapOf("title" to "Hi", "link" to "conjure://detail/9"))
         assertEquals("detail", store.at(listOf("session", "screen")))
+        delay(100)
         assertEquals("notification", events.single { it.first == "link.opened" }.second["source"])
         assertEquals(listOf("notification.token", "notification.received", "notification.opened"), events.map { it.first }.filter { it.startsWith("notification.") })
     }

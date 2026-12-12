@@ -60,6 +60,7 @@ class LinksTest {
         stored = { store.stream(it) },
         write = { route, value -> store.set(route, value) },
         analytics = { event, properties -> events += event to properties },
+        scope = scope,
     )
 
     private fun FakeStore.stack() = (at(listOf("session", "stack")) as List<*>).map { (it as Map<*, *>)["link"] }
@@ -88,6 +89,7 @@ class LinksTest {
         assertEquals(mapOf("category" to "news", "sort" to "new"), store.session("with"))
         assertEquals("category", store.session("screen"))
         assertEquals("category/news?sort=new", store.session("link"))
+        delay(100)
         val opened = events.single { it.first == "link.opened" }.second
         assertEquals("category/{category}", opened["pattern"])
         assertEquals(mapOf("sort" to "new", "category" to "news"), opened["params"])
@@ -110,6 +112,7 @@ class LinksTest {
         book.perform(mapOf("open" to "native/settings", "with" to mapOf("from" to "home")))
         assertEquals(listOf("native/settings" to mapOf<String, Any?>("with" to mapOf("from" to "home"))), opened)
         assertNull(store.session("stack"), "Conjure's own stack is left alone")
+        delay(100)
         assertEquals(true, events.single { it.first == "link.opened" }.second["host"])
         book.perform(mapOf("open" to "nowhere/at/all"))
         assertEquals(listOf("nowhere/at/all"), unmatched)
@@ -199,6 +202,7 @@ class LinksTest {
         val events = mutableListOf<Pair<String, Map<String, Any?>>>()
         val book = spellbook(store, events, backgroundScope)
         book.open("nowhere/at/all", LinkSource.NOTIFICATION)
+        delay(100)
         val unmatched = events.single { it.first == "link.unmatched" }.second
         assertEquals("nowhere/at/all", unmatched["link"])
         assertEquals("notification", unmatched["source"])

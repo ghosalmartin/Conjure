@@ -42,6 +42,7 @@ class ActionsTest {
         stored = { store.stream(it) },
         write = { route, value -> store.set(route, value) },
         analytics = { event, properties -> events += event to properties },
+        scope = scope,
     )
 
     @Test

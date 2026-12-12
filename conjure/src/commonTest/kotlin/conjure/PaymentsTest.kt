@@ -1,5 +1,6 @@
 package conjure
 
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -43,6 +44,7 @@ class PaymentsTest {
             stored = { store.stream(it) },
             write = { route, value -> store.set(route, value) },
             analytics = { event, properties -> tracked += event to properties },
+            scope = scope,
         ).also { it.payments = payments }
     }
 
@@ -66,6 +68,8 @@ class PaymentsTest {
         assertEquals("order-9", fake.requests.single().id)
         assertEquals(mapOf("status" to "authorised", "error" to null), store.at(listOf("payments", "order-9")))
         assertEquals(mapOf("token" to "fake-token-order-9", "id" to "order-9", "amount" to 30.0), store.at(listOf("result")))
+        // Rules' actions run on their own, so they are given a moment.
+        delay(100)
         assertEquals(listOf("payment.started", "payment.authorised"), tracked.map { it.first })
         val authorised = tracked.last().second
         assertEquals(30.0, authorised["amount"])
@@ -86,6 +90,8 @@ class PaymentsTest {
         book.perform(mapOf("pay" to order))
         assertEquals(mapOf("error" to "Declined"), store.at(listOf("result")))
         assertEquals(mapOf("status" to "failed", "error" to "Declined"), store.at(listOf("payments", "order-1")))
+        // Rules' actions run on their own, so they are given a moment.
+        delay(100)
         assertEquals(listOf("payment.started", "payment.cancelled", "payment.started", "payment.failed"), tracked.map { it.first })
         assertEquals("Declined", tracked.last().second["error"])
     }
@@ -99,6 +105,8 @@ class PaymentsTest {
         book.perform(mapOf("do" to listOf(mapOf("pay" to order + ("onFailure" to failure)))))
         assertEquals(mapOf("error" to "Payments aren't available on desktop"), store.at(listOf("result")))
         assertEquals("order-1", store.at(listOf("seen")))
+        // Rules' actions run on their own, so they are given a moment.
+        delay(100)
         assertEquals("none", tracked.last().second["method"])
     }
 

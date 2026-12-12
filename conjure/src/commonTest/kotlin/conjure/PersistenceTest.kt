@@ -35,7 +35,7 @@ class PersistenceTest {
     }
 
     private fun spellbook(store: Store, scope: kotlinx.coroutines.CoroutineScope) =
-        Spellbook(Reactive(store, settle = 10.milliseconds, scope = scope), { store.stream(it) }, { route, value -> store.set(route, value) })
+        Spellbook(Reactive(store, settle = 10.milliseconds, scope = scope), { store.stream(it) }, { route, value -> store.set(route, value) }, scope = scope)
 
     @Test
     fun `restore puts kept routes back over the store`() = runTest {

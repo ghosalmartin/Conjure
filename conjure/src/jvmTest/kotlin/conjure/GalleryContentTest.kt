@@ -43,7 +43,7 @@ class GalleryContentTest {
     @Test
     fun `the gallery's links open its screens`() = runTest {
         val store = Store()
-        val book = Spellbook(Reactive(store, settle = 10.milliseconds, scope = backgroundScope), { store.stream(it) }, { r, v -> store.set(r, v) })
+        val book = Spellbook(Reactive(store, settle = 10.milliseconds, scope = backgroundScope), { store.stream(it) }, { r, v -> store.set(r, v) }, scope = backgroundScope)
         assertEquals(listOf(true), ContentLoader(book, "0.1.0", listOf(BundledContent(files))).load(), "the bundle passes its own checks")
         assertEquals("1.0.0", store.at(listOf("app", "content", "version")))
         fun session(key: String) = store.at(listOf("session", key))

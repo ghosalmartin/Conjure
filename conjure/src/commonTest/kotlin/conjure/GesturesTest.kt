@@ -52,7 +52,7 @@ class GesturesTest {
     fun `a haptic step reaches the app's haptics and a wait step waits`() = runTest {
         val store = Store()
         val felt = mutableListOf<Pair<String, Long>>()
-        val spellbook = Spellbook(Reactive(store, settle = 10.milliseconds, scope = backgroundScope), { store.stream(it) }, { r, v -> store.set(r, v) })
+        val spellbook = Spellbook(Reactive(store, settle = 10.milliseconds, scope = backgroundScope), { store.stream(it) }, { r, v -> store.set(r, v) }, scope = backgroundScope)
         spellbook.haptics = Haptics { felt += it to currentTime }
         spellbook.perform(mapOf("do" to listOf(mapOf("haptic" to "light"), mapOf("wait" to 500), mapOf("haptic" to "success"), mapOf("set" to "done", "to" to true))))
         assertEquals(listOf("light", "success"), felt.map { it.first })

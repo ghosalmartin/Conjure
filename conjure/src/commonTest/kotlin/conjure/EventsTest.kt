@@ -1,5 +1,6 @@
 package conjure
 
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -39,6 +40,7 @@ class EventsTest {
         stored = { store.stream(it) },
         write = { route, value -> store.set(route, value) },
         analytics = { event, properties -> tracked += event to properties },
+        scope = scope,
     )
 
     /** A rule that tracks every event matching [on] under its own name, with all its values. */
@@ -62,6 +64,8 @@ class EventsTest {
         book.emit("component.tap", mapOf("id" to "other"))
         book.emit("app.background")
         book.emit("nobody.listens")
+        // Rules' actions run on their own, so they are given a moment.
+        delay(100)
         assertEquals(listOf("screen.shown", "component.tap", "component.tap", "component.tap", "app.background"), tracked.map { it.first })
     }
 
@@ -74,6 +78,7 @@ class EventsTest {
         val book = spellbook(store, backgroundScope).apply { device = mapOf("os" to "test 1", "appVersion" to "1.2.3") }
         book.emit("one")
         book.emit("two", mapOf("extra" to true))
+        delay(100)
         val (first, second) = tracked.map { it.second }
         val install = assertNotNull(first["install"])
         assertEquals(install, second["install"], "the install is the same from one event to the next")
@@ -100,6 +105,7 @@ class EventsTest {
         val book = spellbook(store, backgroundScope)
         book.perform(mapOf("push" to "detail"), null)
         book.perform(mapOf("back" to true), null)
+        delay(100)
         assertEquals(listOf("push" to "home", "back" to "detail"), tracked.map { it.second["step"] to it.second["from"] })
         assertEquals(listOf("detail", "home"), tracked.map { it.second["screen"] })
     }
@@ -113,6 +119,7 @@ class EventsTest {
         ))))
         store.set(listOf("session"), mapOf("tab" to "home", "screen" to "home", "stack" to emptyList<Any>()))
         spellbook(store, backgroundScope).emit("loop")
+        delay(100)
         assertEquals(1, tracked.size)
     }
 
@@ -127,6 +134,7 @@ class EventsTest {
         val book = spellbook(store, backgroundScope)
         repeat(4) { book.emit("paywall.shown") }
         book.emit("other")
+        delay(100)
         val seen = store.at(listOf("events", "seen")) as Map<*, *>
         assertEquals(setOf("paywall.shown"), seen.keys)
         assertEquals(4L, (seen["paywall.shown"] as Map<*, *>)["times"])
@@ -166,5 +174,47 @@ class EventsTest {
         assertEquals(null, store.at(listOf("skipped")))
         assertEquals(null, store.at(listOf("never")))
         assertEquals(listOf("hello" to 1), tracked.map { it.first to it.second["n"] })
+    }
+
+    @Test
+    fun `events emitted at once are each counted and numbered`() = runTest {
+        val store = Store(mapOf("events" to mapOf("remember" to listOf("tick"), "on" to listOf(forward("tick")))))
+        val book = spellbook(store, backgroundScope)
+        (1..20).map { launch { book.emit("tick") } }.forEach { it.join() }
+        delay(100)
+        assertEquals(20L, ((store.at(listOf("events", "seen", "tick")) as Map<*, *>)["times"]))
+        assertEquals((1L..20L).toList(), tracked.map { it.second["sequence"] as Long }.sorted())
+        assertEquals(1, tracked.map { it.second["install"] }.toSet().size, "one install, made once")
+    }
+
+    @Test
+    fun `a rule that waits holds up neither its event, nor the rules after it, nor the next event`() = runTest {
+        val store = Store(mapOf("never" to false, "events" to mapOf("on" to listOf(
+            mapOf("on" to "link.opened", "do" to mapOf("when" to mapOf(Compute.RETURNS to mapOf("from" to listOf("never"))), "do" to listOf(mapOf("set" to "waited", "to" to true)))),
+            forward("link.opened"),
+        ))))
+        val book = spellbook(store, backgroundScope)
+        book.emit("link.opened", mapOf("n" to 1))
+        book.emit("link.opened", mapOf("n" to 2))
+        delay(100)
+        assertEquals(listOf(1, 2), tracked.map { it.second["n"] })
+        assertEquals(null, store.at(listOf("waited")))
+    }
+
+    @Test
+    fun `rules that loop through the screen they show are held back and say so`() = runTest {
+        val store = Store(mapOf(
+            "session" to mapOf("tab" to "home", "screen" to "home", "stack" to emptyList<Any>()),
+            "events" to mapOf("on" to listOf(mapOf("on" to "screen.shown", "do" to mapOf("push" to "again")), forward("error"))),
+        ))
+        val book = spellbook(store, backgroundScope)
+        // As the navigator does: each change of the stack shows a screen, from an effect of its own, not from the rule.
+        backgroundScope.launch {
+            store.root.map { (it["session"] as Map<*, *>)["stack"] }.collect { launch { book.emit("screen.shown") } }
+        }
+        delay(5_000)
+        val pushed = ((store.at(listOf("session", "stack"))) as List<*>).size
+        assertTrue(pushed in 1..MAX_RULE_RUNS, "the loop stopped, after $pushed pushes")
+        assertEquals(listOf("screen.shown"), tracked.filter { it.first == "error" }.map { it.second["looping"] }, "said once")
     }
 }

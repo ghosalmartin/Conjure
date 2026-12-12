@@ -45,6 +45,7 @@ class FormsTest {
         Reactive(store, settle = 10.milliseconds, scope = scope),
         stored = { store.stream(it) },
         write = { route, value -> store.set(route, value) },
+        scope = scope,
     )
 
     private fun item(vararg path: String) = mapOf(Compute.RETURNS to mapOf("item" to path.toList()))

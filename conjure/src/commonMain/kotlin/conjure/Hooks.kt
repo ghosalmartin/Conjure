@@ -17,12 +17,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import spellbook.Compute
 import spellbook.reactive.Computed
 import spellbook.reactive.Reactive
 import spellbook.reactive.Route
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.time.TimeMark
 
 /**
  * What the hooks need: [reactive] to compute with, the store's own values at a route, before anything is computed,
@@ -40,6 +47,12 @@ public class Spellbook(
     public val steps: Map<String, StepHandler> = emptyMap(),
     /** Writes many routes at once, as one change, as a store's batch does; without it, they are written one by one. */
     private val writeAll: (suspend (List<Pair<Route, Any?>>) -> Unit)? = null,
+    /**
+     * Where work runs that must outlive whatever started it: the actions of rules at `events.on`, and payments, which a
+     * rotation or a screen going away must not cut short. It is the Spellbook's own, on the main thread where there is
+     * one, as actions drawn on screen are; give one the app cancels when it is done with the Spellbook, if it likes.
+     */
+    public val scope: CoroutineScope = CoroutineScope(SupervisorJob() + mainOrDefault()),
 ) {
     /** Writes every route and value of [updates] as one change, where the store can, so nothing sees half of them. */
     public suspend fun setAll(updates: List<Pair<Route, Any?>>) {
@@ -79,11 +92,29 @@ public class Spellbook(
 
     internal var sequence: Long = 0
 
+    /** One event at a time counts itself at `events.seen`, takes its place in [sequence] and makes the install's id. */
+    internal val events: Mutex = Mutex()
+
+    /** When rules last ran for each event, to tell a loop of rules from a burst of events; see [emit]. */
+    internal val ruleRuns: MutableMap<String, ArrayDeque<TimeMark>> = HashMap()
+
+    /** The events whose rules are held back as a loop, said once each time; see [emit]. */
+    internal val looping: MutableSet<String> = HashSet()
+
+    /** What `app.state` was last written as, "foreground" or "background"; see [appState]. */
+    internal var appState: String? = null
+
+    /** Whether `app.start` has been emitted: once for each Spellbook, however often a provider of it is drawn. */
+    internal var started: Boolean = false
+
     /** The video and audio players drawn now, by `id`, for `media` steps to control; see [MediaController]. */
     public val media: MediaControllers = MediaControllers()
 
     /** One list change at a time, for `add` and `remove`; see Collections. */
-    internal val lists: kotlinx.coroutines.sync.Mutex = kotlinx.coroutines.sync.Mutex()
+    internal val lists: Mutex = Mutex()
+
+    /** One navigation at a time, so a link from outside and a tap can't each undo the other's; see Links. */
+    internal val navigation: Mutex = Mutex()
 
     /** The forms drawn, and the focus actions ask for; see Forms. */
     internal val forms: Forms = Forms()
@@ -94,6 +125,10 @@ public class Spellbook(
     /** Where `pay` steps pay: Google Pay on Android, Apple Pay on iOS, none on desktop, unless the app gives others; see Payments. */
     public var payments: Payments = platformPayments()
 }
+
+/** The main thread's dispatcher, or where there is none, as in tests on the JVM, the default one. */
+private fun mainOrDefault(): CoroutineDispatcher =
+    runCatching { Dispatchers.Main.immediate.also { it.isDispatchNeeded(EmptyCoroutineContext) } }.getOrDefault(Dispatchers.Default)
 
 /**
  * Where the events content tracks are sent: a `track` step in an action, performed on a tap or when a component
@@ -148,7 +183,12 @@ public fun SpellbookProvider(spellbook: Spellbook, platform: String, debug: Bool
     val scope = rememberCoroutineScope()
     val templates = remember(spellbook, platform, scope) { Templates(spellbook, platform, scope) }
     spellbook.platform = platform
-    LaunchedEffect(spellbook) { spellbook.emit("app.start", mapOf("debug" to debug)) }
+    // Once a run: a drop-in screen drawn again, or an activity made again on a rotation, isn't the app starting.
+    LaunchedEffect(spellbook) {
+        if (spellbook.started) return@LaunchedEffect
+        spellbook.started = true
+        spellbook.emit("app.start", mapOf("debug" to debug))
+    }
     LaunchedEffect(spellbook, spellbook.payments) { spellbook.checkPayments() }
     val renderers = LocalRenderers.current
     val own = remember(spellbook, renderers) { renderers + spellbook.primitives.mapValues { renderer(it.value) } }

@@ -42,6 +42,7 @@ class MediaTest {
         Reactive(store, settle = 10.milliseconds, scope = scope),
         stored = { store.stream(it) },
         write = { route, value -> store.set(route, value) },
+        scope = scope,
     )
 
     @Test
