@@ -12,6 +12,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import conjure.gallery.DebugPushes
+import conjure.useFilesOf
 import conjure.gallery.GalleryApp
 import java.io.File
 
@@ -34,6 +35,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Where the gallery keeps what content asks to persist.
+        useFilesOf(this)
         val debug = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
         if (debug) {
             val filter = IntentFilter("conjure.gallery.PUSH")

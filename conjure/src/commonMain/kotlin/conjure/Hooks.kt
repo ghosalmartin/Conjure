@@ -92,10 +92,12 @@ public fun SpellbookProvider(spellbook: Spellbook, platform: String, debug: Bool
     val scope = rememberCoroutineScope()
     val templates = remember(spellbook, platform, scope) { Templates(spellbook, platform, scope) }
     CompositionLocalProvider(LocalSpellbook provides spellbook, LocalInspector provides inspector, LocalTemplates provides templates) {
-        // The tokens at `themes.common`, with those at `themes.<platform>` over them, section by section.
+        // The tokens at `themes.common`, with those at `themes.<platform>` over them, section by section, and over both,
+        // `themes.overrides`, for what the user or the server chooses while the app runs.
         val common = valueAt("themes.common") as? Map<*, *>
         val own = valueAt("themes.$platform") as? Map<*, *>
-        val look = remember(common, own) { Look(merged(common.orEmpty(), own.orEmpty())) }
+        val overrides = valueAt("themes.overrides") as? Map<*, *>
+        val look = remember(common, own, overrides) { Look(merged(merged(common.orEmpty(), own.orEmpty()), overrides.orEmpty())) }
         Box(Modifier.fillMaxSize()) {
             CompositionLocalProvider(LocalLook provides look) { content() }
             if (inspector != null) InspectorSheet(inspector)

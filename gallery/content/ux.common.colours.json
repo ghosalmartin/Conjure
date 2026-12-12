@@ -16,6 +16,608 @@
         "{returns}": {
           "list": [
             {
+              "{returns}": {
+                "object": {
+                  "type": "section",
+                  "title": "Accent, kept between runs",
+                  "children": {
+                    "{returns}": {
+                      "list": [
+                        {
+                          "{returns}": {
+                            "object": {
+                              "type": "row",
+                              "spacing": "s",
+                              "scroll": true,
+                              "children": {
+                                "{returns}": {
+                                  "list": [
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "spacing": "s",
+                                          "align": "center",
+                                          "shape": "pill",
+                                          "padding": {
+                                            "start": "xs",
+                                            "end": "m",
+                                            "vertical": "xs"
+                                          },
+                                          "border": {
+                                            "{returns}": {
+                                              "object": {
+                                                "width": {
+                                                  "{returns}": {
+                                                    "either": [
+                                                      {
+                                                        "condition": {
+                                                          "{returns}": {
+                                                            "comparison": {
+                                                              "equal": {
+                                                                "first_operand": {
+                                                                  "{returns}": {
+                                                                    "from": [
+                                                                      "themes",
+                                                                      "overrides",
+                                                                      "colors",
+                                                                      "accent"
+                                                                    ]
+                                                                  },
+                                                                  "default": "#7C9CFF"
+                                                                },
+                                                                "second_operand": "#7C9CFF"
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        "value": 2
+                                                      },
+                                                      {
+                                                        "value": 1
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                "color": {
+                                                  "{returns}": {
+                                                    "either": [
+                                                      {
+                                                        "condition": {
+                                                          "{returns}": {
+                                                            "comparison": {
+                                                              "equal": {
+                                                                "first_operand": {
+                                                                  "{returns}": {
+                                                                    "from": [
+                                                                      "themes",
+                                                                      "overrides",
+                                                                      "colors",
+                                                                      "accent"
+                                                                    ]
+                                                                  },
+                                                                  "default": "#7C9CFF"
+                                                                },
+                                                                "second_operand": "#7C9CFF"
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        "value": "#7C9CFF"
+                                                      },
+                                                      {
+                                                        "value": "line"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "onTap": {
+                                            "do": [
+                                              {
+                                                "set": "themes.overrides.colors.accent",
+                                                "to": "#7C9CFF"
+                                              }
+                                            ]
+                                          },
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "box",
+                                                  "width": 24,
+                                                  "height": 24,
+                                                  "shape": "circle",
+                                                  "background": "#7C9CFF"
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "text": "Periwinkle",
+                                                  "style": "label"
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "spacing": "s",
+                                          "align": "center",
+                                          "shape": "pill",
+                                          "padding": {
+                                            "start": "xs",
+                                            "end": "m",
+                                            "vertical": "xs"
+                                          },
+                                          "border": {
+                                            "{returns}": {
+                                              "object": {
+                                                "width": {
+                                                  "{returns}": {
+                                                    "either": [
+                                                      {
+                                                        "condition": {
+                                                          "{returns}": {
+                                                            "comparison": {
+                                                              "equal": {
+                                                                "first_operand": {
+                                                                  "{returns}": {
+                                                                    "from": [
+                                                                      "themes",
+                                                                      "overrides",
+                                                                      "colors",
+                                                                      "accent"
+                                                                    ]
+                                                                  },
+                                                                  "default": "#7C9CFF"
+                                                                },
+                                                                "second_operand": "#F472B6"
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        "value": 2
+                                                      },
+                                                      {
+                                                        "value": 1
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                "color": {
+                                                  "{returns}": {
+                                                    "either": [
+                                                      {
+                                                        "condition": {
+                                                          "{returns}": {
+                                                            "comparison": {
+                                                              "equal": {
+                                                                "first_operand": {
+                                                                  "{returns}": {
+                                                                    "from": [
+                                                                      "themes",
+                                                                      "overrides",
+                                                                      "colors",
+                                                                      "accent"
+                                                                    ]
+                                                                  },
+                                                                  "default": "#7C9CFF"
+                                                                },
+                                                                "second_operand": "#F472B6"
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        "value": "#F472B6"
+                                                      },
+                                                      {
+                                                        "value": "line"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "onTap": {
+                                            "do": [
+                                              {
+                                                "set": "themes.overrides.colors.accent",
+                                                "to": "#F472B6"
+                                              }
+                                            ]
+                                          },
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "box",
+                                                  "width": 24,
+                                                  "height": 24,
+                                                  "shape": "circle",
+                                                  "background": "#F472B6"
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "text": "Pink",
+                                                  "style": "label"
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "spacing": "s",
+                                          "align": "center",
+                                          "shape": "pill",
+                                          "padding": {
+                                            "start": "xs",
+                                            "end": "m",
+                                            "vertical": "xs"
+                                          },
+                                          "border": {
+                                            "{returns}": {
+                                              "object": {
+                                                "width": {
+                                                  "{returns}": {
+                                                    "either": [
+                                                      {
+                                                        "condition": {
+                                                          "{returns}": {
+                                                            "comparison": {
+                                                              "equal": {
+                                                                "first_operand": {
+                                                                  "{returns}": {
+                                                                    "from": [
+                                                                      "themes",
+                                                                      "overrides",
+                                                                      "colors",
+                                                                      "accent"
+                                                                    ]
+                                                                  },
+                                                                  "default": "#7C9CFF"
+                                                                },
+                                                                "second_operand": "#2DD4BF"
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        "value": 2
+                                                      },
+                                                      {
+                                                        "value": 1
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                "color": {
+                                                  "{returns}": {
+                                                    "either": [
+                                                      {
+                                                        "condition": {
+                                                          "{returns}": {
+                                                            "comparison": {
+                                                              "equal": {
+                                                                "first_operand": {
+                                                                  "{returns}": {
+                                                                    "from": [
+                                                                      "themes",
+                                                                      "overrides",
+                                                                      "colors",
+                                                                      "accent"
+                                                                    ]
+                                                                  },
+                                                                  "default": "#7C9CFF"
+                                                                },
+                                                                "second_operand": "#2DD4BF"
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        "value": "#2DD4BF"
+                                                      },
+                                                      {
+                                                        "value": "line"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "onTap": {
+                                            "do": [
+                                              {
+                                                "set": "themes.overrides.colors.accent",
+                                                "to": "#2DD4BF"
+                                              }
+                                            ]
+                                          },
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "box",
+                                                  "width": 24,
+                                                  "height": 24,
+                                                  "shape": "circle",
+                                                  "background": "#2DD4BF"
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "text": "Teal",
+                                                  "style": "label"
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "spacing": "s",
+                                          "align": "center",
+                                          "shape": "pill",
+                                          "padding": {
+                                            "start": "xs",
+                                            "end": "m",
+                                            "vertical": "xs"
+                                          },
+                                          "border": {
+                                            "{returns}": {
+                                              "object": {
+                                                "width": {
+                                                  "{returns}": {
+                                                    "either": [
+                                                      {
+                                                        "condition": {
+                                                          "{returns}": {
+                                                            "comparison": {
+                                                              "equal": {
+                                                                "first_operand": {
+                                                                  "{returns}": {
+                                                                    "from": [
+                                                                      "themes",
+                                                                      "overrides",
+                                                                      "colors",
+                                                                      "accent"
+                                                                    ]
+                                                                  },
+                                                                  "default": "#7C9CFF"
+                                                                },
+                                                                "second_operand": "#FB923C"
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        "value": 2
+                                                      },
+                                                      {
+                                                        "value": 1
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                "color": {
+                                                  "{returns}": {
+                                                    "either": [
+                                                      {
+                                                        "condition": {
+                                                          "{returns}": {
+                                                            "comparison": {
+                                                              "equal": {
+                                                                "first_operand": {
+                                                                  "{returns}": {
+                                                                    "from": [
+                                                                      "themes",
+                                                                      "overrides",
+                                                                      "colors",
+                                                                      "accent"
+                                                                    ]
+                                                                  },
+                                                                  "default": "#7C9CFF"
+                                                                },
+                                                                "second_operand": "#FB923C"
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        "value": "#FB923C"
+                                                      },
+                                                      {
+                                                        "value": "line"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "onTap": {
+                                            "do": [
+                                              {
+                                                "set": "themes.overrides.colors.accent",
+                                                "to": "#FB923C"
+                                              }
+                                            ]
+                                          },
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "box",
+                                                  "width": 24,
+                                                  "height": 24,
+                                                  "shape": "circle",
+                                                  "background": "#FB923C"
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "text": "Orange",
+                                                  "style": "label"
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "{returns}": {
+                                        "object": {
+                                          "type": "row",
+                                          "spacing": "s",
+                                          "align": "center",
+                                          "shape": "pill",
+                                          "padding": {
+                                            "start": "xs",
+                                            "end": "m",
+                                            "vertical": "xs"
+                                          },
+                                          "border": {
+                                            "{returns}": {
+                                              "object": {
+                                                "width": {
+                                                  "{returns}": {
+                                                    "either": [
+                                                      {
+                                                        "condition": {
+                                                          "{returns}": {
+                                                            "comparison": {
+                                                              "equal": {
+                                                                "first_operand": {
+                                                                  "{returns}": {
+                                                                    "from": [
+                                                                      "themes",
+                                                                      "overrides",
+                                                                      "colors",
+                                                                      "accent"
+                                                                    ]
+                                                                  },
+                                                                  "default": "#7C9CFF"
+                                                                },
+                                                                "second_operand": "#A3E635"
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        "value": 2
+                                                      },
+                                                      {
+                                                        "value": 1
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                "color": {
+                                                  "{returns}": {
+                                                    "either": [
+                                                      {
+                                                        "condition": {
+                                                          "{returns}": {
+                                                            "comparison": {
+                                                              "equal": {
+                                                                "first_operand": {
+                                                                  "{returns}": {
+                                                                    "from": [
+                                                                      "themes",
+                                                                      "overrides",
+                                                                      "colors",
+                                                                      "accent"
+                                                                    ]
+                                                                  },
+                                                                  "default": "#7C9CFF"
+                                                                },
+                                                                "second_operand": "#A3E635"
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        "value": "#A3E635"
+                                                      },
+                                                      {
+                                                        "value": "line"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "onTap": {
+                                            "do": [
+                                              {
+                                                "set": "themes.overrides.colors.accent",
+                                                "to": "#A3E635"
+                                              }
+                                            ]
+                                          },
+                                          "children": {
+                                            "{returns}": {
+                                              "list": [
+                                                {
+                                                  "type": "box",
+                                                  "width": 24,
+                                                  "height": 24,
+                                                  "shape": "circle",
+                                                  "background": "#A3E635"
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "text": "Lime",
+                                                  "style": "label"
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "Your choice is written to themes.overrides, which content lists at persist, so it survives a restart, along with where you were.",
+                          "style": "bodySmall"
+                        },
+                        {
+                          "type": "button",
+                          "label": "Reset",
+                          "variant": "text",
+                          "onTap": {
+                            "do": [
+                              {
+                                "set": "themes.overrides",
+                                "to": null
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
               "type": "section",
               "title": "Palette",
               "children": [

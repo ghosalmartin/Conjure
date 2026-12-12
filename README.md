@@ -10,7 +10,7 @@ This is an early, cut-down version, starting with the UI. It will be split into 
 
 - **Primitives are the only UI in code.** They lay out and paint, and know nothing about any app.
 - **Components are templates in content.** Any type that isn't a primitive is a component whose template is in the store at `ux.<platform>.<type>`, or for a type a platform doesn't define for itself, `ux.common.<type>`. The template is computed with the component as `item`, and what it computes to is drawn: primitives, or more components. A button, a card, a tab bar and the app itself are all content.
-- **The theme is data.** Tokens at `themes.common`, with `themes.<platform>` over them, section by section. Wherever a primitive takes a colour, size, shape or text style, it takes the value or a token's name.
+- **The theme is data.** Tokens at `themes.common`, with `themes.<platform>` over them, section by section, and `themes.overrides` over both, for choices made while the app runs. Wherever a primitive takes a colour, size, shape or text style, it takes the value or a token's name.
 - **Actions are data.** `onTap` is a plain map such as `{"do": [{"set": "session.tapped", "to": "Play"}, {"push": "detail"}]}`, computed when tapped, with what was tapped as `item`.
 
 ## Navigation
@@ -38,6 +38,22 @@ Actions navigate with these steps:
   - Built in: `fade`, `slide`, `slideUp`, `scale` and `none`.
   - Or a name from the theme's `transitions`, or a spec: `{type, from, duration, easing}`.
   - Chosen in this order: the push itself, then `nav.screens.<screen>`, then the theme's `transitions.push` (or `transitions.tab` when switching tabs).
+
+## Persistence
+
+Content lists the routes to keep between runs at `persist`, e.g. `["session", "themes.overrides"]`. `Persistence` restores them at start, over whatever the store holds there, and saves them a moment after they change. It writes through a `Storage`; `fileStorage(name)` keeps a file in the platform's place for an app's own files:
+- Android: the app's files directory, once `useFilesOf(context)` has been called;
+- iOS: Application Support;
+- desktop: `~/.conjure`.
+
+```kotlin
+Persistence(spellbook, fileStorage("app.json")).apply {
+    restore()
+    keep(scope)
+}
+```
+
+Persisting `session` brings you back to where you were. The look applies `themes.overrides` over the common and platform themes, so persisting it keeps what a user chose, such as an accent colour.
 
 ## Canvas
 
@@ -118,7 +134,8 @@ All of them take:
 - shapes, elevation, borders and gradients;
 - the palette and its opacities;
 - navigation: every transition, sheets, dialogs, deep links and the stack;
-- canvas: shapes, a chart and a donut from data, a clock and a flower from `repeat`, and SVG paths.
+- canvas: shapes, a chart and a donut from data, a clock and a flower from `repeat`, and SVG paths;
+- persistence: an accent colour that survives a restart, along with where you were.
 
 A screen's name mustn't be a primitive's: a screen called `canvas` would be drawn as an empty canvas.
 

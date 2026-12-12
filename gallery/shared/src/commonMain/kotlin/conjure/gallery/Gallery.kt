@@ -19,6 +19,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import conjure.Back
+import conjure.Persistence
+import conjure.Storage
+import conjure.fileStorage
 import conjure.PerformanceOverlay
 import conjure.Render
 import conjure.Spellbook
@@ -44,14 +47,22 @@ object DebugPushes {
     val pushes = MutableSharedFlow<String>(extraBufferCapacity = 64)
 }
 
-/** A store holding the content in ../content, one file per route, as a server would serve it. */
-suspend fun startGallery(scope: CoroutineScope): Spellbook {
+/**
+ * A store holding the content in ../content, one file per route, as a server would serve it, with what content lists
+ * at `persist` put back from the last run and kept from now on.
+ */
+suspend fun startGallery(scope: CoroutineScope, storage: Storage? = fileStorage("gallery.json")): Spellbook {
     val store = Store(Dispatchers.Default)
     store.set(Route("session"), mapOf("tab" to "type", "screen" to "type", "stack" to emptyList<String>()))
     for ((path, json) in content) store.set(Route(*route(path).toTypedArray()), parseJson(json))
     val source = Source { route -> flow { emitAll(store.stream(Route(*route.toTypedArray()))) } }
     val reactive = Reactive(source, expressionsAt = { it.firstOrNull() == "ux" }, scope = scope)
-    return Spellbook(reactive, source::stream, write = { route, value -> store.set(Route(*route.toTypedArray()), value) })
+    val spellbook = Spellbook(reactive, source::stream, write = { route, value -> store.set(Route(*route.toTypedArray()), value) })
+    if (storage != null) Persistence(spellbook, storage).apply {
+        restore()
+        keep(scope)
+    }
+    return spellbook
 }
 
 /**
