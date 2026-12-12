@@ -13,33 +13,52 @@ This is an early, cut-down version, starting with the UI. It will be split into 
 - **Primitives are the only UI in code.** They lay out and paint, and know nothing about any app.
 - **Components are templates in content.** Any type that isn't a primitive is a component whose template is in the store at `ux.<platform>.<type>`, or for a type a platform doesn't define for itself, `ux.common.<type>`. The template is computed with the component as `item`, and what it computes to is drawn: primitives, or more components. A button, a card, a tab bar and the app itself are all content.
 - **The theme is data.** Tokens at `themes.common`, with `themes.<platform>` over them, section by section, and `themes.overrides` over both, for choices made while the app runs. Wherever a primitive takes a colour, size, shape or text style, it takes the value or a token's name.
-- **Actions are data.** `onTap` is a plain map such as `{"do": [{"set": "session.tapped", "to": "Play"}, {"push": "detail"}]}`, computed when tapped, with what was tapped as `item`. Steps are `set`, `track`, `emit`, `media` and navigation, and any step may have an `if`. An action with `when` waits until it is true, which may be long after, unless `discard` turns true first.
+- **Actions are data.** `onTap` is a plain map such as `{"do": [{"set": "session.tapped", "to": "Play"}, {"open": "detail/42"}]}`, computed when tapped, with what was tapped as `item`. Steps are `set`, `track`, `emit`, `send`, `media`, forms', navigation, the platform's and the app's own, and any step may have an `if`. An action with `when` waits until it is true, which may be long after, unless `discard` turns true first.
 
 ## Navigation
 
-Navigation is data in the store, drawn by the `navigator` primitive wherever the app's template puts it:
-- `session.tab`;
-- `session.stack`, the entries over the tab, each `{screen, with, transition, present}`;
-- `session.screen` and `session.with`, the screen showing and the top entry's arguments.
+Every screen is addressed by a link, such as `detail/42?from=rail`, and navigation is links in the store:
+- `session.tab`, and `session.stacks.<tab>`, each tab's entries over its screen, `{link, pattern, screen, with, present, transition}`, kept when you switch tabs;
+- `session.stack`, `session.link`, `session.screen` and `session.with`: the current tab's stack, the top entry's link, the screen showing under any sheet or dialog, and the top entry's arguments.
 
-Actions navigate with these steps:
+Content maps links to screens at `nav.links`, the first match winning:
+
+```json
+{"path": "detail/{id}", "screen": "detail", "present": "sheet", "transition": "slideUp",
+ "tab": "home", "stack": ["category/{category}"],
+ "guard": {"if": {"{returns}": {"from": ["session", "user"]}}, "else": "signin?next=detail/{id}"}}
+```
+
+- **Arguments:** `{name}` captures a segment; the captures and the query are the screen's `with`.
+- **Tabs:** `"tab": true` makes a pattern a tab, `{"path": "tab/{name}", "tab": true}`; a tab's name puts a screen in that tab.
+- **Stack:** links put under the screen when it's opened from outside the app or with `root`, so back from a deep-linked detail goes to its parent.
+- **Guard:** `if` is computed with the arguments and `link` as `item`; unless it's true, `else` is opened instead.
+- **Without a pattern:** `tab/<name>` is a tab, and `<screen>?query` is the screen of that name, if it has a template. Anything else emits `link.unmatched` and shows the screen `nav.notFound` names.
 
 | Step | Does |
 |---|---|
-| `{"push": "detail", "with": {"id": …}, "transition": "slideUp", "present": "sheet"}` | Puts a screen on the stack; `with`'s values can be expressions. |
-| `replace` | Swaps the top screen for another. |
-| `back`, `dismiss` | Removes the top screen. |
-| `popTo` | Goes back to the last entry for a screen. |
-| `root` | Clears the stack. |
-| `tab` | Switches tab and clears the stack. |
-| `{"open": "conjure://detail/42"}` | Matches the link against `nav.links`, e.g. `{"path": "detail/{id}", "screen": "detail"}`, and pushes what it matches. |
+| `{"open": "detail/42", "with": {…}}` | Pushes what the link resolves to; `with` adds arguments that aren't text. |
+| `{"open": link, "replace": true}`, `"root": true`, `"present": "sheet"`, `"transition": …` | Replaces the top entry, clears the stack first, or presents it. |
+| `{"open": "tab/home"}` | Switches tab; opening the current tab pops it to its screen. |
+| `{"back": true}`, `{"dismiss": true}` | Removes the top entry; dismiss removes every sheet and dialog on top. |
+| `{"popTo": "detail/{id}"}` | Goes back to the last entry of that link, pattern or screen. |
+| `{"root": true}` | Clears the tab's stack. |
+
+`push`, `replace` and `tab` still work, making a link from the screen's pattern. Every open emits `link.opened`, with `link`, `pattern`, `params` and `source`: `internal`, `external`, `notification` or `restored`. `screen.shown` carries the `link` and `pattern`, so analytics gets the page type and its ids.
+
+Links from outside strip to the same form: `conjure://detail/42` and `https://example.com/detail/42` both open `detail/42`. Platforms hand them to `SystemLinks`, which keeps them until navigation is ready, so a cold start goes where the link says:
+- Android: `ConjureAndroid.attach(activity)` in `onCreate` and `ConjureAndroid.intent(intent)` in `onNewIntent`. The gallery's manifest takes `conjure://` and verified App Links for a placeholder host, which needs `https://<host>/.well-known/assetlinks.json`.
+- iOS: `ConjureIos.open(url)` from `onOpenURL` and `onContinueUserActivity`. The gallery declares the `conjure` scheme and universal links for a placeholder domain, which needs an `apple-app-site-association` file.
+- Desktop: a link given as an argument.
+
+A persisted `session` keeps links: at start they're resolved again against content as it is now, and entries that no longer resolve are dropped.
 
 - **Screens:** a screen is drawn as the component of its name, with its arguments and its `depth` as `item`.
 - **Presenting:** sheets and dialogs are drawn over the screen below them. A tap outside one goes back.
 - **Transitions:**
   - Built in: `fade`, `slide`, `slideUp`, `scale` and `none`.
   - Or a name from the theme's `transitions`, or a spec: `{type, from, duration, easing}`.
-  - Chosen in this order: the push itself, then `nav.screens.<screen>`, then the theme's `transitions.push` (or `transitions.tab` when switching tabs).
+  - Chosen in this order: the entry itself, then `nav.screens.<screen>`, then the theme's `transitions.push` (or `transitions.tab` when switching tabs).
 
 ## Themes
 
@@ -99,6 +118,10 @@ Things happen, and content decides what to do about them. Every component is tra
 | `component.disappear` | it leaves the screen, or goes | `shownFor` ms |
 | `component.tap` | a tap inside it performs an action | `action`, `label` (the text tapped), `item` (its data) |
 | `error` | a component's template fails | `type`, `message` |
+| `app.foreground`, `app.background` | the app comes and goes; `app.state` says which | |
+| `link.opened`, `link.unmatched` | a link is opened, or matches nothing | `link`, `pattern`, `params`, `source` |
+| `notification.permission`, `.token`, `.received`, `.opened` | see Notifications | `status`, `token`, `payload` |
+| `content.applied`, `content.rejected` | a delivery of content is checked | `source`, `version`, `routes` or `reasons` |
 
 Component events carry `component` (its type), `id` (its own or its data's), `values`, `path` such as `app/home/rail[2]/poster[5]`, `lineage`, and `index` and `list` inside a list. Every event carries:
 - `install`, kept at `events.install` (persist it), `session` for the run, `sequence` and `at`;
@@ -120,7 +143,78 @@ A component's `analytics`, a map, is added to its events and those of every comp
 
 Events matching `events.remember` are counted at `events.seen.<name>`, as `{at, times}`, before rules run: content can show something only so often, and persist the counts to keep them across runs.
 
-Apps emit their own with `spellbook.emit(name, properties)`, such as `app.background`, and content with an `emit` step. Actions run in the provider's scope, so a tap that navigates away still finishes.
+Apps emit their own with `spellbook.emit(name, properties)`, and content with an `emit` step. Actions run in the provider's scope, so a tap that navigates away still finishes.
+
+## The platform
+
+The platform is steps, events and state, like everything else:
+
+| Step | Does |
+|---|---|
+| `{"share": {"text", "url", "title"}}` | The share sheet; on desktop, it copies them. |
+| `{"copy": text}` | Puts text on the clipboard. |
+| `{"openUrl": url}` | Opens a URL outside the app. |
+
+The device is at `device`, kept up to date, and every event carries it:
+- `platform`, `os`, `model`, `locale` and `timezone`;
+- `screen` in dp, `width`, its size class (`compact` under 600, `medium` under 840, else `expanded`), for adaptive layouts to choose with `either`, and `orientation`;
+- `online`, from Android's ConnectivityManager and iOS's NWPathMonitor; desktop assumes it is;
+- `notifications` and `pushToken`.
+
+Anything that knows more about the device writes it with `spellbook.updateDevice(values)`, key by key, so writers never undo each other.
+
+## Notifications
+
+| Step | Does |
+|---|---|
+| `{"notifications": "request"}` | Asks for permission: Android 13's runtime permission, iOS's authorization. Writes `device.notifications` (`granted`, `denied` or `undetermined`) and emits `notification.permission`. |
+| `{"notify": {"title", "body", "link", "at", "in", "id", "channel"}}` | Shows a local notification, at an ISO 8601 time, `in` seconds, or now. Tapping it opens its `link`. |
+| `{"cancelNotification": id}` | Takes one back. |
+
+Android's channels are content too, at `notifications.channels`: `[{id, name, description, importance}]`. On desktop, notifications come from the system tray, where there is one.
+
+Remote notifications go through a `PushProvider`, set as `spellbook.push`, which registers once permission is given. Providers hand what arrives to `PushInbox`:
+- the token goes to `device.pushToken` and `notification.token`;
+- a message arriving in the foreground emits `notification.received`, and is shown if `notifications.foreground` is true;
+- a tapped one emits `notification.opened`, and its `link` is opened, from a cold start too.
+
+iOS has `ApnsPush`; the app delegate forwards the token to `ConjureIos.registered`, and the gallery's shows how. Android has `FcmPush` and a messaging service in the optional `:conjure-push-fcm` module. To use it, an app adds its own `google-services.json` and applies the `com.google.gms.google-services` plugin; the gallery doesn't.
+
+## Extending
+
+Apps add what content can't do, for content to use by name:
+
+```kotlin
+val spellbook = Spellbook(
+    Reactive(source, keywords = keywords("initials" to initials)),
+    stored, write,
+    primitives = mapOf("map" to Primitive {
+        Box(modifier.background(look.colour("raised") ?: Color.Gray)) { Text("A map of ${node["place"]}") }
+    }),
+    steps = mapOf("pay" to StepHandler { step, element ->
+        set(route("session.receipt"), payments.pay(step["pay"] as Map<*, *>))
+    }),
+)
+```
+
+- **Primitives** are given the styled `node`, the `look`, the `modifier` every primitive takes, and `perform` and `emit`.
+- **Steps** are given the step with its values computed, and what the action belongs to. The built-in steps are handlers too, and an app's own step of the same name replaces one.
+- **Keywords** go to the Reactive, for expressions to use.
+
+## Delivering content
+
+Content comes from `ContentSource`s, layered by a `ContentLoader`: the bundle first, then what a server delivers over it.
+- `BundledContent(files)` is a map of routes to JSON text, as the gallery's content directory is.
+- `HttpContent(url, cache, fetch)` fetches a JSON map of routes and values with the app's own HTTP client. It sends the ETag, and keeps the last good delivery in a `Storage` for when the server can't be reached.
+
+Before a delivery is applied, it is checked:
+- the app is at least its `content.minimumApp`;
+- every expression names a keyword the Reactive knows, with a spec its signature allows;
+- every component type in the `ux.*` templates is a primitive or a template.
+
+If a check fails, none of it is applied and `content.rejected` says why. Otherwise all of it is applied in one change, and `content.applied` is emitted. `app.content` says which `version` is in use and from which `source`.
+
+When a template fails, the component draws its `fallback`, a component, if it has one. Otherwise debug builds show what went wrong, and release builds draw nothing.
 
 ## Network
 
@@ -278,7 +372,8 @@ All of them take:
 - persistence: an accent colour that survives a restart, along with where you were;
 - events: the live log of everything tracked, newest first;
 - network: a request, a remote route and an echoing WebSocket;
-- forms: a sign-up form checked by rules in content, inputs bound anywhere, focus steps, and what the device says.
+- forms: a sign-up form checked by rules in content, inputs bound anywhere, focus steps, and what the device says;
+- the platform: share, copy, open a URL, links from outside, guards, notifications, and live readouts of `device`, `app.state` and the content in use.
 
 A screen's name mustn't be a primitive's: a screen called `canvas` would be drawn as an empty canvas.
 
@@ -287,7 +382,7 @@ Each platform has its own look:
 - iOS has its own tab bar and button, and its own type sizes and accent colour in `themes.ios`.
 
 Run it:
-- Desktop: `./gradlew :gallery:desktopApp:run`.
+- Desktop: `./gradlew :gallery:desktopApp:run`, with `--args=conjure://colour/pink` to start at a link.
 - Android: `./gradlew :gallery:androidApp:installDebug`.
 - iOS: run `xcodegen generate` in `gallery/iosApp`, then open `ConjureGallery.xcodeproj` and run it.
 
@@ -301,7 +396,7 @@ Debug builds add three things:
   adb shell am broadcast -a conjure.gallery.PUSH --es file theme.json
   ```
 
-  The file holds routes and values, e.g. `{"themes.common.colors.accent": "#F472B6"}`.
+  The file holds routes and values, e.g. `{"themes.common.colors.accent": "#F472B6"}`. It's checked as delivered content is, so a push that names an unknown component or keyword is rejected whole.
 
 ## Building
 
