@@ -92,14 +92,14 @@ internal val primitives: Map<String, Renderer> = mapOf<String, Renderer>(
         val scroll = if (node["scroll"] == true) rememberScrollState() else null
         val modifier = node.modifier().let { if (scroll != null) it.verticalScroll(scroll) else it }
         Column(modifier, verticalArrangement = arrangement(node, LocalLook.current), horizontalAlignment = horizontal(node["align"])) {
-            Scrolled(scroll?.let { s -> ScrollPosition(true) { s.value.toFloat() } }) { Children(node, Slot.InColumn(this)) }
+            Scrolled(scroll?.let { s -> remember(s) { ScrollPosition(true) { s.value.toFloat() } } }) { Children(node, Slot.InColumn(this)) }
         }
     },
     "row" to { node ->
         val scroll = if (node["scroll"] == true) rememberScrollState() else null
         val modifier = node.modifier().let { if (scroll != null) it.horizontalScroll(scroll) else it }
         Row(modifier, horizontalArrangement = arrangement(node, LocalLook.current), verticalAlignment = vertical(node["align"])) {
-            Scrolled(scroll?.let { s -> ScrollPosition(false) { s.value.toFloat() } }) { Children(node, Slot.InRow(this)) }
+            Scrolled(scroll?.let { s -> remember(s) { ScrollPosition(false) { s.value.toFloat() } } }) { Children(node, Slot.InRow(this)) }
         }
     },
     "text" to { node ->
@@ -219,10 +219,11 @@ private fun LazyList(node: Map<*, *>) {
         "row" -> {
             val state = rememberLazyListState()
             val scrolling = remember(state) { state.scrolling() }
+            val position = remember(scrolling) { scrolling.position(false) }
             ListEffects(node, scrolling)
             Refreshable(node, node.modifier()) { modifier ->
                 LazyRow(modifier, state, contentPadding = padding, horizontalArrangement = Arrangement.spacedBy(spacing), verticalAlignment = vertical(node["align"]), flingBehavior = fling(node, state)) {
-                    elements(nodes, key, contentType, animate) { i, child, extra -> Scrolled(scrolling.position(false)) { Item(i, child, extra) } }
+                    elements(nodes, key, contentType, animate) { i, child, extra -> Scrolled(position) { Item(i, child, extra) } }
                 }
             }
         }
@@ -230,20 +231,22 @@ private fun LazyList(node: Map<*, *>) {
             val cells = node.number("columns")?.let { GridCells.Fixed(it.toInt().coerceAtLeast(1)) } ?: GridCells.Adaptive(look.dp(node["minWidth"]) ?: 120.dp)
             val state = rememberLazyGridState()
             val scrolling = remember(state) { state.scrolling() }
+            val position = remember(scrolling) { scrolling.position(true) }
             ListEffects(node, scrolling)
             Refreshable(node, node.modifier()) { modifier ->
                 LazyVerticalGrid(cells, modifier, state, contentPadding = padding, horizontalArrangement = Arrangement.spacedBy(spacing), verticalArrangement = Arrangement.spacedBy(spacing)) {
-                    elements(nodes, key, contentType, animate) { i, child, extra -> Scrolled(scrolling.position(true)) { Item(i, child, extra) } }
+                    elements(nodes, key, contentType, animate) { i, child, extra -> Scrolled(position) { Item(i, child, extra) } }
                 }
             }
         }
         else -> {
             val state = rememberLazyListState()
             val scrolling = remember(state) { state.scrolling() }
+            val position = remember(scrolling) { scrolling.position(true) }
             ListEffects(node, scrolling)
             Refreshable(node, node.modifier()) { modifier ->
                 LazyColumn(modifier, state, contentPadding = padding, verticalArrangement = Arrangement.spacedBy(spacing), horizontalAlignment = horizontal(node["align"]), flingBehavior = fling(node, state)) {
-                    elements(nodes, key, contentType, animate) { i, child, extra -> Scrolled(scrolling.position(true)) { Item(i, child, extra) } }
+                    elements(nodes, key, contentType, animate) { i, child, extra -> Scrolled(position) { Item(i, child, extra) } }
                 }
             }
         }
