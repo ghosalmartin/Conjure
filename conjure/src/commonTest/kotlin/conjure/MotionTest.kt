@@ -144,5 +144,7 @@ class MotionTest {
         assertEquals("12.50", number(12.4999, 2))
         assertEquals("-0.5", number(-0.5, 1))
         assertEquals("42", number(41.6, 0))
+        assertEquals("123456789", counting(123456789f, 123456789.0, "123456789"), "once there, the text exactly, not the float")
+        assertEquals("50.0", counting(50f, 100.0, "100.0"), "on the way, the numbers between")
     }
 }

@@ -111,8 +111,15 @@ internal fun counted(node: Map<*, *>, text: String): String {
     val look = LocalLook.current
     val motion = look.motion(node["animate"] ?: mapOf("duration" to 800, "easing" to "decelerate"), reducedMotion()) ?: Motion.Standard
     val shown by animateFloatAsState(target.toFloat(), motion.spec(0.001f))
-    return number(shown.toDouble(), decimals(text))
+    return counting(shown, target, text)
 }
+
+/**
+ * What a `count`ing text shows at [shown] on its way to [target]: the numbers between, then, once there, [text] itself,
+ * exactly as content gave it, as a float can't hold every digit of a large number.
+ */
+internal fun counting(shown: Float, target: Double, text: String): String =
+    if (shown == target.toFloat()) text else number(shown.toDouble(), decimals(text))
 
 /** How many digits [text] has after its decimal point. */
 internal fun decimals(text: String): Int = text.substringAfter('.', "").takeWhile { it.isDigit() }.length
