@@ -65,6 +65,8 @@ public object LinkSource {
     public const val EXTERNAL: String = "external"
     public const val NOTIFICATION: String = "notification"
     public const val RESTORED: String = "restored"
+    /** Drawn by the app around Conjure, with [ConjureScreen]. */
+    public const val HOST: String = "host"
 }
 
 /** [link] as a path and query: the scheme and, for http and https, the host taken off. */
@@ -163,9 +165,16 @@ private fun entry(link: String, pattern: String?, screen: String, with: Map<Stri
  */
 public suspend fun Spellbook.open(link: String, source: String = LinkSource.INTERNAL, options: Map<*, *> = emptyMap<String, Any?>()) {
     val before = read(SCREEN)
+    // The app around Conjure, if there is one, has first say; see HostNavigation.
+    val host = hostNavigation
+    if (host != null && host.open(normalLink(link), options.mapKeys { it.key.toString() } - "open")) {
+        emit("link.opened", mapOf("link" to normalLink(link), "source" to source, "host" to true))
+        return
+    }
     val resolved = resolve(link, options["with"] as? Map<*, *> ?: emptyMap<String, Any?>())
     if (resolved == null) {
         emit("link.unmatched", mapOf("link" to normalLink(link), "source" to source))
+        if (host?.unmatched(normalLink(link)) == true) return
         val notFound = read(listOf("nav", "notFound"))?.toString() ?: return
         val state = state()
         state.stacks[state.tab] = state.stack() + mapOf("link" to notFound, "screen" to notFound, "with" to mapOf("link" to normalLink(link)))
@@ -210,6 +219,11 @@ internal suspend fun Spellbook.navigate(step: Map<*, *>): Boolean {
     val before = read(SCREEN)
     val state = state()
     val stack = state.stack()
+    // With nothing of Conjure's own to go back from, going back is the app's.
+    if ((kind == "back" || kind == "dismiss") && stack.isEmpty() && hostNavigation?.back() == true) {
+        emit("navigate", mapOf("step" to kind, "screen" to before, "from" to before, "host" to true))
+        return true
+    }
     when (kind) {
         "push", "replace" -> {
             val screen = step[kind]?.toString() ?: return false

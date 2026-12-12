@@ -95,6 +95,33 @@ class LinksTest {
     }
 
     @Test
+    fun `the app around Conjure has first say on links and gets those Conjure cannot resolve and going back past its screens`() = runTest {
+        val store = store()
+        val events = mutableListOf<Pair<String, Map<String, Any?>>>()
+        val book = spellbook(store, events, backgroundScope)
+        val opened = mutableListOf<Pair<String, Map<String, Any?>>>()
+        val unmatched = mutableListOf<String>()
+        var backs = 0
+        book.hostNavigation = object : HostNavigation {
+            override fun open(link: String, options: Map<String, Any?>) = link.startsWith("native/").also { if (it) opened += link to options }
+            override fun unmatched(link: String) = true.also { unmatched += link }
+            override fun back() = true.also { backs++ }
+        }
+        book.perform(mapOf("open" to "native/settings", "with" to mapOf("from" to "home")))
+        assertEquals(listOf("native/settings" to mapOf<String, Any?>("with" to mapOf("from" to "home"))), opened)
+        assertNull(store.session("stack"), "Conjure's own stack is left alone")
+        assertEquals(true, events.single { it.first == "link.opened" }.second["host"])
+        book.perform(mapOf("open" to "nowhere/at/all"))
+        assertEquals(listOf("nowhere/at/all"), unmatched)
+        book.perform(mapOf("open" to "category/news"))
+        assertEquals(listOf("category/news"), store.stack(), "what the app lets go, Conjure opens as ever")
+        book.perform(mapOf("back" to true))
+        assertEquals(0, backs, "Conjure goes back from its own screens")
+        book.perform(mapOf("back" to true))
+        assertEquals(1, backs, "and past them, the app does")
+    }
+
+    @Test
     fun `each tab keeps its own stack and reopening the current tab pops to its screen`() = runTest {
         val store = store()
         val book = spellbook(store, mutableListOf(), backgroundScope)

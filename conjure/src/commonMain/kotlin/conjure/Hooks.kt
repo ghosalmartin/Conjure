@@ -85,6 +85,9 @@ public class Spellbook(
     /** The forms drawn, and the focus actions ask for; see Forms. */
     internal val forms: Forms = Forms()
 
+    /** The app around Conjure, given the links content opens before Conjure is; see HostNavigation. */
+    public var hostNavigation: HostNavigation? = null
+
     /** Where `pay` steps pay: Google Pay on Android, Apple Pay on iOS, none on desktop, unless the app gives others; see Payments. */
     public var payments: Payments = platformPayments()
 }
@@ -149,9 +152,12 @@ public fun SpellbookProvider(spellbook: Spellbook, platform: String, debug: Bool
     CompositionLocalProvider(LocalSpellbook provides spellbook, LocalInspector provides inspector, LocalTemplates provides templates, LocalActionScope provides scope, LocalRenderers provides own, LocalDebug provides debug) {
         PlatformGlue(spellbook, platform)
         // Every theme, and the one chosen at `themes.current`; see Themes.
-        val all = valueAt("themes") as? Map<*, *>
-        val themes = remember(all, platform) { Themes(all.orEmpty(), platform) }
-        val current = themes.named(all?.get("current")?.toString(), isSystemInDarkTheme())
+        // The app's MaterialTheme is the theme "host", unless content has its own of that name; see DropIn.
+        val content = valueAt("themes") as? Map<*, *>
+        val host = hostTheme()
+        val all = remember(content, host) { if (content?.get("host") != null) content else content.orEmpty() + ("host" to host) }
+        val themes = remember(all, platform) { Themes(all, platform) }
+        val current = themes.named(content?.get("current")?.toString() ?: "host".takeIf { content == null }, isSystemInDarkTheme())
         val look = remember(themes, current) { themes.look(current) }
         DeviceTraits()
         Box(Modifier.fillMaxSize()) {

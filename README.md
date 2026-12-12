@@ -180,6 +180,30 @@ Remote notifications go through a `PushProvider`, set as `spellbook.push`, which
 
 iOS has `ApnsPush`; the app delegate forwards the token to `ConjureIos.registered`, and the gallery's shows how. Android has `FcmPush` and a messaging service in the optional `:conjure-push-fcm` module. To use it, an app adds its own `google-services.json` and applies the `com.google.gms.google-services` plugin; the gallery doesn't.
 
+## In an app that already exists
+
+Conjure needn't own the app. Any screen can draw a Conjure screen by its link, and the app keeps its own navigation, store, analytics, network and theme:
+
+```kotlin
+// Compose: one screen of content, its link resolved by content's own nav.links.
+Conjure(spellbook, link = "product/42")
+
+// Views: a ConjureView in any layout.
+findViewById<ConjureView>(R.id.offer).apply { this.spellbook = spellbook; link = "offer/today" }
+```
+
+```swift
+// UIKit, or SwiftUI through a UIViewControllerRepresentable.
+let offer = ConjureViewControllerKt.ConjureViewController(spellbook: spellbook, link: "offer/today")
+```
+
+- **Navigation:** give `spellbook.hostNavigation`. Every link content opens goes to its `open` first, to push the app's own screen, a native one or another Conjure screen, or to return false and let Conjure open it. Links no pattern matches go to `unmatched`, and going back past Conjure's own screens goes to `back`.
+- **The store:** `Spellbook` reads and writes through the functions it is given, so they can be the app's own store's.
+- **Analytics:** `Spellbook.analytics` sends tracked events wherever the app sends its own.
+- **Network:** `Network(client)` takes the app's own Ktor client, auth, logging, pinning and all.
+- **The theme:** the app's `MaterialTheme` is the theme called `host`, which content can name at `themes.current` or `extend`, so content can follow the app's brand and change only what it needs to. With no themes in content at all, it is used as it is.
+- **Nothing global:** each `Spellbook` is its own, so two parts of an app can draw from two stores. `SystemLinks` and `PushInbox` are only for apps that hand Conjure their deep links and notifications.
+
 ## Extending
 
 Apps add what content can't do, for content to use by name:
