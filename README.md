@@ -53,7 +53,7 @@ Links from outside strip to the same form: `conjure://detail/42` and `https://ex
 
 A persisted `session` keeps links: at start they're resolved again against content as it is now, and entries that no longer resolve are dropped, as is a tab content no longer has, for the tab content starts with.
 
-- **Screens:** a screen is drawn as the component of its name, with its arguments and its `depth` as `item`.
+- **Screens:** a screen is drawn as the component of its name, with its arguments and its `depth` as `item`. Going back finds a screen as it was left, scrolled where it was, with its entrances and `onAppear`s done; a screen off every stack is forgotten.
 - **Presenting:** sheets and dialogs are drawn over the screen below them. A tap outside one goes back.
 - **Transitions:**
   - Built in: `fade`, `slide`, `slideUp`, `scale` and `none`.

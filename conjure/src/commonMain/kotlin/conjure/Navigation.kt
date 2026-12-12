@@ -7,6 +7,7 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -28,7 +29,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -52,7 +56,8 @@ import kotlin.time.TimeSource
  * `transitions`, or a spec: {type, from: "end", "start", "bottom" or "top", duration, easing: "standard", "emphasized"
  * or "linear"}. It is chosen by the entry itself, else by `nav.screens`, else by the theme's `transitions.push`, and
  * `transitions.tab` for switching tabs. `present` is "screen", "sheet" or "dialog"; sheets and dialogs are drawn over
- * the screen below them, and a tap outside them goes back.
+ * the screen below them, and a tap outside them goes back. A screen's state is kept while it is in a tab's stack, so
+ * going back finds it as it was left.
  */
 
 internal val STACK: Route = listOf("session", "stack")
@@ -72,6 +77,21 @@ private fun drawn(entry: Map<*, *>): Map<*, *> = ((entry["with"] as? Map<*, *>).
 private class Shown(val depth: Int, val entry: Map<*, *>, val tab: Any?) {
     override fun equals(other: Any?) = other is Shown && other.depth == depth && other.entry == entry && other.tab == tab
     override fun hashCode() = depth * 31 + entry.hashCode()
+
+    /** What its saved state is kept by while it is in a stack: its tab, depth and link. */
+    val key: String get() = entryKey(tab, depth, entry)
+}
+
+private fun entryKey(tab: Any?, depth: Int, entry: Map<*, *>): String = "$tab/$depth/${entry["link"] ?: entry["screen"]}"
+
+/** The keys of every entry in every tab's stack, each tab's screen among them: those whose saved state is kept. */
+private fun live(stacks: Map<*, *>?, tab: Any?, stack: List<Map<*, *>>): Set<String> = buildSet {
+    fun add(t: Any?, entries: List<*>) {
+        add(entryKey(t, 0, mapOf("screen" to t)))
+        entries.forEachIndexed { i, e -> (e as? Map<*, *>)?.let { add(entryKey(t, i + 1, it)) } }
+    }
+    stacks?.forEach { (t, entries) -> add(t, entries as? List<*> ?: emptyList<Any?>()) }
+    add(tab, stack)
 }
 
 /** The `navigator` primitive: the screen showing, with the transition content chose, and any sheet or dialog over it. */
@@ -99,6 +119,17 @@ internal fun Navigator(node: Map<*, *>) {
         showing[0] = top to TimeSource.Monotonic.markNow()
     }
 
+    // Each screen's state, such as how far its lists have scrolled and which entrances have played, is kept while it is
+    // in a stack, so going back finds it as it was; once it is off every stack, it is forgotten.
+    val saved = rememberSaveableStateHolder()
+    val kept = remember { mutableSetOf<String>() }
+    val live = live(valueAt("session.stacks") as? Map<*, *>, tab, stack)
+    LaunchedEffect(live) {
+        val gone = kept - live
+        for (k in gone) saved.removeState(k)
+        kept -= gone
+    }
+
     Box(node.modifierFor()) {
         // Shared elements move between the screen going and the one coming; see Shared.
         SharedScreens(Modifier.fillMaxSize()) { if (tab != null || base.depth > 0) AnimatedContent(
@@ -114,21 +145,25 @@ internal fun Navigator(node: Map<*, *>) {
                 (spec ?: Transition("slide", "end", 300, FastOutSlowInEasing)).motion(forward)
             },
         ) { shown ->
-            SharedScreen {
-                Box(Modifier.fillMaxSize()) {
-                    CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null, LocalCarried provides null, LocalScreen provides shown.entry["screen"]) { Render(drawn(shown.entry) + ("depth" to shown.depth)) }
+            SideEffect { kept += shown.key }
+            saved.SaveableStateProvider(shown.key) {
+                SharedScreen {
+                    Box(Modifier.fillMaxSize()) {
+                        CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null, LocalCarried provides null, LocalScreen provides shown.entry["screen"]) { Render(drawn(shown.entry) + ("depth" to shown.depth)) }
+                    }
                 }
             }
         } }
-        for ((i, overlay) in overlays.withIndex()) {
+        for ((i, overlay) in overlays.withIndex()) key(i, overlay["link"] ?: overlay["screen"]) {
             val sheet = present(overlay) == "sheet"
             Box(
                 Modifier.fillMaxSize().background(look.colour("scrim") ?: Color.Black.copy(alpha = 0.5f))
                     .clickable(remember { MutableInteractionSource() }, null) { perform(mapOf("back" to true), null) },
                 contentAlignment = if (sheet) Alignment.BottomCenter else Alignment.Center,
             ) {
+                // Starting hidden, so it plays its way in.
                 AnimatedVisibility(
-                    visible = true,
+                    visibleState = remember { MutableTransitionState(false).apply { targetState = true } },
                     enter = if (sheet) slideInVertically { it } + fadeIn() else scaleIn(initialScale = 0.9f) + fadeIn(),
                 ) {
                     // A sheet follows a drag down, and goes back if let go far or fast enough.
