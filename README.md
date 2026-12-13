@@ -33,7 +33,7 @@ Content maps links to screens at `nav.links`, the first match winning:
 - **Tabs:** `"tab": true` makes a pattern a tab, `{"path": "tab/{name}", "tab": true}`; a tab's name puts a screen in that tab.
 - **Stack:** links put under the screen when it's opened from outside the app or with `root`, so back from a deep-linked detail goes to its parent.
 - **Guard:** `if` is computed with the arguments and `link` as `item`; unless it's true, `else` is opened instead.
-- **Without a pattern:** `tab/<name>` is a tab, and `<screen>?query` is the screen of that name, if it has a template and no pattern names it: a screen a pattern names is reached only through that pattern and its guard, so `detail?id=42` can't step round the guard of `detail/{id}`. Anything else emits `link.unmatched` and shows the screen `nav.notFound` names.
+- **Without a pattern:** `tab/<name>` is a tab, and `<screen>?query` is the screen of that name, either only if it has a template and no pattern names it (`tab/{name}` checks its name the same way): a screen a pattern names is reached only through that pattern and its guard, so `detail?id=42` can't step round the guard of `detail/{id}`. Anything else emits `link.unmatched` and shows the screen `nav.notFound` names.
 
 | Step | Does |
 |---|---|

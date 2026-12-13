@@ -161,19 +161,26 @@ internal suspend fun Spellbook.resolve(
             }
         }
         val isTab = spec["tab"] == true
-        val screen = spec["screen"]?.toString() ?: (if (isTab) captured.values.firstOrNull() else null) ?: parts.lastOrNull() ?: continue
+        val named = spec["screen"]?.toString()
+        // A tab's name from the link, as `tab/{name}`, must be a screen there is, and not one a pattern guards.
+        if (named == null && isTab && captured.isNotEmpty() && !reachable(captured.values.first().toString(), patterns, trusted)) continue
+        val screen = named ?: (if (isTab) captured.values.firstOrNull() else null) ?: parts.lastOrNull() ?: continue
         val entry = entry(normal, path, screen, params, spec["present"], spec["transition"])
         val under = (spec["stack"] as? List<*>).orEmpty().mapNotNull { it?.toString()?.let { u -> fill(u, params) } }
         return Resolved(entry, path, params, if (isTab) screen else spec["tab"] as? String, isTab, under)
     }
-    if (parts.size == 2 && parts[0] == "tab") return Resolved(entry(normal, null, parts[1], query, null, null), null, query, parts[1], true, emptyList())
+    if (parts.size == 2 && parts[0] == "tab" && reachable(parts[1], patterns, trusted)) return Resolved(entry(normal, null, parts[1], query, null, null), null, query, parts[1], true, emptyList())
     // A screen a pattern names goes through the pattern, so its guard can't be stepped round with `detail?id=42`.
-    if (parts.size == 1 && hasTemplate(parts[0]) && (trusted || patterns.none { it["screen"]?.toString() == parts[0] })) {
+    if (parts.size == 1 && reachable(parts[0], patterns, trusted)) {
         val params = query + extra.mapKeys { it.key.toString() }
         return Resolved(entry(normal, null, parts[0], params, null, null), null, params, null, false, emptyList())
     }
     return null
 }
+
+/** Whether [screen] can be opened by its name: it has a template, and no pattern names it unless the link is [trusted]. */
+private suspend fun Spellbook.reachable(screen: String, patterns: List<Map<*, *>>, trusted: Boolean): Boolean =
+    hasTemplate(screen) && (trusted || patterns.none { it["screen"]?.toString() == screen })
 
 private fun entry(link: String, pattern: String?, screen: String, with: Map<String, Any?>, present: Any?, transition: Any?): Map<String, Any?> = buildMap {
     put("link", link)

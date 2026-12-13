@@ -51,6 +51,7 @@ class LinksTest {
     private fun store(extra: Map<String, Any?> = emptyMap()) = FakeStore(mapOf(
         "session" to mapOf("tab" to "home"),
         "nav" to mapOf("links" to links),
+        "ux" to mapOf("common" to listOf("home", "search", "account").associateWith { mapOf("type" to "text", "text" to it) }),
         // Every event, for the tests to see.
         "events" to mapOf("on" to listOf(mapOf("on" to "link.*", "do" to mapOf("track" to mapOf(Compute.RETURNS to mapOf("item" to emptyList<Any>())))))),
     ) + extra)
@@ -361,5 +362,17 @@ class LinksTest {
         delay(100)
         assertEquals(true, changed.isCompleted)
         assertEquals("account", book.resolve("account")?.entry?.get("screen"))
+    }
+
+    @Test
+    fun `a tab link opens only a screen there is, and never one a guard keeps`() = runTest {
+        val store = store()
+        val book = spellbook(store, mutableListOf(), backgroundScope)
+        book.perform(mapOf("open" to "tab/account"))
+        assertEquals("home", store.session("tab"), "account is reached only through its pattern and guard")
+        book.perform(mapOf("open" to "tab/nonsense"))
+        assertEquals("home", store.session("tab"), "a tab with nothing to draw")
+        book.perform(mapOf("open" to "tab/search"))
+        assertEquals("search", store.session("tab"))
     }
 }
