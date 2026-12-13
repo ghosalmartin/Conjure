@@ -217,4 +217,14 @@ class EventsTest {
         assertTrue(pushed in 1..MAX_RULE_RUNS, "the loop stopped, after $pushed pushes")
         assertEquals(listOf("screen.shown"), tracked.filter { it.first == "error" }.map { it.second["looping"] }, "said once")
     }
+
+    @Test
+    fun `a burst of events whose rules only track is tracked in full`() = runTest {
+        val store = Store(mapOf("events" to mapOf("on" to listOf(forward("component.appear")))))
+        val book = spellbook(store, backgroundScope)
+        repeat(MAX_RULE_RUNS * 2) { book.emit("component.appear", mapOf("n" to it)) }
+        delay(100)
+        assertEquals(MAX_RULE_RUNS * 2, tracked.count { it.first == "component.appear" })
+        assertTrue(tracked.none { it.first == "error" })
+    }
 }

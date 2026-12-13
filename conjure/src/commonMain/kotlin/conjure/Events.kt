@@ -72,7 +72,9 @@ public suspend fun Spellbook.emit(event: String, properties: Map<String, Any?> =
             }
         }
         if (rules.isEmpty()) return
-        val allowed = mayRunRules(event)
+        // Rules that only track change nothing, so they can't be a loop: a burst of them, as when a long screen's
+        // components all appear at once, all runs.
+        val allowed = if (rules.all { tracksOnly(it["do"]) }) true else mayRunRules(event)
         if (allowed == null) return
         if (!allowed) null else ++sequence to install()
     }
@@ -139,6 +141,14 @@ private fun Spellbook.mayRunRules(event: String): Boolean? {
         return true
     }
     return if (looping.add(event)) false else null
+}
+
+/** Whether [action] does nothing but track, so running it can't cause another event. */
+private fun tracksOnly(action: Any?): Boolean = when (action) {
+    null -> true
+    is List<*> -> action.all { tracksOnly(it) }
+    is Map<*, *> -> if (action.keys == setOf("do")) tracksOnly(action["do"]) else "track" in action.keys && action.keys.all { it == "track" || it == "with" }
+    else -> false
 }
 
 /** Who this install is, kept at `events.install`: made the first time, and kept if content persists it. */
