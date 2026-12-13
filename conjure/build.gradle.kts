@@ -22,7 +22,11 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            api("io.github.ghosalmartin:spellbook-reactive:0.1.0-SNAPSHOT")
+            // On JitPack, the Spellbook release in gradle.properties, from JitPack too; otherwise the build beside this one.
+            api(
+                if (System.getenv("JITPACK") == "true") "com.github.ghosalmartin.Spellbook:spellbook-reactive:${property("spellbook.version")}"
+                else "io.github.ghosalmartin:spellbook-reactive:0.1.0-SNAPSHOT",
+            )
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)

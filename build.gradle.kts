@@ -7,7 +7,10 @@ plugins {
     id("com.android.kotlin.multiplatform.library") version "9.5.3" apply false
 }
 
+// On JitPack, published as com.github.ghosalmartin.Conjure, at the version of the tag or commit it builds; otherwise as
+// io.github.ghosalmartin, for the local Maven repository and builds beside this one.
+val jitpack = System.getenv("JITPACK") == "true"
 allprojects {
-    group = "io.github.ghosalmartin"
-    version = "0.1.0-SNAPSHOT"
+    group = if (jitpack) "com.github.ghosalmartin.Conjure" else "io.github.ghosalmartin"
+    version = System.getenv("VERSION")?.takeIf { jitpack } ?: "0.1.0-SNAPSHOT"
 }
