@@ -166,12 +166,17 @@ internal object IosNotifications : Notifications {
 public object ConjureIos {
     private var delegate: NotificationDelegate? = null
 
-    /** Becomes the notification centre's delegate, to see notifications arrive in the foreground and be tapped. */
+    /**
+     * Becomes the notification centre's delegate, to see notifications arrive in the foreground and be tapped, unless
+     * the app has a delegate of its own, which is left as it is.
+     */
     public fun install() {
         if (delegate != null) return
+        val center = UNUserNotificationCenter.currentNotificationCenter()
+        if (center.delegate != null) return
         val made = NotificationDelegate()
         delegate = made
-        UNUserNotificationCenter.currentNotificationCenter().delegate = made
+        center.delegate = made
     }
 
     /** Opens [url], from `onOpenURL` or a universal link's user activity, once navigation is ready. */

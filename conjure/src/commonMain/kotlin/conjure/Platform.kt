@@ -145,8 +145,8 @@ internal fun PlatformGlue(spellbook: Spellbook, platform: String) {
         spellbook.host = host
         onDispose { if (spellbook.host === host) spellbook.host = Host.None }
     }
-    val notifications = rememberNotifications()
-    if (spellbook.notifications === Notifications.None) spellbook.notifications = notifications
+    // The platform's, only if the app gave none of its own: on iOS, taking them on takes the notification centre too.
+    if (spellbook.notifications === Notifications.None) spellbook.notifications = rememberNotifications()
     val scope = LocalActionScope.current
 
     // Lifecycle: started is in the foreground, stopped in the background.
