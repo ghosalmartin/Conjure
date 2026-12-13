@@ -51,4 +51,36 @@ class EncryptionTest {
         assertNull(disk.encrypted(Flip()).read(), "not what was written")
         assertNull(Memory().encrypted(Flip()).read(), "nothing kept")
     }
+
+    @Test
+    fun `what can't be opened for a while is never written over`() = runTest {
+        val disk = Memory()
+        var locked = false
+        val cipher = object : StorageCipher {
+            val flip = Flip()
+            override suspend fun seal(plain: ByteArray) = flip.seal(plain)
+            override suspend fun open(sealed: ByteArray): ByteArray {
+                check(!locked) { "Not unlocked yet" }
+                return flip.open(sealed)
+            }
+        }
+        disk.encrypted(cipher).write("kept")
+        locked = true
+        val storage = disk.encrypted(cipher)
+        assertNull(storage.read())
+        locked = false
+
+        assertTrue(runCatching { storage.write("afresh") }.isFailure)
+        assertEquals("kept", disk.encrypted(cipher).read())
+    }
+
+    @Test
+    fun `what can't ever be opened is written over`() = runTest {
+        val disk = Memory()
+        disk.encrypted(Flip(0x11)).write("kept")
+        val storage = disk.encrypted(Flip(0x22))
+        assertNull(storage.read())
+        storage.write("afresh")
+        assertEquals("afresh", storage.read())
+    }
 }

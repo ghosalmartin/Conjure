@@ -100,4 +100,33 @@ class PersistenceTest {
         delay(50)
         assertEquals(mapOf("basket" to listOf("tea")), parseJson(disk.text!!))
     }
+
+    @Test
+    fun `what fails to be written is written again`() = runTest {
+        val store = Store(mapOf("persist" to listOf("basket"), "basket" to emptyList<Any?>()))
+        var failing = true
+        val disk = object : Storage {
+            var text: String? = null
+            var failures = 0
+            override suspend fun read() = text
+            override suspend fun write(text: String) {
+                if (failing) failures++
+                check(!failing) { "disk full" }
+                this.text = text
+            }
+        }
+        Persistence(spellbook(store, backgroundScope), disk, quiet = 60_000).keep(backgroundScope)
+        delay(50)
+        store.set(listOf("basket"), listOf("tea"))
+        delay(50)
+        store.set(listOf("app", "state"), "background")
+        delay(50)
+        assertTrue(disk.failures > 0, "the first write failed")
+        failing = false
+        store.set(listOf("app", "state"), "foreground")
+        delay(50)
+        store.set(listOf("app", "state"), "background")
+        delay(50)
+        assertEquals(mapOf("basket" to listOf("tea")), parseJson(disk.text!!))
+    }
 }

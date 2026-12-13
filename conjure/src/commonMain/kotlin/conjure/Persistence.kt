@@ -1,5 +1,6 @@
 package conjure
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -56,6 +57,9 @@ public class Persistence(
 ) {
     private class Kept(val disk: Map<String, Any?>, val memory: Map<String, Any?>)
 
+    /** Stands for what failed to be written: equal to nothing that could be kept, so it is written again. */
+    private val UNSAVED: Map<String, Any?> = mapOf("" to Any())
+
     private val saving = Mutex()
     private var latest: Kept? = null
     private var saved: Kept? = null
@@ -100,12 +104,24 @@ public class Persistence(
         latest?.let { save(it) }
     }
 
+    /** Writes what differs from what was saved; what fails to be written stays unsaved, and is written again next time. */
     private suspend fun save(kept: Kept) = saving.withLock {
         val before = saved
-        if (before == null || before.disk != kept.disk) runCatching { storage.write(kept.disk.pretty()) }
+        val disk = if (before != null && before.disk == kept.disk) before.disk
+        else if (written { storage.write(kept.disk.pretty()) }) kept.disk else UNSAVED
         val memory = memory
-        if (memory != null && (before == null || before.memory != kept.memory)) runCatching { memory.write(kept.memory.pretty()) }
-        saved = kept
+        val inMemory = if (memory == null || (before != null && before.memory == kept.memory)) kept.memory
+        else if (written { memory.write(kept.memory.pretty()) }) kept.memory else UNSAVED
+        saved = Kept(disk, inMemory)
+    }
+
+    private inline fun written(write: () -> Unit): Boolean = try {
+        write()
+        true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        false
     }
 
     private suspend fun read(from: Storage): Map<String, Any?> {

@@ -24,6 +24,7 @@ public actual fun fileStorage(name: String): Storage = object : Storage {
     override suspend fun read(): String? = NSString.stringWithContentsOfFile(path, NSUTF8StringEncoding, null)
 
     override suspend fun write(text: String) {
-        NSString.create(string = text).writeToFile(path, atomically = true, encoding = NSUTF8StringEncoding, error = null)
+        val written = NSString.create(string = text).writeToFile(path, atomically = true, encoding = NSUTF8StringEncoding, error = null)
+        check(written) { "Couldn't write $path" }
     }
 }

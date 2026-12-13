@@ -31,6 +31,7 @@ import platform.Security.SecKeyCreateDecryptedData
 import platform.Security.SecKeyCreateEncryptedData
 import platform.Security.SecKeyCreateRandomKey
 import platform.Security.SecKeyRef
+import platform.Security.errSecItemNotFound
 import platform.Security.errSecSuccess
 import platform.Security.kSecAttrAccessible
 import platform.Security.kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
@@ -110,6 +111,12 @@ public class KeychainCipher(private val tag: String) : StorageCipher {
         if (status == errSecSuccess && found.value != null) {
             CFRelease(tagData)
             return@memScoped found.value!!.reinterpret()
+        }
+        // Only a key that isn't there is made; one that can't be read now, as before the device is first unlocked,
+        // is still there, and replacing it would lose what it sealed.
+        if (status != errSecItemNotFound) {
+            CFRelease(tagData)
+            error("The key $tag can't be read now: $status")
         }
         val bits = alloc<kotlinx.cinterop.IntVar>().apply { value = 256 }
         val size = CFNumberCreate(null, kCFNumberIntType, bits.ptr)
