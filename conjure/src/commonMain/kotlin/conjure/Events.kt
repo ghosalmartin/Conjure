@@ -183,7 +183,7 @@ internal class Emitting(val depth: Int) : AbstractCoroutineContextElement(Emitti
     companion object : CoroutineContext.Key<Emitting>
 }
 
-/** The scope actions and events run in: the [SpellbookProvider]'s, so they finish even when what started them goes. */
+/** The scope actions and events run in: the spellbook's, so they finish even when what started them goes, the provider too. */
 internal val LocalActionScope = staticCompositionLocalOf<CoroutineScope?> { null }
 
 /** A function that emits events, for event handlers and effects. */

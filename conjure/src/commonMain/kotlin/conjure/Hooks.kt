@@ -198,6 +198,8 @@ public fun SpellbookProvider(spellbook: Spellbook, platform: String, debug: Bool
     val inspector = remember(debug) { if (debug) Inspector() else null }
     val scope = rememberCoroutineScope()
     val templates = remember(spellbook, platform, scope) { Templates(spellbook, platform, scope) }
+    // Actions, and the lifecycle's, run in the spellbook's scope, not this composition's: an activity made again on a
+    // rotation, or a drop-in screen taken away, mustn't cut an action off halfway and leave what it set stuck.
     spellbook.platform = platform
     // Once a run: a drop-in screen drawn again, or an activity made again on a rotation, isn't the app starting.
     LaunchedEffect(spellbook) {
@@ -208,7 +210,7 @@ public fun SpellbookProvider(spellbook: Spellbook, platform: String, debug: Bool
     LaunchedEffect(spellbook, spellbook.payments) { spellbook.checkPayments() }
     val renderers = LocalRenderers.current
     val own = remember(spellbook, renderers) { renderers + spellbook.primitives.mapValues { renderer(it.value) } }
-    CompositionLocalProvider(LocalSpellbook provides spellbook, LocalInspector provides inspector, LocalTemplates provides templates, LocalActionScope provides scope, LocalRenderers provides own, LocalDebug provides debug) {
+    CompositionLocalProvider(LocalSpellbook provides spellbook, LocalInspector provides inspector, LocalTemplates provides templates, LocalActionScope provides spellbook.scope, LocalRenderers provides own, LocalDebug provides debug) {
         PlatformGlue(spellbook, platform)
         // Every theme, and the one chosen at `themes.current`; see Themes.
         // The app's MaterialTheme is the theme "host", unless content has its own of that name; see DropIn.
