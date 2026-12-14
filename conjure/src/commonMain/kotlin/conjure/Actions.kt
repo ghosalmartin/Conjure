@@ -21,7 +21,8 @@ import spellbook.reactive.Computed
  *
  * - `{"set": route, "to": value}` writes `value` at `route`, a dotted string or a list of keys.
  * - `{"add": route, "value": …}` and `{"remove": route, …}` change a list, as a basket's; see Collections.
- * - `{"track": {"event": "play", "id": …}}` sends an event to [Spellbook.analytics], every other value of it a property.
+ * - `{"track": "play", "with": {"id": …}}` sends an event to [Spellbook.analytics], with its properties; or, in one map,
+ *   `{"track": {"event": "play", "id": …}}`, every other value of it a property, as an event's own item is.
  * - `{"send": url, "message": …}` sends a message on the WebSocket at `url` that a `socket` expression is reading.
  * - `{"emit": "name", "with": {…}}` emits an event, which rules at `events.on` may act on; see [emit].
  * - `{"media": "play", "id": …}` plays, pauses, toggles, mutes, unmutes or seeks a video or audio; see [MediaController].

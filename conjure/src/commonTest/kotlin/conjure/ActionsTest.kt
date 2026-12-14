@@ -62,6 +62,19 @@ class ActionsTest {
     }
 
     @Test
+    fun `a track step can name its event and give its properties at with, as emit does`() = runTest {
+        val events = mutableListOf<Pair<String, Map<String, Any?>>>()
+        spellbook(FakeStore(emptyMap()), events, backgroundScope).perform(
+            mapOf("do" to listOf(
+                mapOf("track" to "tile_tap", "with" to mapOf("id" to item("id"))),
+                mapOf("track" to "bare"),
+            )),
+            mapOf("id" to "i7"),
+        )
+        assertEquals(listOf("tile_tap" to mapOf<String, Any?>("id" to "i7"), "bare" to emptyMap()), events)
+    }
+
+    @Test
     fun `an event that fails to compute is dropped but its action still happens`() = runTest {
         val store = FakeStore(emptyMap())
         val events = mutableListOf<Pair<String, Map<String, Any?>>>()

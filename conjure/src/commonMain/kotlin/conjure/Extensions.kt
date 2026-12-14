@@ -81,9 +81,15 @@ internal val builtInSteps: Map<String, StepHandler> = buildMap {
         set(route, step["to"])
     })
     put("track", StepHandler { step, _ ->
-        val properties = step["track"] as? Map<*, *> ?: return@StepHandler
-        val name = properties["event"]?.toString() ?: return@StepHandler
-        analytics.track(name, properties.filterKeys { it != "event" }.mapKeys { it.key.toString() })
+        when (val track = step["track"]) {
+            // The event and its properties in one, as an event's own item is.
+            is Map<*, *> -> {
+                val name = track["event"]?.toString() ?: return@StepHandler
+                analytics.track(name, track.filterKeys { it != "event" }.mapKeys { it.key.toString() })
+            }
+            // Its name, with its properties at `with`, as `emit` takes them.
+            is String -> analytics.track(track, (step["with"] as? Map<*, *>).orEmpty().mapKeys { it.key.toString() })
+        }
     })
     put("emit", StepHandler { step, _ ->
         val name = step["emit"]?.toString() ?: return@StepHandler
