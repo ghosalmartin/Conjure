@@ -5,6 +5,8 @@ import kotlinx.coroutines.Dispatchers
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.ScrollableDefaults
+import androidx.compose.foundation.gestures.snapping.SnapPosition
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -47,8 +49,14 @@ import kotlin.time.TimeSource
  * - `scrollState`: a route, where it writes {index, offset, atTop, atEnd, direction} as it scrolls: the first element
  *   showing, how far it has scrolled past it in dp, whether it is at either end, and "forward" or "backward". It writes
  *   at most every `scrollThrottle` milliseconds (100), but at once when atTop, atEnd or direction change, so content
- *   can collapse a header as soon as the list leaves the top.
+ *   can collapse a header as soon as the list leaves the top. A list of `pages` writes `settled` too, below.
  * - `snap`: true to settle with an element at the start after a fling, for carousels.
+ * - `pages`: true, or a length, to draw the list as a pager: one element at a time, each a page, moving a page with
+ *   each swipe and settling with it at the start. A length makes every page that long, along the list, the next
+ *   showing after it; true makes them fill the list. Its `scrollState` says, as `index`, the page nearest the start,
+ *   which changes halfway through a swipe, and as `settled` the page it last came to rest on, as when only the video
+ *   on the page landed on should play. `animateItems`, `dismissible`, `sticky`, `onRefresh` and the item sizes don't
+ *   apply to pages.
  * - `startAt`: the index of the element to show first, when the list is first drawn, as a pager opened at the page
  *   tapped.
  * - `id`: a list with one can be scrolled by actions: `{"scroll": "<id>", "to": 3}` brings the element at that index
@@ -80,6 +88,8 @@ internal class Scrolling(
     val last: () -> Int,
     val total: () -> Int,
     val average: () -> Float,
+    /** The page last settled on, for a pager; null for a list. */
+    val settled: (() -> Int)? = null,
 )
 
 internal fun LazyListState.scrolling() = Scrolling(
@@ -87,6 +97,14 @@ internal fun LazyListState.scrolling() = Scrolling(
     { firstVisibleItemIndex }, { firstVisibleItemScrollOffset }, { canScrollBackward }, { canScrollForward },
     { layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }, { layoutInfo.totalItemsCount },
     { layoutInfo.visibleItemsInfo.let { v -> if (v.isEmpty()) 0f else v.sumOf { it.size }.toFloat() / v.size + layoutInfo.mainAxisItemSpacing } },
+)
+
+internal fun PagerState.scrolling() = Scrolling(
+    { i, animated -> if (animated) animateScrollToPage(i) else scrollToPage(i) },
+    { currentPage }, { (currentPageOffsetFraction * (layoutInfo.pageSize + layoutInfo.pageSpacing)).toInt() }, { canScrollBackward }, { canScrollForward },
+    { layoutInfo.visiblePagesInfo.lastOrNull()?.index ?: -1 }, { pageCount },
+    { (layoutInfo.pageSize + layoutInfo.pageSpacing).toFloat() },
+    { settledPage },
 )
 
 internal fun LazyGridState.scrolling() = Scrolling(
@@ -100,24 +118,25 @@ internal fun LazyGridState.scrolling() = Scrolling(
 internal fun Scrolling.px(): Float = index().let { i -> if (i == 0) offset().toFloat() else i * average() + offset() }
 
 /** A list's place, as `scrollState` writes it. */
-internal data class ScrollReport(val index: Int, val offset: Int, val atTop: Boolean, val atEnd: Boolean, val direction: String) {
+internal data class ScrollReport(val index: Int, val offset: Int, val atTop: Boolean, val atEnd: Boolean, val direction: String, val settled: Int? = null) {
     fun values(density: Float): Map<String, Any?> =
-        mapOf("index" to index, "offset" to (offset / density).toDouble(), "atTop" to atTop, "atEnd" to atEnd, "direction" to direction)
+        mapOf("index" to index, "offset" to (offset / density).toDouble(), "atTop" to atTop, "atEnd" to atEnd, "direction" to direction) +
+            (if (settled != null) mapOf("settled" to settled) else emptyMap())
 
-    /** Whether this says something [previous] didn't that content should know at once. */
+    /** Whether this says something [previous] didn't that content should know at once: a page settled on included. */
     fun urgent(previous: ScrollReport?): Boolean =
-        previous == null || atTop != previous.atTop || atEnd != previous.atEnd || direction != previous.direction
+        previous == null || atTop != previous.atTop || atEnd != previous.atEnd || direction != previous.direction || settled != previous.settled
 }
 
-/** Where the list is now, scrolled from where it was, [previous]. */
-internal fun report(previous: ScrollReport?, index: Int, offset: Int, back: Boolean, forward: Boolean): ScrollReport {
+/** Where the list is now, scrolled from where it was, [previous]; a pager says too the page it [settled] on. */
+internal fun report(previous: ScrollReport?, index: Int, offset: Int, back: Boolean, forward: Boolean, settled: Int? = null): ScrollReport {
     val direction = when {
         previous == null -> "none"
         index > previous.index || (index == previous.index && offset > previous.offset) -> "forward"
         index < previous.index || (index == previous.index && offset < previous.offset) -> "backward"
         else -> previous.direction
     }
-    return ScrollReport(index, offset, !back, !forward, direction)
+    return ScrollReport(index, offset, !back, !forward, direction, settled)
 }
 
 /** Whether the last of [total] elements, [last] being the last showing, is within [threshold] of showing. */
@@ -146,8 +165,8 @@ internal fun ListEffects(node: Map<*, *>, s: Scrolling) {
                 at = TimeSource.Monotonic.markNow()
                 spellbook.set(route(path), r.values(density))
             }
-            snapshotFlow { listOf(s.index(), s.offset(), s.back(), s.forward()) }.distinctUntilChanged().collect { (i, o, b, f) ->
-                val r = report(last, i as Int, o as Int, b as Boolean, f as Boolean)
+            snapshotFlow { listOf(s.index(), s.offset(), s.back(), s.forward(), s.settled?.invoke()) }.distinctUntilChanged().collect { (i, o, b, f, settled) ->
+                val r = report(last, i as Int, o as Int, b as Boolean, f as Boolean, settled as Int?)
                 last = r
                 trailing?.cancel()
                 if (r.urgent(written) || at.elapsedNow().inWholeMilliseconds >= throttle) write(r)
@@ -175,7 +194,7 @@ internal fun ListEffects(node: Map<*, *>, s: Scrolling) {
 /** How a list flings: snapping to elements with `snap`. */
 @Composable
 internal fun fling(node: Map<*, *>, state: LazyListState): FlingBehavior =
-    if (node["snap"] == true) rememberSnapFlingBehavior(state) else ScrollableDefaults.flingBehavior()
+    if (node["snap"] == true) rememberSnapFlingBehavior(state, SnapPosition.Start) else ScrollableDefaults.flingBehavior()
 
 /** Draws a list with [list], given its modifier, inside a pull to refresh when it has `onRefresh`. */
 @OptIn(ExperimentalMaterial3Api::class)

@@ -30,6 +30,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PageSize
+import androidx.compose.foundation.pager.VerticalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -230,6 +234,19 @@ private fun LazyList(node: Map<*, *>) {
                 Box(cell) { CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides pending, LocalListItem provides item, LocalCarried provides null, LocalStagger provides Stagger(start, index)) { Render(child) } }
             }
         } }
+    }
+
+    val pages = node["pages"]
+    if (pages != null && pages != false) {
+        // A pager: see Lists.
+        val state = rememberPagerState(startAt) { nodes.size }
+        val scrolling = remember(state) { state.scrolling() }
+        ListEffects(node, scrolling)
+        val size = look.dp(pages)?.let { PageSize.Fixed(it) } ?: PageSize.Fill
+        val pageKey = { i: Int -> key(i, nodes[i]) }
+        if (node["direction"] == "row") HorizontalPager(state, node.modifier(), contentPadding = padding, pageSize = size, pageSpacing = spacing, verticalAlignment = vertical(node["align"]), key = pageKey) { i -> Item(i, nodes[i], Modifier) }
+        else VerticalPager(state, node.modifier(), contentPadding = padding, pageSize = size, pageSpacing = spacing, horizontalAlignment = horizontal(node["align"]), key = pageKey) { i -> Item(i, nodes[i], Modifier) }
+        return
     }
 
     when (node["direction"]) {

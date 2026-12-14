@@ -34,6 +34,17 @@ class ListsTest {
     }
 
     @Test
+    fun `a pager says the page it settled on, at once when it changes`() {
+        val resting = report(null, 0, 0, back = false, forward = true, settled = 0)
+        val halfway = report(resting, 1, -40, back = true, forward = true, settled = 0)
+        val landed = report(halfway, 1, -10, back = true, forward = true, settled = 1)
+        assertFalse(report(landed, 1, -5, back = true, forward = true, settled = 1).urgent(landed), "only further along: it can wait")
+        assertTrue(landed.urgent(report(halfway, 1, -20, back = true, forward = true, settled = 0)), "a new page settled on")
+        assertEquals(1, landed.values(1f)["settled"])
+        assertFalse("settled" in report(null, 0, 0, back = false, forward = true).values(1f), "a list doesn't say it")
+    }
+
+    @Test
     fun `the end is near within the threshold`() {
         assertFalse(nearEnd(5, 20, 3))
         assertTrue(nearEnd(16, 20, 3))
