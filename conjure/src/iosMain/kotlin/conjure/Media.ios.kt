@@ -81,7 +81,15 @@ private class AVPlayerPlayer(url: String, options: PlayerOptions) : Player {
 
     init {
         av.muted = options.muted
+        if (options.start > 0) av.seekToTime(CMTimeMakeWithSeconds(options.start, TIMESCALE))
         if (options.autoplay) play()
+    }
+
+    /** So sound plays with the ring switch silent, as video does: only with sound, so a muted one leaves other apps' alone. */
+    private fun sound() {
+        if (av.muted) return
+        AVAudioSession.sharedInstance().setCategory(AVAudioSessionCategoryPlayback, null)
+        AVAudioSession.sharedInstance().setActive(true, null)
     }
 
     private fun onMain(block: () -> Unit) {
@@ -107,11 +115,7 @@ private class AVPlayerPlayer(url: String, options: PlayerOptions) : Player {
             ended = false
             av.seekToTime(CMTimeMakeWithSeconds(0.0, TIMESCALE))
         }
-        // So sound plays with the ring switch silent, as video does.
-        if (!av.muted) {
-            AVAudioSession.sharedInstance().setCategory(AVAudioSessionCategoryPlayback, null)
-            AVAudioSession.sharedInstance().setActive(true, null)
-        }
+        sound()
         av.play()
     }
 
@@ -122,7 +126,10 @@ private class AVPlayerPlayer(url: String, options: PlayerOptions) : Player {
         av.seekToTime(CMTimeMakeWithSeconds(seconds, TIMESCALE))
     }
 
-    override fun mute(muted: Boolean) = onMain { av.muted = muted }
+    override fun mute(muted: Boolean) = onMain {
+        av.muted = muted
+        if (av.timeControlStatus != AVPlayerTimeControlStatusPaused) sound()
+    }
 
     override fun release() = onMain {
         released = true

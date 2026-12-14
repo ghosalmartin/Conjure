@@ -9,8 +9,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +31,11 @@ import kotlin.math.roundToLong
  *
  * `play`, true or false, plays or pauses it whenever it changes, as when only the video on the page scrolled to should
  * play; it starts as `play` says, whatever `autoplay` says.
+ *
+ * Players pause with the app, unless `"background": "play"`, and play on when it comes back. A video also waits while
+ * none of it is on the screen, or while a sheet or a dialog is over it, and plays on when it is seen again, if it was
+ * playing. Drawn again where it was, as when going back to its screen or scrolling back to it in a list, a player
+ * starts where it got to.
  *
  * A video also takes `controls`, to show the platform's own; `fit`, "contain", the default, to show all of the picture,
  * or "cover", to fill its box and crop what is over; and `poster`, an image shown over it until it first plays; a tap
@@ -65,21 +73,64 @@ public interface MediaController {
     public fun toggle(): Unit = if (playback.playing) pause() else play()
 }
 
+/**
+ * A player something can hold paused, for as long as anything holds it: the app in the background, or a video off the
+ * screen or under a sheet. Let go, it goes back to what it was doing when first held; what it is asked meanwhile, to
+ * play or to pause, changes that rather than the player.
+ */
+internal class Held(val player: MediaController) : MediaController {
+    private val holds = mutableSetOf<Hold>()
+    private var resume = false
+
+    override val playback: Playback get() = player.playback
+
+    fun hold(hold: Hold) {
+        if (holds.isEmpty()) {
+            resume = player.playback.playing
+            if (resume) player.pause()
+        }
+        holds += hold
+    }
+
+    fun letGo(hold: Hold) {
+        if (!holds.remove(hold) || holds.isNotEmpty()) return
+        if (resume) player.play()
+        resume = false
+    }
+
+    override fun play() { if (holds.isEmpty()) player.play() else resume = true }
+    override fun pause() { if (holds.isEmpty()) player.pause() else resume = false }
+    override fun toggle() { if (holds.isEmpty()) player.toggle() else resume = !resume }
+    override fun seek(seconds: Double) = player.seek(seconds)
+    override fun mute(muted: Boolean) = player.mute(muted)
+}
+
+/** What holds a player paused. */
+internal enum class Hold { Background, Unseen }
+
 /** The players drawn now, by `id`, for `media` steps to control. */
 public class MediaControllers {
-    private val players = MutableStateFlow<Map<String, MediaController>>(emptyMap())
+    private val players = MutableStateFlow<Map<String, Held>>(emptyMap())
 
     /** The player drawn with [id], if one is drawn now. */
     public operator fun get(id: String): MediaController? = players.value[id]
 
-    /** Makes [controller] the one actions reach by [id], until it is [unregister]ed. */
-    public fun register(id: String, controller: MediaController): Unit = players.update { it + (id to controller) }
+    /**
+     * Makes [controller] the one actions reach by [id], until it is [unregister]ed. Drawn with the app in the
+     * background, it waits for the foreground to start, unless it plays in the background.
+     */
+    public fun register(id: String, controller: MediaController) {
+        val held = controller as? Held ?: Held(controller)
+        if (background && id !in keepPlaying.value) held.hold(Hold.Background)
+        players.update { it + (id to held) }
+    }
 
     /** Forgets [controller], if it is still the one for [id]; a newer one with the same id stays. */
-    public fun unregister(id: String, controller: MediaController): Unit = players.update { if (it[id] === controller) it - id else it }
+    public fun unregister(id: String, controller: MediaController): Unit =
+        players.update { it[id].let { held -> if (held === controller || held?.player === controller) it - id else it } }
 
     private val keepPlaying = MutableStateFlow<Set<String>>(emptySet())
-    private var paused: List<MediaController> = emptyList()
+    private var background = false
     private var unnamed = 0
 
     /**
@@ -89,19 +140,21 @@ public class MediaControllers {
     internal fun unnamed(): String = "\u0000player${unnamed++}"
 
     /** Says the player with [id] plays on in the background, or not. */
-    public fun playsInBackground(id: String, plays: Boolean): Unit = keepPlaying.update { if (plays) it + id else it - id }
+    public fun playsInBackground(id: String, plays: Boolean) {
+        keepPlaying.update { if (plays) it + id else it - id }
+        if (background) players.value[id]?.let { if (plays) it.letGo(Hold.Background) else it.hold(Hold.Background) }
+    }
 
-    /** Pauses every player playing, except those that play in the background, remembering which. */
+    /** Pauses every player playing, except those that play in the background, until [resume]. */
     internal fun pause() {
-        paused = players.value.filter { (id, player) -> player.playback.playing && id !in keepPlaying.value }.values.toList()
-        for (player in paused) player.pause()
+        background = true
+        for ((id, player) in players.value) if (id !in keepPlaying.value) player.hold(Hold.Background)
     }
 
     /** Plays again the players [pause] paused, that are still drawn. */
     internal fun resume() {
-        val drawn = players.value.values.toSet()
-        for (player in paused) if (player in drawn) player.play()
-        paused = emptyList()
+        background = false
+        for (player in players.value.values) player.letGo(Hold.Background)
     }
 }
 
@@ -223,8 +276,8 @@ internal class PlaybackReporter(
     }
 }
 
-/** How a player is to start: everything it is told once, when it is made for its url. */
-internal data class PlayerOptions(val autoplay: Boolean, val loop: Boolean, val muted: Boolean)
+/** How a player is to start: everything it is told once, when it is made for its url, [start] in seconds included. */
+internal data class PlayerOptions(val autoplay: Boolean, val loop: Boolean, val muted: Boolean, val start: Double = 0.0)
 
 /** How a player for [node] starts: as its `play` says, if it says, or else as `autoplay` does. */
 internal fun playerOptions(node: Map<*, *>): PlayerOptions =
@@ -256,7 +309,8 @@ internal fun Video(node: Map<*, *>) {
         Box(modifier) { Poster(node, null) }
         return
     }
-    val player = Playing(node, url)
+    val held = Playing(node, url)
+    val player = held.player as Player
     var started by remember(player) { mutableStateOf(false) }
     LaunchedEffect(player) {
         while (!started) {
@@ -265,15 +319,20 @@ internal fun Video(node: Map<*, *>) {
             delay(TICK)
         }
     }
-    Box(modifier) {
+    // Off the screen, scrolled away, or under a sheet or a dialog, it waits, and plays on when it is seen again. Until
+    // it is placed it is off the screen: a lazy list makes the next item before it shows it.
+    var onScreen by remember(held) { mutableStateOf(false) }
+    val seen = onScreen && !LocalCovered.current
+    LaunchedEffect(held, seen) { if (seen) held.letGo(Hold.Unseen) else held.hold(Hold.Unseen) }
+    Box(modifier.onGloballyPositioned { val shown = it.boundsInWindow(); onScreen = shown.width > 0f && shown.height > 0f }) {
         PlayerSurface(player, node["controls"] == true, node["fit"] == "cover", Modifier.fillMaxSize())
-        if (!started && node["poster"] != null) Poster(node, player)
+        if (!started && node["poster"] != null) Poster(node, held)
     }
 }
 
 /** A video's poster, over it until it first plays, or with a message where nothing plays. A tap plays it. */
 @Composable
-private fun Poster(node: Map<*, *>, player: Player?) {
+private fun Poster(node: Map<*, *>, player: MediaController?) {
     val poster = buildMap<String, Any?> {
         put("type", "image")
         put("url", node["poster"])
@@ -303,14 +362,17 @@ internal fun Audio(node: Map<*, *>) {
 /**
  * The player for [node], playing [url]: registered by its `id` for actions to control, or by a name of its own without
  * one, so that every player pauses with the app; and reporting what it does at its `state` and as events, every [TICK]
- * while it is drawn, and once more when it goes.
+ * while it is drawn, and once more when it goes. Drawn again where it was, as when going back to its screen or
+ * scrolling back to it in a list, it starts from where it got to.
  */
 @Composable
-private fun Playing(node: Map<*, *>, url: String): Player {
+private fun Playing(node: Map<*, *>, url: String): Held {
     val play = node["play"] as? Boolean
-    val options = playerOptions(node)
+    val at = rememberSaveable(url) { doubleArrayOf(0.0) }
+    val options = playerOptions(node).copy(start = at[0])
     val player = rememberPlayer(url, options)
-    if (play != null) LaunchedEffect(player, play) { if (play) player.play() else player.pause() }
+    val held = remember(player) { Held(player) }
+    if (play != null) LaunchedEffect(held, play) { if (play) held.play() else held.pause() }
     val spellbook = LocalSpellbook.current
     val emit = rememberEmit()
     val id = node["id"]?.toString()
@@ -318,11 +380,11 @@ private fun Playing(node: Map<*, *>, url: String): Player {
     val muted = options.muted
     LaunchedEffect(player, muted) { player.mute(muted) }
     val background = node["background"] == "play"
-    DisposableEffect(name, player, background) {
-        spellbook.media.register(name, player)
+    DisposableEffect(name, held, background) {
+        spellbook.media.register(name, held)
         spellbook.media.playsInBackground(name, background)
         onDispose {
-            spellbook.media.unregister(name, player)
+            spellbook.media.unregister(name, held)
             spellbook.media.playsInBackground(name, false)
         }
     }
@@ -342,14 +404,16 @@ private fun Playing(node: Map<*, *>, url: String): Player {
     LaunchedEffect(reporter, state) {
         reporter.state = state
         while (true) {
-            reporter.report(player.playback)
+            val now = player.playback
+            reporter.report(now)
+            at[0] = if (now.ended) 0.0 else now.position
             delay(TICK)
         }
     }
     // Gone, it plays no more: said in the provider's scope, which outlives what is drawn.
     val scope = LocalActionScope.current
     DisposableEffect(reporter) { onDispose { scope?.launch { reporter.stop() } } }
-    return player
+    return held
 }
 
 /** How often a player's state is read, written and turned into events, in milliseconds. */

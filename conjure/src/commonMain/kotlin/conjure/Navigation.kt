@@ -31,6 +31,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
@@ -94,6 +95,9 @@ private fun live(stacks: Map<*, *>?, tab: Any?, stack: List<Map<*, *>>): Set<Str
     add(tab, stack)
 }
 
+/** Whether what is drawn is under a sheet or a dialog, where its videos wait. */
+internal val LocalCovered = compositionLocalOf { false }
+
 /** The `navigator` primitive: the screen showing, with the transition content chose, and any sheet or dialog over it. */
 @Composable
 internal fun Navigator(node: Map<*, *>) {
@@ -149,7 +153,7 @@ internal fun Navigator(node: Map<*, *>) {
             saved.SaveableStateProvider(shown.key) {
                 SharedScreen {
                     Box(Modifier.fillMaxSize()) {
-                        CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null, LocalCarried provides null, LocalScreen provides shown.entry["screen"]) { Render(drawn(shown.entry) + ("depth" to shown.depth)) }
+                        CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null, LocalCarried provides null, LocalScreen provides shown.entry["screen"], LocalCovered provides overlays.isNotEmpty()) { Render(drawn(shown.entry) + ("depth" to shown.depth)) }
                     }
                 }
             }
@@ -168,7 +172,7 @@ internal fun Navigator(node: Map<*, *>) {
                 ) {
                     // A sheet follows a drag down, and goes back if let go far or fast enough.
                     Box((if (sheet) Modifier.dragToDismiss { perform(mapOf("back" to true), null) } else Modifier).clickable(remember { MutableInteractionSource() }, null) {}) {
-                        CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null, LocalCarried provides null, LocalScreen provides overlay["screen"]) {
+                        CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null, LocalCarried provides null, LocalScreen provides overlay["screen"], LocalCovered provides (i < overlays.lastIndex)) {
                             Render(drawn(overlay) + mapOf("presented" to present(overlay), "depth" to baseIndex + 2 + i))
                         }
                     }

@@ -86,6 +86,48 @@ class MediaTest {
     }
 
     @Test
+    fun `a held player waits, keeps what it is asked, and goes back to it when nothing holds it`() {
+        val player = FakePlayer().apply { play() }
+        val held = Held(player)
+        held.hold(Hold.Unseen)
+        held.hold(Hold.Background)
+        assertEquals(listOf("play", "pause"), player.told)
+        held.letGo(Hold.Unseen)
+        assertEquals(listOf("play", "pause"), player.told, "still held by the background")
+        held.pause()
+        held.play()
+        held.letGo(Hold.Background)
+        assertEquals(listOf("play", "pause", "play"), player.told, "asked last to play, it plays")
+
+        val paused = FakePlayer()
+        val other = Held(paused)
+        other.hold(Hold.Unseen)
+        other.letGo(Hold.Unseen)
+        other.letGo(Hold.Unseen)
+        assertEquals(emptyList(), paused.told, "one that wasn't playing stays paused")
+        other.hold(Hold.Unseen)
+        other.toggle()
+        other.letGo(Hold.Unseen)
+        assertEquals(listOf("play"), paused.told, "toggled while held, it plays when let go")
+    }
+
+    @Test
+    fun `a player drawn in the background waits for the foreground, unless it plays in the background`() = runTest {
+        val book = spellbook(FakeStore(emptyMap()), backgroundScope)
+        book.appState(foreground = true)
+        book.appState(foreground = false)
+        val video = FakePlayer().apply { play() }
+        val music = FakePlayer().apply { play() }
+        book.media.register("video", video)
+        book.media.register("music", music)
+        book.media.playsInBackground("music", true)
+        assertEquals(listOf("play", "pause"), video.told)
+        assertEquals(listOf("play", "pause", "play"), music.told)
+        book.appState(foreground = true)
+        assertEquals(listOf("play", "pause", "play"), video.told)
+    }
+
+    @Test
     fun `a player gone is forgotten, but not one that took its id since`() {
         val controllers = MediaControllers()
         val old = FakePlayer()
@@ -93,7 +135,9 @@ class MediaTest {
         controllers.register("a", old)
         controllers.register("a", new)
         controllers.unregister("a", old)
-        assertEquals(new, controllers["a"])
+        controllers["a"]?.play()
+        assertEquals(listOf("play"), new.told)
+        assertEquals(emptyList(), old.told)
         controllers.unregister("a", new)
         assertNull(controllers["a"])
     }

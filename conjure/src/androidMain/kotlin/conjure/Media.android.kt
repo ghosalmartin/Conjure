@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player as Media3Player
@@ -52,6 +53,10 @@ private class ExoPlayerPlayer(val exo: ExoPlayer, url: String, options: PlayerOp
         exo.setMediaItem(MediaItem.fromUri(url))
         exo.repeatMode = if (options.loop) Media3Player.REPEAT_MODE_ONE else Media3Player.REPEAT_MODE_OFF
         exo.volume = if (options.muted) 0f else 1f
+        // With sound it takes the audio focus, pausing for a call and giving way to other apps; muted, it leaves it.
+        exo.setAudioAttributes(MEDIA, !options.muted)
+        exo.setHandleAudioBecomingNoisy(true)
+        if (options.start > 0) exo.seekTo((options.start * 1000).toLong())
         exo.playWhenReady = options.autoplay
         exo.prepare()
     }
@@ -63,8 +68,9 @@ private class ExoPlayerPlayer(val exo: ExoPlayer, url: String, options: PlayerOp
 
     override val playback: Playback
         get() = Playback(
-            // Meaning to play: buffering in the middle of playing is still playing.
-            playing = exo.playWhenReady && exo.playbackState.let { it == Media3Player.STATE_READY || it == Media3Player.STATE_BUFFERING },
+            // Meaning to play: buffering in the middle of playing is still playing; waiting on the audio focus isn't.
+            playing = exo.playWhenReady && exo.playbackSuppressionReason == Media3Player.PLAYBACK_SUPPRESSION_REASON_NONE &&
+                exo.playbackState.let { it == Media3Player.STATE_READY || it == Media3Player.STATE_BUFFERING },
             buffering = exo.playbackState == Media3Player.STATE_BUFFERING,
             ended = exo.playbackState == Media3Player.STATE_ENDED,
             position = exo.currentPosition / 1000.0,
@@ -83,7 +89,14 @@ private class ExoPlayerPlayer(val exo: ExoPlayer, url: String, options: PlayerOp
 
     override fun seek(seconds: Double) = onMain { exo.seekTo((seconds * 1000).toLong()) }
 
-    override fun mute(muted: Boolean) = onMain { exo.volume = if (muted) 0f else 1f }
+    override fun mute(muted: Boolean) = onMain {
+        exo.volume = if (muted) 0f else 1f
+        exo.setAudioAttributes(MEDIA, !muted)
+    }
 
     override fun release() = onMain { exo.release() }
+
+    private companion object {
+        val MEDIA: AudioAttributes = AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build()
+    }
 }
