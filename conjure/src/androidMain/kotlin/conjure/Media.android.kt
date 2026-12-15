@@ -13,17 +13,43 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player as Media3Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.database.StandaloneDatabaseProvider
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.cache.CacheDataSource
+import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
+import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 
 internal actual val playsMedia: Boolean = true
 
+/** Media3's cache for [MediaCache], one for the app. */
+private object Media3Cache {
+    private var cache: SimpleCache? = null
+
+    @androidx.annotation.OptIn(UnstableApi::class)
+    fun of(context: android.content.Context): SimpleCache = synchronized(this) {
+        cache ?: SimpleCache(java.io.File(context.cacheDir, "media"), LeastRecentlyUsedCacheEvictor(MediaCache.maxBytes), StandaloneDatabaseProvider(context)).also { cache = it }
+    }
+}
+
+@androidx.annotation.OptIn(UnstableApi::class)
+private fun exoPlayer(context: android.content.Context): ExoPlayer {
+    val source = CacheDataSource.Factory()
+        .setCache(Media3Cache.of(context))
+        .setUpstreamDataSourceFactory(DefaultDataSource.Factory(context))
+        .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+    return ExoPlayer.Builder(context).setMediaSourceFactory(DefaultMediaSourceFactory(source)).build()
+}
+
 /** On Android, Media3's ExoPlayer. */
 @Composable
 internal actual fun rememberPlayer(url: String, options: PlayerOptions): Player {
     val context = LocalContext.current
-    val player = remember(url) { ExoPlayerPlayer(ExoPlayer.Builder(context.applicationContext).build(), url, options) }
+    val player = remember(url) { ExoPlayerPlayer(exoPlayer(context.applicationContext), url, options) }
     DisposableEffect(player) { onDispose { player.release() } }
     return player
 }

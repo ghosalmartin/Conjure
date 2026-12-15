@@ -3,6 +3,7 @@ package conjure
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSApplicationSupportDirectory
+import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSString
@@ -26,5 +27,22 @@ public actual fun fileStorage(name: String): Storage = object : Storage {
     override suspend fun write(text: String) {
         val written = NSString.create(string = text).writeToFile(path, atomically = true, encoding = NSUTF8StringEncoding, error = null)
         check(written) { "Couldn't write $path" }
+    }
+}
+
+/** On iOS, files in a directory called [name] in the app's Caches. */
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+public actual fun httpCacheStore(name: String): HttpCacheStore = object : HttpCacheStore {
+    private val directory: String by lazy {
+        val caches = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true).first() as String
+        "$caches/$name".also { NSFileManager.defaultManager.createDirectoryAtPath(it, true, null, null) }
+    }
+
+    override suspend fun read(key: String): String? = NSString.stringWithContentsOfFile("$directory/$key", NSUTF8StringEncoding, null)
+
+    override suspend fun write(key: String, text: String?) {
+        val path = "$directory/$key"
+        if (text == null) { NSFileManager.defaultManager.removeItemAtPath(path, null); return }
+        NSString.create(string = text).writeToFile(path, atomically = true, encoding = NSUTF8StringEncoding, error = null)
     }
 }

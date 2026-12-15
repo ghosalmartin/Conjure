@@ -31,6 +31,8 @@ import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
 import platform.Foundation.NSThread
 import platform.Foundation.NSURL
+import platform.Foundation.downloadTaskWithURL
+import platform.Foundation.timeIntervalSince1970
 import platform.darwin.NSObjectProtocol
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
@@ -65,7 +67,7 @@ internal actual fun PlayerSurface(player: Player, controls: Boolean, cover: Bool
 
 @OptIn(ExperimentalForeignApi::class)
 private class AVPlayerPlayer(url: String, options: PlayerOptions) : Player {
-    val av = AVPlayer(uRL = NSURL.URLWithString(url) ?: NSURL.URLWithString("about:blank")!!)
+    val av = AVPlayer(uRL = IosMediaCache.url(url) ?: NSURL.URLWithString("about:blank")!!)
     private var ended = false
     private var released = false
 
@@ -139,5 +141,64 @@ private class AVPlayerPlayer(url: String, options: PlayerOptions) : Player {
 
     private companion object {
         const val TIMESCALE = 600
+    }
+}
+
+/**
+ * [MediaCache] on iOS: AVPlayer keeps nothing, so a file streamed the first time is fetched alongside into Caches/media
+ * and played from there after. Streams, such as HLS playlists, and anything not over http(s) are left as they are.
+ */
+@OptIn(ExperimentalForeignApi::class)
+private object IosMediaCache {
+    private val fetching = mutableSetOf<String>()
+
+    private val directory: String by lazy {
+        val caches = platform.Foundation.NSSearchPathForDirectoriesInDomains(platform.Foundation.NSCachesDirectory, platform.Foundation.NSUserDomainMask, true).first() as String
+        "$caches/media".also { platform.Foundation.NSFileManager.defaultManager.createDirectoryAtPath(it, true, null, null) }
+    }
+
+    fun url(url: String): NSURL? {
+        val remote = NSURL.URLWithString(url) ?: return null
+        val scheme = remote.scheme?.lowercase()
+        val extension = remote.pathExtension?.lowercase().orEmpty()
+        if ((scheme != "http" && scheme != "https") || extension == "m3u8") return remote
+        val path = "$directory/${hashName(url)}" + (if (extension.isNotEmpty()) ".$extension" else "")
+        val files = platform.Foundation.NSFileManager.defaultManager
+        if (files.fileExistsAtPath(path)) {
+            files.setAttributes(mapOf(platform.Foundation.NSFileModificationDate to platform.Foundation.NSDate()), path, null)
+            return NSURL.fileURLWithPath(path)
+        }
+        fetch(remote, url, path)
+        return remote
+    }
+
+    private fun fetch(remote: NSURL, url: String, path: String) {
+        if (!fetching.add(url)) return
+        platform.Foundation.NSURLSession.sharedSession.downloadTaskWithURL(remote) { location: NSURL?, response: platform.Foundation.NSURLResponse?, error: platform.Foundation.NSError? ->
+            val status = (response as? platform.Foundation.NSHTTPURLResponse)?.statusCode ?: 0
+            if (error == null && location != null && status in 200L..299L) {
+                platform.Foundation.NSFileManager.defaultManager.moveItemAtURL(location, NSURL.fileURLWithPath(path), null)
+                evict()
+            }
+            dispatch_async(dispatch_get_main_queue()) { fetching.remove(url) }
+        }.resume()
+    }
+
+    /** Takes away the least recently played files until what is kept fits. */
+    private fun evict() {
+        val files = platform.Foundation.NSFileManager.defaultManager
+        val kept = (files.contentsOfDirectoryAtPath(directory, null) as? List<*>).orEmpty().mapNotNull { name ->
+            val path = "$directory/$name"
+            val attributes = files.attributesOfItemAtPath(path, null) ?: return@mapNotNull null
+            val size = (attributes[platform.Foundation.NSFileSize] as? Number)?.toLong() ?: 0L
+            val at = (attributes[platform.Foundation.NSFileModificationDate] as? platform.Foundation.NSDate)?.timeIntervalSince1970 ?: 0.0
+            Triple(path, size, at)
+        }.sortedBy { it.third }
+        var total = kept.sumOf { it.second }
+        for ((path, size, _) in kept) {
+            if (total <= MediaCache.maxBytes) break
+            files.removeItemAtPath(path, null)
+            total -= size
+        }
     }
 }

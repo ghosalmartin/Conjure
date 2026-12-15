@@ -31,10 +31,15 @@ import spellbook.reactive.Sockets
  * Spellbook's `http` and `socket` keywords over Ktor, with the platform's own engine: OkHttp on Android, the JDK's
  * client on desktop and NSURLSession on iOS. Give both to [spellbook.reactive.Reactive]:
  * `Reactive(source, scope = scope, http = network.http, sockets = network.sockets)`.
+ *
+ * With a [cache], requests go through it, as their `cache` policy says: `Network(cache = HttpResponseCache(httpCacheStore()))`.
  */
-public class Network(private val client: HttpClient = HttpClient { install(HttpTimeout); install(WebSockets) }) {
+public class Network(
+    private val client: HttpClient = HttpClient { install(HttpTimeout); install(WebSockets) },
+    cache: HttpResponseCache? = null,
+) {
 
-    public val http: Http = Http { request -> send(request) }
+    public val http: Http = Http { request -> send(request) }.let { http -> cache?.wrap(http) ?: http }
 
     public val sockets: Sockets = Sockets { request -> connect(request) }
 

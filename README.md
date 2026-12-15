@@ -204,6 +204,7 @@ let offer = ConjureViewControllerKt.ConjureViewController(spellbook: spellbook, 
 - **The store:** `Spellbook` reads and writes through the functions it is given, so they can be the app's own store's.
 - **Analytics:** `Spellbook.analytics` sends tracked events wherever the app sends its own.
 - **Network:** `Network(client)` takes the app's own Ktor client, auth, logging, pinning and all.
+- **Caching:** `Network(cache = HttpResponseCache(httpCacheStore()))` keeps GET responses on disk as HTTP's caching rules say: fresh ones are used without asking, stale ones are checked with `If-None-Match` or `If-Modified-Since`, and `Vary`, `no-store` and `must-revalidate` are honoured. Each request's `cache` `policy` (`default`, `no_store`, `reload`, `no_cache`, `force_cache`, `only_if_cached`) uses it as the Fetch standard has it. `staleIfError` lets an app keep working offline from what it last saw: when the server can't be reached, or answers 500, 502, 503 or 504, a stale response is used for that long, or for its own `stale-if-error`. It is bounded by `maxBytes`, the least recently used going first. On Android, `httpCacheStore(context)` needs nothing set up first.
 - **The theme:** the app's `MaterialTheme` is the theme called `host`, which content can name at `themes.current` or `extend`, so content can follow the app's brand and change only what it needs to. With no themes in content at all, it is used as it is.
 - **Nothing global:** each `Spellbook` is its own, so two parts of an app can draw from two stores. `SystemLinks` and `PushInbox` are only for apps that hand Conjure their deep links and notifications, and one Spellbook at a time takes what they hold: the first drawn whose navigation is ready, until it goes, when the next takes over.
 
@@ -343,7 +344,7 @@ Give an image a size, such as a `width` and an `aspect`, so its placeholder show
 
 ## Video and audio
 
-`video` draws a player: ExoPlayer on Android, AVPlayer on iOS. On desktop it shows its `poster` with a message, and nothing plays. `audio` plays the same way with no picture, drawing its `children` so content can put its own controls around it.
+`video` draws a player: ExoPlayer on Android, AVPlayer on iOS. On desktop it shows its `poster` with a message, and nothing plays. What plays is kept on the device, so each video comes over the network once: Media3's cache on Android, and on iOS a copy fetched alongside the first play. `MediaCache.maxBytes` bounds it, 200 MB unless set, the least recently played going first. `audio` plays the same way with no picture, drawing its `children` so content can put its own controls around it.
 
 ```json
 {"type": "video", "id": "trailer", "url": "https://…/BigBuckBunny.mp4", "poster": "https://…/BigBuckBunny.jpg",
