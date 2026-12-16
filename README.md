@@ -165,6 +165,8 @@ The device is at `device`, kept up to date, and every event carries it:
 
 Anything that knows more about the device writes it with `spellbook.updateDevice(values)`, key by key, so writers never undo each other.
 
+On desktop a mouse drags lists, pagers and scrolling rows and columns as a finger does, flinging as it lets go, where Compose leaves a mouse only its wheel.
+
 ## Notifications
 
 | Step | Does |

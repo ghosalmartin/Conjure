@@ -6,3 +6,5 @@ import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
 /** Reduce Motion, in the accessibility settings. */
 @Composable
 internal actual fun systemReducedMotion(): Boolean = UIAccessibilityIsReduceMotionEnabled()
+
+internal actual val scrollsByMouseDrag: Boolean = false

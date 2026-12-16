@@ -65,6 +65,8 @@ kotlin {
             implementation("io.ktor:ktor-client-darwin:3.6.2")
         }
         jvmTest.dependencies {
+            // Skia for this system, to draw in tests.
+            implementation(compose.desktop.currentOs)
             // FFmpeg's native libraries for this system, for the player's tests.
             runtimeOnly("org.bytedeco:ffmpeg:8.1.2-1.5.14:${ffmpegPlatform()}")
             runtimeOnly("org.bytedeco:javacpp:1.5.14:${ffmpegPlatform()}")
