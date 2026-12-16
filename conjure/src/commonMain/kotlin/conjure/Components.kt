@@ -13,6 +13,7 @@ import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -87,6 +88,35 @@ internal class Templates(private val spellbook: Spellbook, private val platform:
     }
 
     object Unread
+
+    /**
+     * What each component last computed to, so that one drawn again, as when a list scrolls back to it, shows what it
+     * showed at once rather than nothing until it computes: in a list, an item that is nothing for a frame takes no
+     * room, and what is after it jumps as it fills in.
+     */
+    val recent = Recent<Computed>(500)
+}
+
+/**
+ * The [capacity] most recently kept values, by a component's type and values, each with the template it was computed
+ * with: one computed with a template that has since changed is not given back.
+ */
+internal class Recent<T : Any>(private val capacity: Int) {
+    private val kept = LinkedHashMap<Pair<String, Any?>, Pair<Any, T>>()
+
+    fun get(type: String, node: Any?, template: Any): T? {
+        val key = type to node
+        val found = kept.remove(key) ?: return null
+        kept[key] = found
+        return found.second.takeIf { found.first === template }
+    }
+
+    fun put(type: String, node: Any?, template: Any, value: T) {
+        val key = type to node
+        kept.remove(key)
+        kept[key] = template to value
+        if (kept.size > capacity) kept.remove(kept.keys.first())
+    }
 }
 
 internal val LocalTemplates = staticCompositionLocalOf<Templates?> { null }
@@ -128,12 +158,13 @@ private fun Expand(type: String, node: Map<*, *>) {
                 Metrics.live++
                 onDispose { Metrics.live-- }
             }
-            val computed by produceState<Computed?>(null, template.template, node) {
+            val computed by produceState(remember(template.template, node) { templates.recent.get(type, node, template.template) }, template.template, node) {
                 val started = TimeSource.Monotonic.markNow()
                 var first = true
                 spellbook.reactive.stream(template.template, node).collect {
                     if (it is Computed.Loading) return@collect
                     Metrics.computes++
+                    templates.recent.put(type, node, template.template, it)
                     if (first) Metrics.firstValue(started.elapsedNow())
                     first = false
                     value = it
