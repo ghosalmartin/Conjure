@@ -11,16 +11,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.graphics.asComposeImageBitmap
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import org.bytedeco.ffmpeg.global.avutil
 import org.bytedeco.javacpp.Loader
 import org.bytedeco.javacv.FFmpegFrameGrabber
 import org.bytedeco.javacv.Frame
+import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorType
-import org.jetbrains.skia.Image
 import org.jetbrains.skia.ImageInfo
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -56,8 +57,9 @@ internal actual fun rememberPlayer(url: String, options: PlayerOptions): Player 
 /** The latest frame, drawn as the video's `fit` says. Desktop has no controls of its own: content draws its own. */
 @Composable
 internal actual fun PlayerSurface(player: Player, controls: Boolean, cover: Boolean, modifier: Modifier) {
-    val frame = (player as FfmpegPlayer).frame
-    Canvas(modifier.clipToBounds()) {
+    val ffmpeg = player as FfmpegPlayer
+    val frame = ffmpeg.frame
+    Canvas(modifier.clipToBounds().onSizeChanged { ffmpeg.fit(it.width, it.height, cover) }) {
         val image = frame ?: return@Canvas
         val scale = if (cover) maxOf(size.width / image.width, size.height / image.height) else min(size.width / image.width, size.height / image.height)
         val w = (image.width * scale).roundToInt()
@@ -73,8 +75,9 @@ internal actual fun PlayerSurface(player: Player, controls: Boolean, cover: Bool
 
 /**
  * Plays [url] on a thread of its own, which alone touches the grabber: it opens it, decodes, keeps frames to their
- * time, and does what it is asked, through the fields here, between frames. Frames are scaled down to at most
- * [MAX_WIDTH] wide, which is plenty for a phone-sized window and keeps copying each one cheap.
+ * time, and does what it is asked, through the fields here, between frames. Frames are scaled to the size they are
+ * drawn at, never up, and at most [MAX_WIDTH] wide until that is known, so that a small tile decodes little; and each
+ * goes into one of three bitmaps in turn, so that playing makes no garbage: one is written while another is drawn.
  */
 internal class FfmpegPlayer(private val url: String, options: PlayerOptions) : Player {
     var frame: ImageBitmap? by mutableStateOf(null)
@@ -90,6 +93,20 @@ internal class FfmpegPlayer(private val url: String, options: PlayerOptions) : P
     @Volatile private var position = options.start
     @Volatile private var duration: Double? = null
     private val loop = options.loop
+    @Volatile private var drawnWidth = 0
+    @Volatile private var drawnHeight = 0
+    @Volatile private var drawnCover = false
+    private val bitmaps = Array(3) { Bitmap() }
+    private val drawn = arrayOfNulls<ImageBitmap>(3)
+    private var next = 0
+    private var bytes = ByteArray(0)
+
+    /** Says the picture is drawn [width] by [height] pixels, filling it if [cover]: frames are decoded to fit. */
+    fun fit(width: Int, height: Int, cover: Boolean) {
+        drawnWidth = width
+        drawnHeight = height
+        drawnCover = cover
+    }
 
     private val thread = Thread(::run, "conjure-media").apply { isDaemon = true; start() }
 
@@ -127,10 +144,8 @@ internal class FfmpegPlayer(private val url: String, options: PlayerOptions) : P
         var line: SourceDataLine? = null
         try {
             grabber.start()
-            if (grabber.imageWidth > MAX_WIDTH) {
-                grabber.imageHeight = grabber.imageHeight * MAX_WIDTH / grabber.imageWidth
-                grabber.imageWidth = MAX_WIDTH
-            }
+            val sourceWidth = grabber.imageWidth
+            val sourceHeight = grabber.imageHeight
             duration = grabber.lengthInTime.takeIf { it > 0 }?.let { it / 1_000_000.0 }
             val hasAudio = grabber.audioChannels > 0 && grabber.sampleRate > 0
             // Where the clock started: the wall time, in nanoseconds, at which the media was at mediaAt, in microseconds.
@@ -153,6 +168,7 @@ internal class FfmpegPlayer(private val url: String, options: PlayerOptions) : P
                     mediaAt = (position * 1_000_000).toLong()
                     continue
                 }
+                if (sourceWidth > 0 && sourceHeight > 0) scaleTo(grabber, sourceWidth, sourceHeight)
                 val sound = hasAudio && !muted && playing
                 if (sound && line == null) line = openLine(grabber.sampleRate)
                 if (!sound) line?.flush()
@@ -195,15 +211,44 @@ internal class FfmpegPlayer(private val url: String, options: PlayerOptions) : P
             buffering = false
             runCatching { line?.close() }
             runCatching { grabber.close() }
+            synchronized(bitmaps) { bitmaps.forEach { runCatching { it.close() } } }
         }
     }
 
-    /** A copy of [frame]'s picture, which the grabber reuses for the next. */
+    /** Has the grabber scale frames to the size they are drawn at, as near as the source allows and never up. */
+    private fun scaleTo(grabber: FFmpegFrameGrabber, sourceWidth: Int, sourceHeight: Int) {
+        val w = drawnWidth
+        val h = drawnHeight
+        val scale = if (w <= 0 || h <= 0) min(1f, MAX_WIDTH.toFloat() / sourceWidth)
+        else {
+            val fits = if (drawnCover) maxOf(w.toFloat() / sourceWidth, h.toFloat() / sourceHeight) else min(w.toFloat() / sourceWidth, h.toFloat() / sourceHeight)
+            min(1f, fits)
+        }
+        // Even sizes, which scalers like, and not so small as to be nothing.
+        val width = ((sourceWidth * scale).roundToInt() / 2 * 2).coerceAtLeast(16)
+        val height = ((sourceHeight * scale).roundToInt() / 2 * 2).coerceAtLeast(16)
+        if (width != grabber.imageWidth || height != grabber.imageHeight) {
+            grabber.imageWidth = width
+            grabber.imageHeight = height
+        }
+    }
+
+    /** [frame]'s picture, which the grabber reuses for the next, copied into the next of the bitmaps. */
     private fun image(frame: Frame): ImageBitmap {
         val buffer = (frame.image[0] as ByteBuffer).duplicate()
-        val bytes = ByteArray(frame.imageStride * frame.imageHeight).also { buffer.rewind(); buffer.get(it, 0, min(it.size, buffer.remaining())) }
+        val size = frame.imageStride * frame.imageHeight
+        if (bytes.size != size) bytes = ByteArray(size)
+        buffer.rewind()
+        buffer.get(bytes, 0, min(size, buffer.remaining()))
+        val i = next
+        next = (next + 1) % bitmaps.size
+        val bitmap = bitmaps[i]
         val info = ImageInfo(frame.imageWidth, frame.imageHeight, ColorType.BGRA_8888, ColorAlphaType.OPAQUE)
-        return Image.makeRaster(info, bytes, frame.imageStride).toComposeImageBitmap()
+        synchronized(bitmaps) {
+            bitmap.installPixels(info, bytes, frame.imageStride)
+            bitmap.setImmutable()
+        }
+        return drawn[i] ?: bitmap.asComposeImageBitmap().also { drawn[i] = it }
     }
 
     private fun openLine(rate: Int): SourceDataLine? = runCatching {
