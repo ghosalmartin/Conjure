@@ -246,8 +246,8 @@ private fun LazyList(node: Map<*, *>) {
         ListEffects(node, scrolling)
         val size = look.dp(pages)?.let { PageSize.Fixed(it) } ?: PageSize.Fill
         val pageKey = { i: Int -> key(i, nodes[i]) }
-        if (node["direction"] == "row") HorizontalPager(state, node.modifier().mouseDrag(state, Orientation.Horizontal, PagerDefaults.flingBehavior(state)), contentPadding = padding, pageSize = size, pageSpacing = spacing, verticalAlignment = vertical(node["align"]), key = pageKey) { i -> Item(i, nodes[i], Modifier) }
-        else VerticalPager(state, node.modifier().mouseDrag(state, Orientation.Vertical, PagerDefaults.flingBehavior(state)), contentPadding = padding, pageSize = size, pageSpacing = spacing, horizontalAlignment = horizontal(node["align"]), key = pageKey) { i -> Item(i, nodes[i], Modifier) }
+        if (node["direction"] == "row") HorizontalPager(state, node.modifier().wheelSteps(remember(state) { state.stepping() }, Orientation.Horizontal).mouseDrag(state, Orientation.Horizontal, PagerDefaults.flingBehavior(state)), contentPadding = padding, pageSize = size, pageSpacing = spacing, verticalAlignment = vertical(node["align"]), key = pageKey) { i -> Item(i, nodes[i], Modifier) }
+        else VerticalPager(state, node.modifier().wheelSteps(remember(state) { state.stepping() }, Orientation.Vertical).mouseDrag(state, Orientation.Vertical, PagerDefaults.flingBehavior(state)), contentPadding = padding, pageSize = size, pageSpacing = spacing, horizontalAlignment = horizontal(node["align"]), key = pageKey) { i -> Item(i, nodes[i], Modifier) }
         return
     }
 
@@ -259,7 +259,7 @@ private fun LazyList(node: Map<*, *>) {
             ListEffects(node, scrolling)
             Refreshable(node, node.modifier()) { modifier ->
                 val flings = fling(node, state)
-                LazyRow(modifier.mouseDrag(state, Orientation.Horizontal, flings), state, contentPadding = padding, horizontalArrangement = Arrangement.spacedBy(spacing), verticalAlignment = vertical(node["align"]), flingBehavior = flings) {
+                LazyRow(modifier.snapSteps(node, state, Orientation.Horizontal).mouseDrag(state, Orientation.Horizontal, flings), state, contentPadding = padding, horizontalArrangement = Arrangement.spacedBy(spacing), verticalAlignment = vertical(node["align"]), flingBehavior = flings) {
                     elements(nodes, key, contentType, animate) { i, child, extra -> Scrolled(position) { Item(i, child, extra) } }
                 }
             }
@@ -283,7 +283,7 @@ private fun LazyList(node: Map<*, *>) {
             ListEffects(node, scrolling)
             Refreshable(node, node.modifier()) { modifier ->
                 val flings = fling(node, state)
-                LazyColumn(modifier.mouseDrag(state, Orientation.Vertical, flings), state, contentPadding = padding, verticalArrangement = Arrangement.spacedBy(spacing), horizontalAlignment = horizontal(node["align"]), flingBehavior = flings) {
+                LazyColumn(modifier.snapSteps(node, state, Orientation.Vertical).mouseDrag(state, Orientation.Vertical, flings), state, contentPadding = padding, verticalArrangement = Arrangement.spacedBy(spacing), horizontalAlignment = horizontal(node["align"]), flingBehavior = flings) {
                     elements(nodes, key, contentType, animate) { i, child, extra -> Scrolled(position) { Item(i, child, extra) } }
                 }
             }
