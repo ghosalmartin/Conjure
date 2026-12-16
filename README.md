@@ -337,7 +337,7 @@ The `image` primitive draws a picture from `url`, with [Coil](https://coil-kt.gi
 | `fit` | `cover`, the default, `contain`, `fill`, `fitWidth`, `fitHeight` or `none`. |
 | `placeholder` | A colour token or a gradient, behind the picture until it loads. |
 | `thumbnail` | A small version's url, shown blurred while the full one loads. |
-| `crossfade` | Milliseconds to fade the picture in, or `true` for 200. |
+| `crossfade` | Milliseconds to fade the picture in once downloaded, or `true` for 200. One already on the device shows at once, so pictures don't fade in again as a list scrolls back to them. |
 | `blur`, `tint` | A blur radius in dp (on Android, from Android 12), and a colour to draw it in. |
 | `alt` | What it shows, for screen readers; without one, it is decoration. |
 | `error` | A component drawn over it when it fails to load. |

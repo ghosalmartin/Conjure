@@ -1,5 +1,9 @@
 package conjure
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -15,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
@@ -23,10 +28,10 @@ import coil3.PlatformContext
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
+import coil3.decode.DataSource
 import coil3.memory.MemoryCache
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.ImageRequest
-import coil3.request.crossfade
 import kotlinx.coroutines.delay
 
 /*
@@ -36,7 +41,8 @@ import kotlinx.coroutines.delay
  * - `fit`: "cover" (the default), "contain", "fill", "fitWidth", "fitHeight" or "none";
  * - `placeholder`: a colour token or a gradient, shown behind it until it loads, and around it when it doesn't fill;
  * - `thumbnail`: the url of a small version, shown blurred while the full one loads;
- * - `crossfade`: milliseconds to fade it in over the placeholder once loaded, or true for 200;
+ * - `crossfade`: milliseconds to fade it in over the placeholder once downloaded, or true for 200; one already on the
+ *   device shows at once, so that pictures don't fade in again each time they scroll back into view;
  * - `blur`: a radius in dp, to blur it (on Android, from Android 12);
  * - `tint`: a colour to draw it in, as for an icon;
  * - `alt`: what it shows, for accessibility; without one, it is decoration and screen readers skip it;
@@ -92,8 +98,15 @@ internal fun ContentImage(node: Map<*, *>) {
         if (showThumbnail && thumbnail != null) {
             AsyncImage(thumbnail, null, loader, Modifier.matchParentSize().blur(THUMBNAIL_BLUR), contentScale = fit, colorFilter = tint)
         }
-        val request = remember(url, fade, context) { ImageRequest.Builder(context).data(url).crossfade(fade).build() }
-        AsyncImage(request, alt, loader, picture, onState = { state = it }, contentScale = fit, colorFilter = tint)
+        val request = remember(url, fade, context) { ImageRequest.Builder(context).data(url).build() }
+        // A picture fades in only once it has been downloaded: one already on the device, in memory or on the disk,
+        // shows at once, rather than fading in each time a list scrolls it back into view.
+        var fading by remember(url) { mutableStateOf<Animatable<Float, AnimationVector1D>?>(null) }
+        LaunchedEffect(fading) { fading?.animateTo(1f, tween(fade, easing = LinearEasing)) }
+        AsyncImage(request, alt, loader, picture.graphicsLayer { alpha = fading?.value ?: 1f }, onState = {
+            if (fade > 0 && it is AsyncImagePainter.State.Success && it.result.dataSource == DataSource.NETWORK && state !is AsyncImagePainter.State.Success) fading = Animatable(0f)
+            state = it
+        }, contentScale = fit, colorFilter = tint)
         val error = node["error"]
         if (error != null && state is AsyncImagePainter.State.Error) Box(Modifier.matchParentSize()) {
             CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null, LocalCarried provides null) { Render(error) }
@@ -112,8 +125,9 @@ private fun fit(value: Any?): ContentScale = when (value) {
 
 private val THUMBNAIL_BLUR = 12.dp
 
+
 /** One loader for every image, so they share one memory cache and one disk cache. */
-private var loader: ImageLoader? = null
+internal var loader: ImageLoader? = null
 
 private fun imageLoader(context: PlatformContext): ImageLoader = loader ?: ImageLoader.Builder(context)
     .components { add(KtorNetworkFetcherFactory()) }
