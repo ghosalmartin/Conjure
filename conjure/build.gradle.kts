@@ -55,9 +55,19 @@ kotlin {
         }
         jvmMain.dependencies {
             implementation("io.ktor:ktor-client-java:3.6.2")
+            // Video and audio: FFmpeg, through JavaCV's grabber, which alone of JavaCV is used. FFmpeg's native
+            // libraries are the app's to bring, for the systems it runs on; see Media.jvm.kt.
+            implementation("org.bytedeco:javacv:1.5.14") { isTransitive = false }
+            implementation("org.bytedeco:javacpp:1.5.14")
+            implementation("org.bytedeco:ffmpeg:8.1.2-1.5.14")
         }
         iosMain.dependencies {
             implementation("io.ktor:ktor-client-darwin:3.6.2")
+        }
+        jvmTest.dependencies {
+            // FFmpeg's native libraries for this system, for the player's tests.
+            runtimeOnly("org.bytedeco:ffmpeg:8.1.2-1.5.14:${ffmpegPlatform()}")
+            runtimeOnly("org.bytedeco:javacpp:1.5.14:${ffmpegPlatform()}")
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
@@ -68,3 +78,14 @@ kotlin {
 
 // The gallery's content is checked by a JVM test, so changing it runs the test again.
 tasks.named<Test>("jvmTest") { inputs.dir(rootProject.file("gallery/content")).withPropertyName("galleryContent") }
+
+/** JavaCV's name for the system building this: macosx-arm64, linux-x86_64, windows-x86_64 and so on. */
+fun ffmpegPlatform(): String {
+    val os = System.getProperty("os.name").lowercase()
+    val arch = if (System.getProperty("os.arch") in setOf("aarch64", "arm64")) "arm64" else "x86_64"
+    return when {
+        "mac" in os -> "macosx-$arch"
+        "win" in os -> "windows-$arch"
+        else -> "linux-$arch"
+    }
+}

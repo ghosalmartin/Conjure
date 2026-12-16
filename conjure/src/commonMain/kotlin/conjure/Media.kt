@@ -39,8 +39,8 @@ import kotlin.math.roundToLong
  *
  * A video also takes `controls`, to show the platform's own; `fit`, "contain", the default, to show all of the picture,
  * or "cover", to fill its box and crop what is over; and `poster`, an image shown over it until it first plays; a tap
- * on the poster plays it. Without a height or an `aspect`, a video is 16:9. On desktop there is no player: the
- * poster is shown, with a message, and actions do nothing.
+ * on the poster plays it. Without a height or an `aspect`, a video is 16:9. On desktop, without FFmpeg's native libraries,
+ * nothing plays: the poster is shown, with a message, and actions do nothing.
  *
  * An audio draws its `children`, if it has any, so content can put its own controls around it.
  *

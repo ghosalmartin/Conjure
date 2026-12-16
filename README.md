@@ -344,7 +344,7 @@ Give an image a size, such as a `width` and an `aspect`, so its placeholder show
 
 ## Video and audio
 
-`video` draws a player: ExoPlayer on Android, AVPlayer on iOS. On desktop it shows its `poster` with a message, and nothing plays. What plays is kept on the device, so each video comes over the network once: Media3's cache on Android, and on iOS a copy fetched alongside the first play. `MediaCache.maxBytes` bounds it, 200 MB unless set, the least recently played going first. `audio` plays the same way with no picture, drawing its `children` so content can put its own controls around it.
+`video` draws a player: ExoPlayer on Android, AVPlayer on iOS, and FFmpeg, through JavaCV, on desktop. A desktop app brings FFmpeg's native libraries for the systems it runs on, as `runtimeOnly("org.bytedeco:ffmpeg:8.1.2-1.5.14:macosx-arm64")` and `runtimeOnly("org.bytedeco:javacpp:1.5.14:macosx-arm64")`; without them a video shows its `poster` with a message, and nothing plays. Desktop draws no controls of its own, so content draws its own there. What plays is kept on the device, so each video comes over the network once: Media3's cache on Android, and on iOS a copy fetched alongside the first play. `MediaCache.maxBytes` bounds it, 200 MB unless set, the least recently played going first. `audio` plays the same way with no picture, drawing its `children` so content can put its own controls around it.
 
 ```json
 {"type": "video", "id": "trailer", "url": "https://…/BigBuckBunny.mp4", "poster": "https://…/BigBuckBunny.jpg",
