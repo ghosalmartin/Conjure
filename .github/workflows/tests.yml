@@ -73,6 +73,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      packages: write
     concurrency: release
     steps:
       # Every version too, to know the last one.
@@ -86,7 +87,21 @@ jobs:
           git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')" \
             fetch --tags "https://github.com/$REPOSITORY.git" "$COMMIT"
           git checkout --detach FETCH_HEAD
-      - run: .github/release.sh
+      - id: release
+        run: .github/release.sh
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+      # The token Actions gives this run, for GitHub Packages; no key is kept anywhere.
+      - if: steps.release.outputs.version
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - if: steps.release.outputs.version
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - if: steps.release.outputs.version
+        run: ./gradlew :conjure:publishAllPublicationsToGitHubPackagesRepository
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+          GITHUB_TOKEN: ${{ github.token }}

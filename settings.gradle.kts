@@ -18,6 +18,14 @@ dependencyResolutionManagement {
         mavenCentral()
         mavenLocal()
         maven("https://jitpack.io")
+        // Spellbook's releases, for the release job; GitHub Packages asks for a token even to read.
+        if (System.getenv("GITHUB_TOKEN") != null) maven("https://maven.pkg.github.com/ghosalmartin/Spellbook") {
+            credentials {
+                username = System.getenv("GITHUB_ACTOR")
+                password = System.getenv("GITHUB_TOKEN")
+            }
+            content { includeGroup("io.github.ghosalmartin") }
+        }
     }
 }
 
