@@ -263,7 +263,7 @@ internal fun Dismissible(spec: Any?, element: Any?, modifier: Modifier, content:
         state = state,
         backgroundContent = {
             Box(Modifier.fillMaxSize()) {
-                CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null, LocalCarried provides null) { Render(spec["background"]) }
+                CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null, LocalCarried provides null, LocalReserved provides null) { Render(spec["background"]) }
             }
         },
         modifier = modifier,

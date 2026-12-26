@@ -61,6 +61,7 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.draw.shadow
@@ -215,9 +216,16 @@ private fun LazyList(node: Map<*, *>) {
     val dismissible = node["dismissible"]
     val start = rememberStart()
     val startAt = node.number("startAt")?.toInt()?.coerceIn(0, (nodes.size - 1).coerceAtLeast(0)) ?: 0
+    // The room its elements take, for those with nothing to draw yet to keep; see Room.
+    val room = remember(node["direction"]) { Room(vertical = node["direction"] != "row") }
 
     @Composable
-    fun Item(index: Int, child: Any?, extra: Modifier) {
+    fun Item(index: Int, child: Any?, extra: Modifier, reserves: Boolean = true) {
+        val kind = contentType(index, child)
+        val reserved = if (reserves && !sized) remember(room, kind) { Reserved(room, kind) } else null
+        val measured = if (reserved == null) extra else remember(reserved, extra) {
+            extra.onSizeChanged { room.measured(kind, if (room.vertical) it.height else it.width) }
+        }
         val pending = if (action != null || appear != null) {
             val element = items[index].let { e ->
                 if (context == null) e else if (e is Map<*, *>) e + ("context" to context) else mapOf("value" to e, "context" to context)
@@ -226,14 +234,14 @@ private fun LazyList(node: Map<*, *>) {
         } else null
         val item = ListItem(index, context)
         val swipes = (items[index] as? Map<*, *>)?.let { if ("dismissible" in it) it["dismissible"] else null } ?: dismissible
-        Within(items[index]) { Dismissible(swipes, items[index], extra) { outer ->
-            if (!sized) CompositionLocalProvider(LocalSlot provides InLazy(outer), LocalPending provides pending, LocalListItem provides item, LocalCarried provides null, LocalStagger provides Stagger(start, index)) { Render(child) }
+        Within(items[index]) { Dismissible(swipes, items[index], measured) { outer ->
+            if (!sized) CompositionLocalProvider(LocalSlot provides InLazy(outer), LocalPending provides pending, LocalListItem provides item, LocalCarried provides null, LocalStagger provides Stagger(start, index), LocalInLazy provides true, LocalReserved provides reserved) { Render(child) }
             else {
                 var cell: Modifier = outer
                 cellWidth?.let { cell = cell.width(it) }
                 cellHeight?.let { cell = cell.height(it) }
                 cellAspect?.let { cell = cell.fillMaxWidth().aspectRatio(it.toFloat()) }
-                Box(cell) { CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides pending, LocalListItem provides item, LocalCarried provides null, LocalStagger provides Stagger(start, index)) { Render(child) } }
+                Box(cell) { CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides pending, LocalListItem provides item, LocalCarried provides null, LocalStagger provides Stagger(start, index), LocalInLazy provides true) { Render(child) } }
             }
         } }
     }
@@ -246,8 +254,8 @@ private fun LazyList(node: Map<*, *>) {
         ListEffects(node, scrolling)
         val size = look.dp(pages)?.let { PageSize.Fixed(it) } ?: PageSize.Fill
         val pageKey = { i: Int -> key(i, nodes[i]) }
-        if (node["direction"] == "row") HorizontalPager(state, node.modifier().wheelSteps(remember(state) { state.stepping() }, Orientation.Horizontal).mouseDrag(state, Orientation.Horizontal, PagerDefaults.flingBehavior(state)), contentPadding = padding, pageSize = size, pageSpacing = spacing, verticalAlignment = vertical(node["align"]), key = pageKey) { i -> Item(i, nodes[i], Modifier) }
-        else VerticalPager(state, node.modifier().wheelSteps(remember(state) { state.stepping() }, Orientation.Vertical).mouseDrag(state, Orientation.Vertical, PagerDefaults.flingBehavior(state)), contentPadding = padding, pageSize = size, pageSpacing = spacing, horizontalAlignment = horizontal(node["align"]), key = pageKey) { i -> Item(i, nodes[i], Modifier) }
+        if (node["direction"] == "row") HorizontalPager(state, node.modifier().wheelSteps(remember(state) { state.stepping() }, Orientation.Horizontal).mouseDrag(state, Orientation.Horizontal, PagerDefaults.flingBehavior(state)), contentPadding = padding, pageSize = size, pageSpacing = spacing, verticalAlignment = vertical(node["align"]), key = pageKey) { i -> Item(i, nodes[i], Modifier, reserves = false) }
+        else VerticalPager(state, node.modifier().wheelSteps(remember(state) { state.stepping() }, Orientation.Vertical).mouseDrag(state, Orientation.Vertical, PagerDefaults.flingBehavior(state)), contentPadding = padding, pageSize = size, pageSpacing = spacing, horizontalAlignment = horizontal(node["align"]), key = pageKey) { i -> Item(i, nodes[i], Modifier, reserves = false) }
         return
     }
 
@@ -299,8 +307,11 @@ internal fun flatten(value: Any?): List<Any?> = when (value) {
 
 @Composable
 private fun Children(node: Map<*, *>, slot: Slot) {
-    CompositionLocalProvider(LocalSlot provides slot, LocalPending provides null, LocalCarried provides null) {
-        MovingChildren(flatten(node["children"])) { Render(it) }
+    val children = flatten(node["children"])
+    // An only child keeps the room an element of a lazy list is to take until it has something to draw; see Room.
+    val reserved = if (children.size == 1) LocalReserved.current else null
+    CompositionLocalProvider(LocalSlot provides slot, LocalPending provides null, LocalCarried provides null, LocalReserved provides reserved) {
+        MovingChildren(children) { Render(it) }
     }
 }
 

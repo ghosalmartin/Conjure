@@ -1,8 +1,11 @@
 package conjure
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +21,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CoroutineScope
@@ -25,8 +29,12 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import spellbook.Compute
+import spellbook.ComputeException
+import spellbook.Keyword
 import spellbook.reactive.Computed
 import spellbook.reactive.Route
+import kotlin.time.Duration
 import kotlin.time.TimeSource
 
 /** What a long press on a drawn component shows: the route behind it, the component, and what its template computes with. */
@@ -71,7 +79,10 @@ public val LocalRenderers: ProvidableCompositionLocal<Map<String, Renderer>> = s
  * component of that type.
  */
 internal class Templates(private val spellbook: Spellbook, private val platform: String, private val scope: CoroutineScope) {
-    class Found(val route: Route, val template: Any)
+    class Found(val route: Route, val template: Any) {
+        /** Whether the template reads nothing that changes, so that it computes to one thing for a component, at once. */
+        val still: Boolean = !reads(template)
+    }
 
     private val templates = HashMap<String, StateFlow<Any?>>()
 
@@ -88,6 +99,30 @@ internal class Templates(private val spellbook: Spellbook, private val platform:
     }
 
     object Unread
+
+    /** Set when something computed by [engine] asked for the store, a request or a socket after all. */
+    private var asked = false
+
+    /** Computes without the store: what would read it says so, and nothing is computed from it. */
+    private val engine by lazy {
+        val unread = Keyword { asked = true; loading("Read as it streams") }
+        Compute(spellbook.reactive.vocabulary + STREAMED.associateWith { unread })
+    }
+
+    /**
+     * What [found]'s template computes to for [node], here and now, when it reads nothing that changes: no route of
+     * the store, no request and no socket. Null when it does, to be streamed instead. In a lazy list, a component
+     * that is nothing until its stream answers takes no room, and the list draws element after element to fill it.
+     */
+    fun now(found: Found, node: Map<*, *>): Computed? {
+        if (!found.still) return null
+        asked = false
+        return try {
+            Computed.Value(engine.compute(found.template, node)).takeIf { !asked }
+        } catch (e: ComputeException) {
+            if (e.loading || asked) null else Computed.Failed(e)
+        }
+    }
 
     /**
      * What each component last computed to, so that one drawn again, as when a list scrolls back to it, shows what it
@@ -119,7 +154,55 @@ internal class Recent<T : Any>(private val capacity: Int) {
     }
 }
 
+/** The keywords that read what changes: a template with none of them computes to one thing for a component. */
+private val STREAMED = setOf("from", "http", "socket")
+
+/** Whether [value] holds an expression that reads the store, a request or a socket, however deep. */
+private fun reads(value: Any?): Boolean = when (value) {
+    is Map<*, *> -> (value[Compute.RETURNS] as? Map<*, *>)?.keys?.any { it in STREAMED } == true || value.values.any(::reads)
+    is List<*> -> value.any(::reads)
+    else -> false
+}
+
 internal val LocalTemplates = staticCompositionLocalOf<Templates?> { null }
+
+/** Whether what is drawn is an element of a lazy list, or inside one: its components compute at once where they can. */
+internal val LocalInLazy = staticCompositionLocalOf { false }
+
+/**
+ * The room elements of a lazy list take along it, by kind, as they were last measured: an element with nothing to draw
+ * yet, its template unread or its stream unanswered, takes that much until it has, so the list doesn't draw every
+ * element after it to fill the room it leaves.
+ */
+internal class Room(val vertical: Boolean) {
+    private val sizes = HashMap<Any?, Int>()
+    private var last: Int? = null
+
+    /** How long an element of [kind] was last measured, in px, or any element; null before any was. */
+    fun of(kind: Any?): Int? = sizes[kind] ?: last
+
+    fun measured(kind: Any?, px: Int) {
+        if (px <= 0) return
+        sizes[kind] = px
+        last = px
+    }
+}
+
+/** The room to keep for the element of a lazy list being drawn, of [kind], until it has something to draw. */
+internal class Reserved(val room: Room, val kind: Any?)
+
+internal val LocalReserved = compositionLocalOf<Reserved?> { null }
+
+/** How much room an element takes before any has been measured. */
+private val UNMEASURED = 48.dp
+
+/** Keeps [reserved]'s room, for an element of a lazy list with nothing to draw yet. */
+@Composable
+private fun Reserve(reserved: Reserved?) {
+    reserved ?: return
+    val size = reserved.room.of(reserved.kind)?.let { with(LocalDensity.current) { it.toDp() } } ?: UNMEASURED
+    Spacer(if (reserved.room.vertical) Modifier.height(size) else Modifier.width(size))
+}
 
 /**
  * Draws [node]: a component, a list of them, or nothing for null. A primitive the framework draws itself. Any other
@@ -149,8 +232,9 @@ private fun Expand(type: String, node: Map<*, *>) {
     if (depth >= MAX_DEPTH) return Problem("Components nest more than $MAX_DEPTH deep at \"$type\"")
     val templates = LocalTemplates.current ?: return Problem("No templates here: wrap the app in SpellbookProvider")
     val found by templates.of(type).collectAsState()
+    val reserved = LocalReserved.current
     when (val template = found) {
-        Templates.Unread -> Unit
+        Templates.Unread -> Reserve(reserved)
         null -> Problem("No component for type \"$type\"")
         is Templates.Found -> {
             val spellbook = LocalSpellbook.current
@@ -158,18 +242,14 @@ private fun Expand(type: String, node: Map<*, *>) {
                 Metrics.live++
                 onDispose { Metrics.live-- }
             }
-            val computed by produceState(remember(template.template, node) { templates.recent.get(type, node, template.template) }, template.template, node) {
-                val started = TimeSource.Monotonic.markNow()
-                var first = true
-                spellbook.reactive.stream(template.template, node).collect {
-                    if (it is Computed.Loading) return@collect
+            // In a lazy list, at once where it can be; see Templates.now.
+            val still = if (LocalInLazy.current) remember(template, node) {
+                templates.now(template, node)?.also {
                     Metrics.computes++
-                    templates.recent.put(type, node, template.template, it)
-                    if (first) Metrics.firstValue(started.elapsedNow())
-                    first = false
-                    value = it
+                    Metrics.firstValue(Duration.ZERO)
                 }
-            }
+            } else null
+            val computed = still ?: streamed(templates, spellbook, type, node, template)
             val inspect = when (val own = node["inspect"]) {
                 is String -> route(own)
                 is List<*> -> own.map { it as Any }
@@ -186,6 +266,7 @@ private fun Expand(type: String, node: Map<*, *>) {
                 LocalTracked provides me,
                 LocalAnalytics provides analytics,
                 LocalListItem provides null,
+                LocalReserved provides null,
                 LocalPending provides Pending(target, pending?.action, pending?.element, pending?.appear, pending?.after ?: 0, pending?.tracked.orEmpty() + me, owner),
             ) {
                 when (val c = computed) {
@@ -197,11 +278,29 @@ private fun Expand(type: String, node: Map<*, *>) {
                         val fallback = node["fallback"]
                         if (fallback != null) Render(fallback) else Problem("\"$type\" failed: ${c.exception.message}")
                     }
-                    else -> Unit
+                    else -> Reserve(reserved)
                 }
             }
         }
     }
+}
+
+/** What [template] computes to for [node] as the store changes: what it last did, if it is drawn again, until it answers. */
+@Composable
+private fun streamed(templates: Templates, spellbook: Spellbook, type: String, node: Map<*, *>, template: Templates.Found): Computed? {
+    val computed by produceState(remember(template.template, node) { templates.recent.get(type, node, template.template) }, template.template, node) {
+        val started = TimeSource.Monotonic.markNow()
+        var first = true
+        spellbook.reactive.stream(template.template, node).collect {
+            if (it is Computed.Loading) return@collect
+            Metrics.computes++
+            templates.recent.put(type, node, template.template, it)
+            if (first) Metrics.firstValue(started.elapsedNow())
+            first = false
+            value = it
+        }
+    }
+    return computed
 }
 
 /** Whether problems are shown: in debug builds, a box saying what is wrong; in release builds, nothing. */
