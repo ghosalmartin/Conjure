@@ -252,6 +252,52 @@ class MediaTest {
         assertNull(values["total"])
     }
 
+    /** A platform's player, which remembers how it was made and what it was told. */
+    private class MadePlayer(val options: PlayerOptions) : Player {
+        val told = mutableListOf<String>()
+        override val playback get() = Playback(playing = "play" in told, position = 42.0)
+        override fun play() { told += "play" }
+        override fun pause() { told += "pause" }
+        override fun seek(seconds: Double) { told += "seek $seconds" }
+        override fun mute(muted: Boolean) { told += if (muted) "mute" else "unmute" }
+        override fun release() { told += "release" }
+    }
+
+    @Test
+    fun `a player is made only when it is needed, as it was last asked, and never once it has gone`() {
+        val made = mutableListOf<MadePlayer>()
+        val later = LaterPlayer(PlayerOptions(autoplay = true, loop = true, muted = false)) { MadePlayer(it).also(made::add) }
+        assertEquals(Playback(playing = true), later.playback, "it would play")
+
+        // Held off the screen, as a video drawn ahead in a list is, then asked to go somewhere and to be quiet.
+        val held = Held(later)
+        held.hold(Hold.Unseen)
+        later.seek(7.0)
+        later.mute(true)
+        assertEquals(emptyList(), made, "nothing is opened for a video nobody has seen")
+        assertEquals(Playback(playing = false, position = 7.0), later.playback)
+
+        // Seen: made as it was left, and let go, it plays, as it would have.
+        later.make()
+        held.letGo(Hold.Unseen)
+        later.make()
+        val player = made.single()
+        assertEquals(PlayerOptions(autoplay = false, loop = true, muted = true, start = 7.0), player.options)
+        assertEquals(player, later.made)
+        assertEquals(listOf("play"), player.told)
+        assertEquals(42.0, later.playback.position, "what it says is now the player's")
+        later.pause()
+        later.release()
+        assertEquals(listOf("play", "pause", "release"), player.told)
+
+        // Gone before it was seen, as when a list is flung past it: it is never made.
+        val unseen = LaterPlayer(PlayerOptions(autoplay = true, loop = false, muted = false)) { MadePlayer(it).also(made::add) }
+        unseen.release()
+        unseen.make()
+        assertEquals(1, made.size)
+        assertNull(unseen.made)
+    }
+
     @Test
     fun `a player starts as its play says, whatever autoplay says, and as autoplay does without one`() {
         assertEquals(false, playerOptions(mapOf("play" to false, "autoplay" to true)).autoplay)

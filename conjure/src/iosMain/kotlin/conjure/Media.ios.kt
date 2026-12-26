@@ -1,7 +1,6 @@
 package conjure
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -43,11 +42,8 @@ internal actual val playsMediaIfKnown: Boolean? = true
 
 /** On iOS, AVPlayer. */
 @Composable
-internal actual fun rememberPlayer(url: String, options: PlayerOptions): Player {
-    val player = remember(url) { AVPlayerPlayer(url, options) }
-    DisposableEffect(player) { onDispose { player.release() } }
-    return player
-}
+internal actual fun rememberPlayerMaker(): (url: String, options: PlayerOptions) -> Player =
+    remember { { url, options -> AVPlayerPlayer(url, options) } }
 
 /** On iOS, an AVPlayerViewController, with its own controls if asked. */
 @Composable

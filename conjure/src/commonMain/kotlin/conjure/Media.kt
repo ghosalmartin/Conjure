@@ -291,9 +291,52 @@ internal interface Player : MediaController {
     fun release()
 }
 
-/** A player for [url], made on this platform, and released when it leaves the composition or the url changes. */
+/** How this platform makes a player for a url: called when the player is first needed, on the main thread. */
 @Composable
-internal expect fun rememberPlayer(url: String, options: PlayerOptions): Player
+internal expect fun rememberPlayerMaker(): (url: String, options: PlayerOptions) -> Player
+
+/**
+ * A player made only once it is needed, by [make]: a video's when it is first seen, an audio's once it is drawn. Making
+ * one opens what it plays and takes a decoder, which is slow, and a list draws videos ahead of those that show, more
+ * of them the faster it is flung. Until it is made it keeps what it is asked, to play or pause, seek and mute, and is
+ * made as it was last asked; it says it plays if it would.
+ */
+internal class LaterPlayer(private val options: PlayerOptions, private val make: (PlayerOptions) -> Player) : Player {
+    /** The player, once made. */
+    var made: Player? by mutableStateOf(null)
+        private set
+
+    @kotlin.concurrent.Volatile private var playing = options.autoplay
+    @kotlin.concurrent.Volatile private var muted = options.muted
+    @kotlin.concurrent.Volatile private var at = options.start
+    @kotlin.concurrent.Volatile private var released = false
+
+    /** Makes the player, if it isn't made and hasn't gone. */
+    fun make() {
+        if (made == null && !released) made = make(options.copy(autoplay = playing, muted = muted, start = at))
+    }
+
+    override val playback: Playback get() = made?.playback ?: Playback(playing = playing, position = at)
+
+    override fun play() { made?.play() ?: run { playing = true } }
+    override fun pause() { made?.pause() ?: run { playing = false } }
+    override fun seek(seconds: Double) { made?.seek(seconds) ?: run { at = seconds } }
+    override fun mute(muted: Boolean) { made?.mute(muted) ?: run { this.muted = muted } }
+
+    override fun release() {
+        released = true
+        made?.release()
+    }
+}
+
+/** A player for [url], made when it is first needed, and released when it leaves the composition or the url changes. */
+@Composable
+internal fun rememberPlayer(url: String, options: PlayerOptions): LaterPlayer {
+    val make = rememberPlayerMaker()
+    val player = remember(url, make) { LaterPlayer(options) { make(url, it) } }
+    DisposableEffect(player) { onDispose { player.release() } }
+    return player
+}
 
 /** Where [player] draws its picture, with the platform's own controls if [controls], filling its box and cropping if [cover]. */
 @Composable
@@ -325,23 +368,30 @@ internal fun Video(node: Map<*, *>) {
         Box(modifier) { Poster(node, null, unsupported = plays != null) }
         return
     }
-    val held = Playing(node, url)
-    val player = held.player as Player
+    val held = Playing(node, url, whenSeen = true)
+    val player = held.player as LaterPlayer
+    val made = player.made
     var started by remember(player) { mutableStateOf(false) }
-    LaunchedEffect(player) {
-        while (!started) {
-            val now = player.playback
+    LaunchedEffect(made) {
+        while (made != null && !started) {
+            val now = made.playback
             if (now.playing || now.position > 0) started = true
             delay(TICK)
         }
     }
     // Off the screen, scrolled away, or under a sheet or a dialog, it waits, and plays on when it is seen again. Until
-    // it is placed it is off the screen: a lazy list makes the next item before it shows it.
+    // it is placed it is off the screen: a lazy list makes the next item before it shows it. Its player is made when
+    // it is first seen, so one that never is, as a list flung past it, opens nothing.
     var onScreen by remember(held) { mutableStateOf(false) }
     val seen = onScreen && !LocalCovered.current
-    LaunchedEffect(held, seen) { if (seen) held.letGo(Hold.Unseen) else held.hold(Hold.Unseen) }
+    LaunchedEffect(held, seen) {
+        if (seen) {
+            player.make()
+            held.letGo(Hold.Unseen)
+        } else held.hold(Hold.Unseen)
+    }
     Box(modifier.onGloballyPositioned { val shown = it.boundsInWindow(); onScreen = shown.width > 0f && shown.height > 0f }) {
-        PlayerSurface(player, node["controls"] == true, node["fit"] == "cover", Modifier.fillMaxSize())
+        if (made != null) PlayerSurface(made, node["controls"] == true, node["fit"] == "cover", Modifier.fillMaxSize())
         if (!started && node["poster"] != null) Poster(node, held)
     }
 }
@@ -369,7 +419,7 @@ private fun Poster(node: Map<*, *>, player: MediaController?, unsupported: Boole
 @Composable
 internal fun Audio(node: Map<*, *>) {
     val url = node["url"]?.toString()
-    if (url != null && mediaPlays() == true) Playing(node, url)
+    if (url != null && mediaPlays() == true) Playing(node, url, whenSeen = false)
     Box(node.modifierFor()) {
         CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null, LocalCarried provides null) { Render(node["children"]) }
     }
@@ -379,15 +429,17 @@ internal fun Audio(node: Map<*, *>) {
  * The player for [node], playing [url]: registered by its `id` for actions to control, or by a name of its own without
  * one, so that every player pauses with the app; and reporting what it does at its `state` and as events, every [TICK]
  * while it is drawn, and once more when it goes. Drawn again where it was, as when going back to its screen or
- * scrolling back to it in a list, it starts from where it got to.
+ * scrolling back to it in a list, it starts from where it got to. Its player is made once it is drawn, after the frame
+ * that draws it, or with [whenSeen], by whoever sees it.
  */
 @Composable
-private fun Playing(node: Map<*, *>, url: String): Held {
+private fun Playing(node: Map<*, *>, url: String, whenSeen: Boolean): Held {
     val play = node["play"] as? Boolean
     val at = rememberSaveable(url) { doubleArrayOf(0.0) }
     val options = playerOptions(node).copy(start = at[0])
     val player = rememberPlayer(url, options)
     val held = remember(player) { Held(player) }
+    if (!whenSeen) LaunchedEffect(player) { player.make() }
     if (play != null) LaunchedEffect(held, play) { if (play) held.play() else held.pause() }
     val spellbook = LocalSpellbook.current
     val emit = rememberEmit()

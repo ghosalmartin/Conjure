@@ -2,8 +2,10 @@ package conjure
 
 import android.os.Handler
 import android.os.Looper
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -49,11 +51,11 @@ private fun exoPlayer(context: android.content.Context): ExoPlayer {
 
 /** On Android, Media3's ExoPlayer. */
 @Composable
-internal actual fun rememberPlayer(url: String, options: PlayerOptions): Player {
-    val context = LocalContext.current
-    val player = remember(url) { ExoPlayerPlayer(exoPlayer(context.applicationContext), url, options) }
-    DisposableEffect(player) { onDispose { player.release() } }
-    return player
+internal actual fun rememberPlayerMaker(): (url: String, options: PlayerOptions) -> Player {
+    val context = LocalContext.current.applicationContext
+    // The cache reads its index from the disk when it is first made: ahead of the first player, off the main thread.
+    LaunchedEffect(context) { withContext(Dispatchers.IO) { Media3Cache.of(context) } }
+    return remember(context) { { url, options -> ExoPlayerPlayer(exoPlayer(context), url, options) } }
 }
 
 /** On Android, Media3's PlayerView, with its own controls if asked. */

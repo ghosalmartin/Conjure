@@ -2,7 +2,6 @@ package conjure
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,11 +52,8 @@ private val ffmpeg = lazy {
 }
 
 @Composable
-internal actual fun rememberPlayer(url: String, options: PlayerOptions): Player {
-    val player = remember(url) { FfmpegPlayer(url, options) }
-    DisposableEffect(player) { onDispose { player.release() } }
-    return player
-}
+internal actual fun rememberPlayerMaker(): (url: String, options: PlayerOptions) -> Player =
+    remember { { url, options -> FfmpegPlayer(url, options) } }
 
 /** The latest frame, drawn as the video's `fit` says. Desktop has no controls of its own: content draws its own. */
 @Composable
