@@ -63,4 +63,55 @@ class RecentUseTest {
         frames(3)
         assertTrue(node.hashed - drawn in 1..2, "and again only to keep what it computed to, as it goes: ${node.hashed - drawn} times")
     }
+
+    @Test
+    fun `a component given other values that never answer keeps nothing for them`() {
+        val drawn = java.util.Collections.synchronizedList(ArrayList<String>())
+        // A card shows its name, and reads the route it is given: "tick" answers, "slow" never does.
+        val template = mapOf("{returns}" to mapOf("object" to mapOf(
+            "type" to "probe",
+            "text" to mapOf("{returns}" to mapOf("item" to listOf("name"))),
+            "tick" to mapOf("{returns}" to mapOf("from" to mapOf("{returns}" to mapOf("item" to listOf("at"))))),
+        )))
+        val never = kotlinx.coroutines.flow.flow<Any?> { kotlinx.coroutines.awaitCancellation() }
+        val source = { route: List<Any> ->
+            when (route) {
+                listOf("slow") -> never
+                listOf("tick") -> MutableStateFlow<Any?>(1)
+                listOf("ux", "common", "card") -> MutableStateFlow<Any?>(template)
+                else -> MutableStateFlow<Any?>(null)
+            }
+        }
+        val book = Spellbook(Reactive(source, scope = scope), source, { _, _ -> }, scope = scope,
+            primitives = mapOf("probe" to Primitive { drawn += node["text"].toString(); androidx.compose.foundation.layout.Box(modifier) }))
+        val b = mapOf("type" to "card", "name" to "B", "at" to listOf("tick"))
+        val c = mapOf("type" to "card", "name" to "C", "at" to listOf("slow"))
+        val shown = mutableStateOf<Any?>(b)
+        main {
+            scene = ImageComposeScene(100, 100, Density(1f), coroutineContext = thread.asCoroutineDispatcher()) {
+                SpellbookProvider(book, "desktop", false) { Render(shown.value) }
+            }
+        }
+        var time = 0L
+        fun frames(n: Int) = repeat(n) { Thread.sleep(16); time += 16_000_000; main { scene!!.render(time) } }
+        frames(20)
+        assertTrue("B" in drawn, "B is drawn: $drawn")
+
+        // Given C's values, which never answer, it goes on drawing what B computed to; then it goes.
+        shown.value = c
+        frames(20)
+        shown.value = null
+        frames(5)
+        drawn.clear()
+
+        // C drawn anew has nothing of its own to draw, and B is as it was.
+        shown.value = c
+        frames(20)
+        assertTrue(drawn.isEmpty(), "nothing B computed to was kept as C's: $drawn")
+        shown.value = null
+        frames(5)
+        shown.value = b
+        frames(1)
+        assertTrue(drawn.toList() == listOf("B"), "what B computed to was kept as B's, and drawn at once: $drawn")
+    }
 }

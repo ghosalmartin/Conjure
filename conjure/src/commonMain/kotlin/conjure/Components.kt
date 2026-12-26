@@ -17,7 +17,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -289,6 +288,8 @@ private fun Expand(type: String, node: Map<*, *>) {
 /** What [template] computes to for [node] as the store changes: what it last did, if it is drawn again, until it answers. */
 @Composable
 private fun streamed(templates: Templates, spellbook: Spellbook, type: String, node: Map<*, *>, template: Templates.Found): Computed? {
+    // What this template last computed to for these values, here.
+    val produced = remember(template.template, node) { arrayOfNulls<Computed>(1) }
     val computed by produceState(remember(template.template, node) { templates.recent.get(type, node, template.template) }, template.template, node) {
         val started = TimeSource.Monotonic.markNow()
         var first = true
@@ -297,14 +298,15 @@ private fun streamed(templates: Templates, spellbook: Spellbook, type: String, n
             Metrics.computes++
             if (first) Metrics.firstValue(started.elapsedNow())
             first = false
+            produced[0] = it
             value = it
         }
     }
     // Kept for when it is drawn again once it goes, or is given other values, not each time it computes: keeping one
-    // hashes all its values, and a screen given a long list computes again whenever anything it reads changes.
-    val last = rememberUpdatedState(computed)
+    // hashes all its values, and a screen given a long list computes again whenever anything it reads changes. Only
+    // what these values computed to is kept for them: given other values, it draws what it last drew until they answer.
     DisposableEffect(template.template, node) {
-        onDispose { last.value?.let { templates.recent.put(type, node, template.template, it) } }
+        onDispose { produced[0]?.let { templates.recent.put(type, node, template.template, it) } }
     }
     return computed
 }
