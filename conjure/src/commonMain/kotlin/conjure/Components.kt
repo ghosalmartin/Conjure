@@ -17,6 +17,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -294,11 +295,16 @@ private fun streamed(templates: Templates, spellbook: Spellbook, type: String, n
         spellbook.reactive.stream(template.template, node).collect {
             if (it is Computed.Loading) return@collect
             Metrics.computes++
-            templates.recent.put(type, node, template.template, it)
             if (first) Metrics.firstValue(started.elapsedNow())
             first = false
             value = it
         }
+    }
+    // Kept for when it is drawn again once it goes, or is given other values, not each time it computes: keeping one
+    // hashes all its values, and a screen given a long list computes again whenever anything it reads changes.
+    val last = rememberUpdatedState(computed)
+    DisposableEffect(template.template, node) {
+        onDispose { last.value?.let { templates.recent.put(type, node, template.template, it) } }
     }
     return computed
 }
