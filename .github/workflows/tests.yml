@@ -87,11 +87,9 @@ jobs:
           git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')" \
             fetch --tags "https://github.com/$REPOSITORY.git" "$COMMIT"
           git checkout --detach FETCH_HEAD
+      # The version to release, if any; tagged only once it is published, below.
       - id: release
         run: .github/release.sh
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
       # The token Actions gives this run, for GitHub Packages; no key is kept anywhere.
       - if: steps.release.outputs.version
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -105,3 +103,8 @@ jobs:
         env:
           RELEASE_VERSION: ${{ steps.release.outputs.version }}
           GITHUB_TOKEN: ${{ github.token }}
+      - if: steps.release.outputs.version
+        run: .github/release.sh create
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
