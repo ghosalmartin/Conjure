@@ -37,7 +37,12 @@ import kotlin.math.roundToInt
  * it runs on, `org.bytedeco:ffmpeg` and `org.bytedeco:javacpp` with a platform's classifier, as `macosx-arm64`; without
  * them nothing plays, and a video shows its poster and a message.
  */
-internal actual val playsMedia: Boolean by lazy {
+internal actual val playsMedia: Boolean get() = ffmpeg.value
+
+/** Known once FFmpeg's libraries have loaded, or failed to: loading them takes half a second or more. */
+internal actual val playsMediaIfKnown: Boolean? get() = if (ffmpeg.isInitialized()) ffmpeg.value else null
+
+private val ffmpeg = lazy {
     runCatching {
         Loader.load(org.bytedeco.ffmpeg.global.avformat::class.java)
         // Only what goes wrong, not each stream's details as it opens.

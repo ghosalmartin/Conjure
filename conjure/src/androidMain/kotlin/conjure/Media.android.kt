@@ -26,6 +26,8 @@ import androidx.media3.ui.PlayerView
 
 internal actual val playsMedia: Boolean = true
 
+internal actual val playsMediaIfKnown: Boolean? = true
+
 /** Media3's cache for [MediaCache], one for the app. */
 private object Media3Cache {
     private var cache: SimpleCache? = null

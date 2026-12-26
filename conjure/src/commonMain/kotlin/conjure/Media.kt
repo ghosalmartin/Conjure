@@ -8,13 +8,16 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -296,8 +299,19 @@ internal expect fun rememberPlayer(url: String, options: PlayerOptions): Player
 @Composable
 internal expect fun PlayerSurface(player: Player, controls: Boolean, cover: Boolean, modifier: Modifier)
 
-/** Whether this platform plays media; without it, a video shows its poster and a message. */
+/** Whether this platform plays media; without it, a video shows its poster and a message. Finding out may take a while. */
 internal expect val playsMedia: Boolean
+
+/** [playsMedia], if it is known already; null where finding out takes a while and nothing has yet, as on desktop. */
+internal expect val playsMediaIfKnown: Boolean?
+
+/**
+ * [playsMedia], found out off the thread that draws, and null until it is: on desktop, loading FFmpeg's libraries takes
+ * half a second or more the first time, which would otherwise freeze the screen the first video or audio is on.
+ */
+@Composable
+private fun mediaPlays(): Boolean? =
+    produceState(playsMediaIfKnown) { if (value == null) value = withContext(Dispatchers.Default) { playsMedia } }.value
 
 /** Draws a `video`. */
 @Composable
@@ -305,8 +319,10 @@ internal fun Video(node: Map<*, *>) {
     val sized = node["height"] != null || node["aspect"] != null || node["fill"] == true || node["fill"] == "height"
     val modifier = (if (sized) node else node + ("aspect" to 16.0 / 9.0)).modifierFor()
     val url = node["url"]?.toString()
-    if (url == null || !playsMedia) {
-        Box(modifier) { Poster(node, null) }
+    // Until it is known whether media plays here, the poster alone.
+    val plays = mediaPlays()
+    if (url == null || plays != true) {
+        Box(modifier) { Poster(node, null, unsupported = plays != null) }
         return
     }
     val held = Playing(node, url)
@@ -330,9 +346,9 @@ internal fun Video(node: Map<*, *>) {
     }
 }
 
-/** A video's poster, over it until it first plays, or with a message where nothing plays. A tap plays it. */
+/** A video's poster, over it until it first plays, or with a message where nothing plays, if [unsupported]. A tap plays it. */
 @Composable
-private fun Poster(node: Map<*, *>, player: MediaController?) {
+private fun Poster(node: Map<*, *>, player: MediaController?, unsupported: Boolean = false) {
     val poster = buildMap<String, Any?> {
         put("type", "image")
         put("url", node["poster"])
@@ -343,7 +359,7 @@ private fun Poster(node: Map<*, *>, player: MediaController?) {
     }
     Box(if (player != null) Modifier.fillMaxSize().clickable(onClick = { player.play() }, onLongClick = null) else Modifier.fillMaxSize()) {
         CompositionLocalProvider(LocalPending provides null, LocalCarried provides null, LocalSlot provides Slot.None) { ContentImage(poster) }
-        if (player == null) CompositionLocalProvider(LocalPending provides null, LocalCarried provides null, LocalSlot provides Slot.InBox(this)) {
+        if (unsupported) CompositionLocalProvider(LocalPending provides null, LocalCarried provides null, LocalSlot provides Slot.InBox(this)) {
             Render(mapOf("type" to "text", "text" to (node["unsupported"] ?: "Video plays on Android and iOS"), "style" to "caption", "align" to "center", "padding" to "m", "background" to "scrim", "corners" to 8))
         }
     }
@@ -353,7 +369,7 @@ private fun Poster(node: Map<*, *>, player: MediaController?) {
 @Composable
 internal fun Audio(node: Map<*, *>) {
     val url = node["url"]?.toString()
-    if (url != null && playsMedia) Playing(node, url)
+    if (url != null && mediaPlays() == true) Playing(node, url)
     Box(node.modifierFor()) {
         CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides null, LocalCarried provides null) { Render(node["children"]) }
     }

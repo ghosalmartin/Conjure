@@ -39,6 +39,8 @@ import platform.darwin.dispatch_get_main_queue
 
 internal actual val playsMedia: Boolean = true
 
+internal actual val playsMediaIfKnown: Boolean? = true
+
 /** On iOS, AVPlayer. */
 @Composable
 internal actual fun rememberPlayer(url: String, options: PlayerOptions): Player {
