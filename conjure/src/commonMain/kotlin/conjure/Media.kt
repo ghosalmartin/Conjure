@@ -384,14 +384,19 @@ internal fun Video(node: Map<*, *>) {
     // it is placed it is off the screen: a lazy list makes the next item before it shows it. Its player is made when
     // it is first seen, so one that never is, as a list flung past it, opens nothing.
     var onScreen by remember(held) { mutableStateOf(false) }
+    // Placed with no size of its own along an axis, as one with a height alone in a list that runs sideways, it can
+    // never be seen as it is: its player is made, as it was, for what it plays on to give it one where it can.
+    var unsized by remember(held) { mutableStateOf(false) }
     val seen = onScreen && !LocalCovered.current
-    LaunchedEffect(held, seen) {
-        if (seen) {
-            player.make()
-            held.letGo(Hold.Unseen)
-        } else held.hold(Hold.Unseen)
+    LaunchedEffect(held, seen, unsized) {
+        if (seen || unsized) player.make()
+        if (seen) held.letGo(Hold.Unseen) else held.hold(Hold.Unseen)
     }
-    Box(modifier.onGloballyPositioned { val shown = it.boundsInWindow(); onScreen = shown.width > 0f && shown.height > 0f }) {
+    Box(modifier.onGloballyPositioned {
+        val shown = it.boundsInWindow()
+        onScreen = shown.width > 0f && shown.height > 0f
+        unsized = it.size.width == 0 || it.size.height == 0
+    }) {
         // Until its player is made, something else fills its box: sized along one axis only, as by a height alone, the
         // box takes the rest from what is inside it, and one with nothing inside is never on the screen to be seen.
         if (made != null) PlayerSurface(made, node["controls"] == true, node["fit"] == "cover", Modifier.fillMaxSize())

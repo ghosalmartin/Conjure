@@ -50,15 +50,17 @@ class MediaLoadTest {
                 Render(mapOf("type" to "column", "fill" to true, "children" to listOf(
                     mapOf("type" to "row", "children" to listOf(mapOf("type" to "video", "id" to "high", "url" to "missing-${System.nanoTime()}.mp4", "height" to 200))),
                     mapOf("type" to "row", "height" to 200, "children" to listOf(mapOf("type" to "video", "id" to "filling", "url" to "missing-${System.nanoTime()}.mp4", "fill" to "height"))),
+                    mapOf("type" to "list", "direction" to "row", "height" to 200, "items" to listOf(mapOf("type" to "video", "id" to "sideways", "url" to "missing-${System.nanoTime()}.mp4", "height" to 200))),
                 )))
             }
         }
         var time = 0L
         val end = System.currentTimeMillis() + 30_000
-        while (!(made("high") && made("filling")) && System.currentTimeMillis() < end) {
+        while (!(made("high") && made("filling") && made("sideways")) && System.currentTimeMillis() < end) {
             Thread.sleep(16); time += 16_000_000
             scene!!.render(time)
         }
         assertEquals(true to true, made("high") to made("filling"), "one with a height alone, and one that fills the height")
+        assertEquals(true, made("sideways"), "one with a height alone in a list that runs sideways, with no width to be seen by")
     }
 }
