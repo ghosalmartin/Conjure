@@ -67,7 +67,7 @@ class LazyListTest {
      * Rows of five components, three deep, 64 high, so 13 show in 800: an entry holds an avatar, which holds a label,
      * and a title and a caption. With [reading], the entry's template reads the store, so it is streamed.
      */
-    private fun draw(rows: Int, reading: Boolean) {
+    private fun draw(rows: Int, reading: Boolean, element: (Int) -> Map<String, Any?> = { mapOf("type" to "entry") }) {
         store.set(listOf("accent"), "#336699")
         store.set(listOf("ux", "common", "entry"), component("type" to "row", "padding" to 12, "spacing" to 8, "fill" to "width", "children" to list(
             component("type" to "avatar", "label" to item("initial"), "color" to if (reading) mapOf("{returns}" to mapOf("from" to listOf("accent"))) else "#336699"),
@@ -76,7 +76,10 @@ class LazyListTest {
         store.set(listOf("ux", "common", "avatar"), component("type" to "box", "width" to 40, "height" to 40, "background" to item("color"), "corners" to 20, "children" to list(component("type" to "label", "text" to item("label")))))
         for (type in listOf("label", "title", "caption")) store.set(listOf("ux", "common", type), component("type" to "text", "text" to item("text")))
         val book = Spellbook(Reactive(store, scope = scope), { store.stream(it) }, { route, value -> store.set(route, value) }, scope = scope)
-        val items = List(rows) { mapOf("type" to "entry", "id" to "r$it", "initial" to "${it % 10}", "title" to "Row $it", "sub" to "The subtitle of row $it") }
+        // A wrapped entry computes at once, to an entry; a cell reads the store, and is 64 high.
+        store.set(listOf("ux", "common", "wrapped"), component("type" to "entry", "initial" to item("initial"), "title" to item("title"), "sub" to item("sub")))
+        store.set(listOf("ux", "common", "cell"), component("type" to "box", "width" to 40, "height" to 64, "background" to mapOf("{returns}" to mapOf("from" to listOf("accent")))))
+        val items = List(rows) { element(it) + mapOf("id" to "r$it", "initial" to "${it % 10}", "title" to "Row $it", "sub" to "The subtitle of row $it") }
         main {
             scene = ImageComposeScene(400, 800, Density(1f), coroutineContext = dispatcher) {
                 SpellbookProvider(book, "desktop", false) { Render(mapOf("type" to "list", "fill" to true, "items" to items)) }
@@ -92,14 +95,14 @@ class LazyListTest {
 
     private fun fling() = scene!!.sendPointerEvent(PointerEventType.Scroll, Offset(200f, 400f), scrollDelta = Offset(0f, 15f), type = PointerType.Mouse)
 
-    private fun check(reading: Boolean) {
+    private fun check(reading: Boolean, showing: IntRange = 60..90, element: (Int) -> Map<String, Any?> = { mapOf("type" to "entry") }) {
         val before = main { Metrics.live }
-        draw(3000, reading)
+        draw(3000, reading, element)
         val first = frames(30) - before
         val settled = main { Metrics.live } - before
         // A row and a half a frame, faster than rows are made ready ahead.
         val flung = frames(90, ::fling) - before
-        assertTrue(settled in 60..90, "13 rows of 5 components show, and one or two ready ahead: $settled")
+        assertTrue(settled in showing, "13 rows show, and one or two ready ahead, $showing components: $settled")
         assertTrue(first <= 3 * settled, "first drawn, it draws what shows, not all 3000 rows: $first at once, $settled once settled")
         assertTrue(flung <= 3 * settled, "flung, it draws what shows, not every row after: $flung at once, $settled once settled")
     }
@@ -109,4 +112,12 @@ class LazyListTest {
 
     @Test
     fun `rows that read the store`() = check(reading = true)
+
+    @Test
+    fun `rows that compute at once to rows that read the store`() = check(reading = true, showing = 72..108) { mapOf("type" to "wrapped") }
+
+    @Test
+    fun `rows of several components that read the store`() = check(reading = true, showing = 36..54) {
+        mapOf("type" to "row", "spacing" to 8, "children" to listOf(mapOf("type" to "cell"), mapOf("type" to "cell"), mapOf("type" to "cell")))
+    }
 }

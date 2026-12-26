@@ -16,11 +16,13 @@ import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -188,20 +190,52 @@ internal class Room(val vertical: Boolean) {
     }
 }
 
-/** The room to keep for the element of a lazy list being drawn, of [kind], until it has something to draw. */
-internal class Reserved(val room: Room, val kind: Any?)
+/**
+ * The room to keep for the element of a lazy list being drawn, of [kind], while any component in it, however deep,
+ * has nothing to draw yet: [waiting] says how many.
+ */
+internal class Reserved(val room: Room, val kind: Any?) {
+    val waiting = mutableIntStateOf(0)
+}
 
 internal val LocalReserved = compositionLocalOf<Reserved?> { null }
+
+/** Whether nothing of the element of a lazy list being drawn is drawn yet: no primitive is around what is drawn here. */
+internal val LocalBare = compositionLocalOf { false }
 
 /** How much room an element takes before any has been measured. */
 private val UNMEASURED = 48.dp
 
-/** Keeps [reserved]'s room, for an element of a lazy list with nothing to draw yet. */
+/**
+ * Says a component in [reserved]'s element has nothing to draw yet, for as long as this is drawn, and keeps the
+ * element's room itself where nothing of the element is drawn; where something is, that takes it, with [reserving].
+ */
 @Composable
 private fun Reserve(reserved: Reserved?) {
     reserved ?: return
+    DisposableEffect(reserved) {
+        reserved.waiting.intValue++
+        onDispose { reserved.waiting.intValue-- }
+    }
+    if (!LocalBare.current) return
     val size = reserved.room.of(reserved.kind)?.let { with(LocalDensity.current) { it.toDp() } } ?: UNMEASURED
     Spacer(if (reserved.room.vertical) Modifier.height(size) else Modifier.width(size))
+}
+
+/**
+ * Makes the outermost primitive of an element of a lazy list at least as long as [reserved]'s room while a component
+ * inside it has nothing to draw yet: a row whose children are yet to compute is as high as rows of its kind are. Once
+ * none has, how long the element is of itself is the room the next of its kind keeps.
+ */
+internal fun Modifier.reserving(reserved: Reserved): Modifier = layout { measurable, constraints ->
+    val waiting = reserved.waiting.intValue > 0
+    val room = if (waiting) reserved.room.of(reserved.kind) ?: UNMEASURED.roundToPx() else 0
+    val placeable = measurable.measure(
+        if (reserved.room.vertical) constraints.copy(minHeight = maxOf(constraints.minHeight, minOf(room, constraints.maxHeight)))
+        else constraints.copy(minWidth = maxOf(constraints.minWidth, minOf(room, constraints.maxWidth))),
+    )
+    if (!waiting) reserved.room.measured(reserved.kind, if (reserved.room.vertical) placeable.height else placeable.width)
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }
 
 /**
@@ -266,7 +300,6 @@ private fun Expand(type: String, node: Map<*, *>) {
                 LocalTracked provides me,
                 LocalAnalytics provides analytics,
                 LocalListItem provides null,
-                LocalReserved provides null,
                 LocalPending provides Pending(target, pending?.action, pending?.element, pending?.appear, pending?.after ?: 0, pending?.tracked.orEmpty() + me, owner),
             ) {
                 when (val c = computed) {

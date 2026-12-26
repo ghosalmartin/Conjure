@@ -61,7 +61,6 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.draw.shadow
@@ -221,11 +220,11 @@ private fun LazyList(node: Map<*, *>) {
 
     @Composable
     fun Item(index: Int, child: Any?, extra: Modifier, reserves: Boolean = true) {
+        // A page is as long as its pager makes it, whatever it draws, and may be a whole screen: it keeps no room, and
+        // its components compute as those of a screen do, not at once as an element's do.
         val kind = contentType(index, child)
         val reserved = if (reserves && !sized) remember(room, kind) { Reserved(room, kind) } else null
-        val measured = if (reserved == null) extra else remember(reserved, extra) {
-            extra.onSizeChanged { room.measured(kind, if (room.vertical) it.height else it.width) }
-        }
+        val measured = if (reserved == null) extra else remember(reserved, extra) { extra.reserving(reserved) }
         val pending = if (action != null || appear != null) {
             val element = items[index].let { e ->
                 if (context == null) e else if (e is Map<*, *>) e + ("context" to context) else mapOf("value" to e, "context" to context)
@@ -235,13 +234,13 @@ private fun LazyList(node: Map<*, *>) {
         val item = ListItem(index, context)
         val swipes = (items[index] as? Map<*, *>)?.let { if ("dismissible" in it) it["dismissible"] else null } ?: dismissible
         Within(items[index]) { Dismissible(swipes, items[index], measured) { outer ->
-            if (!sized) CompositionLocalProvider(LocalSlot provides InLazy(outer), LocalPending provides pending, LocalListItem provides item, LocalCarried provides null, LocalStagger provides Stagger(start, index), LocalInLazy provides true, LocalReserved provides reserved) { Render(child) }
+            if (!sized) CompositionLocalProvider(LocalSlot provides InLazy(outer), LocalPending provides pending, LocalListItem provides item, LocalCarried provides null, LocalStagger provides Stagger(start, index), LocalInLazy provides reserves, LocalReserved provides reserved, LocalBare provides (reserved != null)) { Render(child) }
             else {
                 var cell: Modifier = outer
                 cellWidth?.let { cell = cell.width(it) }
                 cellHeight?.let { cell = cell.height(it) }
                 cellAspect?.let { cell = cell.fillMaxWidth().aspectRatio(it.toFloat()) }
-                Box(cell) { CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides pending, LocalListItem provides item, LocalCarried provides null, LocalStagger provides Stagger(start, index), LocalInLazy provides true) { Render(child) } }
+                Box(cell) { CompositionLocalProvider(LocalSlot provides Slot.InBox(this), LocalPending provides pending, LocalListItem provides item, LocalCarried provides null, LocalStagger provides Stagger(start, index), LocalInLazy provides reserves, LocalReserved provides null) { Render(child) } }
             }
         } }
     }
@@ -307,11 +306,8 @@ internal fun flatten(value: Any?): List<Any?> = when (value) {
 
 @Composable
 private fun Children(node: Map<*, *>, slot: Slot) {
-    val children = flatten(node["children"])
-    // An only child keeps the room an element of a lazy list is to take until it has something to draw; see Room.
-    val reserved = if (children.size == 1) LocalReserved.current else null
-    CompositionLocalProvider(LocalSlot provides slot, LocalPending provides null, LocalCarried provides null, LocalReserved provides reserved) {
-        MovingChildren(children) { Render(it) }
+    CompositionLocalProvider(LocalSlot provides slot, LocalPending provides null, LocalCarried provides null, LocalBare provides false) {
+        MovingChildren(flatten(node["children"])) { Render(it) }
     }
 }
 
