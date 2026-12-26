@@ -22,15 +22,12 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            // The Spellbook release in gradle.properties: from JitPack on JitPack, and from GitHub Packages for a release
-            // published there; otherwise the build beside this one.
+            // The Spellbook release in gradle.properties: from JitPack on JitPack, otherwise from GitHub Packages, or the
+            // checkout beside this one when there is one, which takes its place.
             val spellbook = property("spellbook.version").toString()
             api(
-                when {
-                    System.getenv("JITPACK") == "true" -> "com.github.ghosalmartin.Spellbook:spellbook-reactive:$spellbook"
-                    System.getenv("RELEASE_VERSION") != null -> "io.github.ghosalmartin:spellbook-reactive:${spellbook.removePrefix("v")}"
-                    else -> "io.github.ghosalmartin:spellbook-reactive:0.1.0-SNAPSHOT"
-                },
+                if (System.getenv("JITPACK") == "true") "com.github.ghosalmartin.Spellbook:spellbook-reactive:$spellbook"
+                else "io.github.ghosalmartin:spellbook-reactive:${spellbook.removePrefix("v")}",
             )
             implementation(compose.runtime)
             implementation(compose.foundation)

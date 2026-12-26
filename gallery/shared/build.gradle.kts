@@ -48,7 +48,7 @@ kotlin {
             kotlin.srcDir(embedContent)
             dependencies {
                 api(project(":conjure"))
-                implementation("io.github.ghosalmartin:anysubscripts:0.1.0-SNAPSHOT")
+                implementation("io.github.ghosalmartin:anysubscripts:${property("anysubscripts.version").toString().removePrefix("v")}")
                 implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
                 implementation(compose.runtime)
                 implementation(compose.foundation)

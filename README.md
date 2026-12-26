@@ -564,6 +564,11 @@ Debug builds add three things:
 
 ## Building
 
-You need AnySubscripts and Spellbook:
-- **AnySubscripts:** run `./gradlew publishToMavenLocal` in an AnySubscripts checkout.
-- **Spellbook:** a checkout beside this one, at `../Spellbook`, is built along with it. Otherwise, publish it to the local Maven repository the same way.
+Clone it and build: Spellbook, and AnySubscripts for the gallery, come from their releases on GitHub Packages, at the versions in `gradle.properties`. GitHub Packages asks for a token even to read a public package, so the build uses yours, from the first of:
+- `GITHUB_TOKEN` in the environment, as in CI;
+- `gpr.user` and `gpr.key` in your own `~/.gradle/gradle.properties`;
+- the GitHub CLI's login, given the scope once: `gh auth refresh -s read:packages`.
+
+No token is ever kept in this repository. To work on Spellbook and Conjure together, check Spellbook out beside this one, at `../Spellbook`: it is built along with Conjure in place of the release.
+
+Each push to main whose tests pass is released as the next semantic version its conventional commits call for, on GitHub and GitHub Packages as `io.github.ghosalmartin:conjure`.
