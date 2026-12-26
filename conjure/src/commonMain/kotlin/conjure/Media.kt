@@ -1,6 +1,7 @@
 package conjure
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -391,7 +392,10 @@ internal fun Video(node: Map<*, *>) {
         } else held.hold(Hold.Unseen)
     }
     Box(modifier.onGloballyPositioned { val shown = it.boundsInWindow(); onScreen = shown.width > 0f && shown.height > 0f }) {
+        // Until its player is made, something else fills its box: sized along one axis only, as by a height alone, the
+        // box takes the rest from what is inside it, and one with nothing inside is never on the screen to be seen.
         if (made != null) PlayerSurface(made, node["controls"] == true, node["fit"] == "cover", Modifier.fillMaxSize())
+        else Spacer(Modifier.fillMaxSize())
         if (!started && node["poster"] != null) Poster(node, held)
     }
 }

@@ -40,4 +40,25 @@ class MediaLoadTest {
         assertEquals(true, playsMediaIfKnown, "FFmpeg loaded, off the thread that draws")
         assertNotNull(book.media["clip"], "and the video has its player")
     }
+
+    @Test
+    fun `a video sized along one axis alone is seen, and has its player made`() {
+        fun made(id: String) = ((book.media[id] as? Held)?.player as? LaterPlayer)?.made != null
+        // Neither has a width of its own, a poster or an aspect: its box is as wide as what is inside it.
+        scene = ImageComposeScene(400, 800, Density(1f)) {
+            SpellbookProvider(book, "desktop", false) {
+                Render(mapOf("type" to "column", "fill" to true, "children" to listOf(
+                    mapOf("type" to "row", "children" to listOf(mapOf("type" to "video", "id" to "high", "url" to "missing-${System.nanoTime()}.mp4", "height" to 200))),
+                    mapOf("type" to "row", "height" to 200, "children" to listOf(mapOf("type" to "video", "id" to "filling", "url" to "missing-${System.nanoTime()}.mp4", "fill" to "height"))),
+                )))
+            }
+        }
+        var time = 0L
+        val end = System.currentTimeMillis() + 30_000
+        while (!(made("high") && made("filling")) && System.currentTimeMillis() < end) {
+            Thread.sleep(16); time += 16_000_000
+            scene!!.render(time)
+        }
+        assertEquals(true to true, made("high") to made("filling"), "one with a height alone, and one that fills the height")
+    }
 }
