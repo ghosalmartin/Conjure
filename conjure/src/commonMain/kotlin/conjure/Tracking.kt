@@ -1,6 +1,8 @@
 package conjure
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
@@ -8,10 +10,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -52,18 +55,45 @@ internal val LocalAnalytics = compositionLocalOf<Map<String, Any?>> { emptyMap()
 /** The screen being drawn, for events to say where they happened. */
 internal val LocalScreen = compositionLocalOf<Any?> { null }
 
-/** How much of a component must be on screen, and for how long, for it to have appeared. */
-internal class AppearRule(val visible: Float, val after: Long)
+/**
+ * How much of a component must be on screen, and for how long, for it to have appeared; and whether anything is
+ * [watched] for: without a rule at `events.on` for `component.appear` or `component.disappear`, and with neither
+ * remembered, the events would do nothing, so no component is watched for them.
+ */
+internal data class AppearRule(val visible: Float, val after: Long, val watched: Boolean = true)
 
-internal val LocalAppearRule = staticCompositionLocalOf { AppearRule(0.5f, 500) }
+internal val LocalAppearRule = compositionLocalOf { AppearRule(0.5f, 500) }
 
-internal fun appearRule(value: Any?): AppearRule {
-    val spec = value as? Map<*, *>
+/** The rule content gives at `events.appear`, in [events], everything at `events`, and whether its rules watch components. */
+internal fun appearRule(events: Any?): AppearRule {
+    val all = events as? Map<*, *>
+    val spec = all?.get("appear") as? Map<*, *>
+    val rules = (all?.get("on") as? List<*>).orEmpty().filterIsInstance<Map<*, *>>()
     return AppearRule(
         visible = (spec?.get("visible") as? Number)?.toFloat()?.coerceIn(0f, 1f) ?: 0.5f,
         after = (spec?.get("after") as? Number)?.toLong()?.coerceAtLeast(0) ?: 500,
+        watched = WATCHED.any { event -> matches(all?.get("remember"), event) || rules.any { matches(it["on"], event) } },
     )
 }
+
+private val WATCHED = listOf("component.appear", "component.disappear")
+
+/** Gives everything below the [AppearRule] content has at `events`, kept up to date. */
+@Composable
+internal fun AppearRules(spellbook: Spellbook, content: @Composable () -> Unit) {
+    val events by remember(spellbook) { spellbook.stored(listOf("events")) }.collectAsState(null)
+    val rule = remember(events) { appearRule(events) }
+    CompositionLocalProvider(LocalAppearRule provides rule, content = content)
+}
+
+/** Where a tracked primitive was last placed, and that it has moved since it was last looked at. */
+private class Placed {
+    var coordinates: LayoutCoordinates? = null
+    val moved = Channel<Unit>(Channel.CONFLATED)
+}
+
+/** While a component moves, as when a list scrolls, how often it is worked out how much of it shows, in milliseconds. */
+private const val LOOK_EVERY = 100L
 
 /** How [node] of [type] is described in its events, drawn where the composition says. */
 @Composable
@@ -95,8 +125,9 @@ internal fun tracked(type: String, node: Map<*, *>): Triple<Tracked, List<Map<St
 @Composable
 internal fun Modifier.tracking(tracked: List<Tracked>): Modifier {
     if (tracked.isEmpty()) return this
-    val emit = rememberEmit()
     val rule = LocalAppearRule.current
+    if (!rule.watched) return this
+    val emit = rememberEmit()
     val screen = LocalScreen.current
     var visible by remember { mutableStateOf(false) }
     val appeared = remember { arrayOfNulls<TimeMark>(1) }
@@ -115,11 +146,21 @@ internal fun Modifier.tracking(tracked: List<Tracked>): Modifier {
         } else disappear()
     }
     DisposableEffect(Unit) { onDispose { disappear() } }
-    return onGloballyPositioned { c ->
-        val area = c.size.width.toFloat() * c.size.height
-        val shown = c.boundsInWindow().let { it.width * it.height }
-        val now = area > 0f && shown / area >= rule.visible.coerceAtLeast(0.0001f)
-        if (now != visible) visible = now
+    // Every frame of a scroll places it again. How much of it shows then is worked out where it was last placed, at
+    // most every LOOK_EVERY while it moves, and where it comes to rest: not at every frame, for every component.
+    val placed = remember { Placed() }
+    LaunchedEffect(placed, rule) {
+        for (moved in placed.moved) {
+            val c = placed.coordinates?.takeIf { it.isAttached }
+            val area = c?.size?.let { it.width.toFloat() * it.height } ?: 0f
+            val now = c != null && area > 0f && c.boundsInWindow().let { it.width * it.height } / area >= rule.visible.coerceAtLeast(0.0001f)
+            if (now != visible) visible = now
+            delay(minOf(LOOK_EVERY, rule.after))
+        }
+    }
+    return onGloballyPositioned {
+        placed.coordinates = it
+        placed.moved.trySend(Unit)
     }
 }
 

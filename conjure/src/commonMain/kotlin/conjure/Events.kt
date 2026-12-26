@@ -163,7 +163,7 @@ internal fun randomId(): String {
     return buildString { repeat(32) { i -> if (i == 8 || i == 12 || i == 16 || i == 20) append('-'); append("0123456789abcdef"[random.nextInt(16)]) } }
 }
 
-private fun matches(on: Any?, event: String): Boolean = when (on) {
+internal fun matches(on: Any?, event: String): Boolean = when (on) {
     "*" -> true
     is String -> on == event || (on.endsWith(".*") && event.startsWith(on.removeSuffix("*")))
     is List<*> -> on.any { matches(it, event) }

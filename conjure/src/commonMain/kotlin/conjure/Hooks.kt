@@ -223,7 +223,7 @@ public fun SpellbookProvider(spellbook: Spellbook, platform: String, debug: Bool
         val look = remember(themes, current) { themes.look(current) }
         DeviceTraits()
         Box(Modifier.fillMaxSize()) {
-            CompositionLocalProvider(LocalLook provides look, LocalThemes provides themes) { MotionPreferences(spellbook) { PlatformHaptics(spellbook); content() } }
+            CompositionLocalProvider(LocalLook provides look, LocalThemes provides themes) { MotionPreferences(spellbook) { AppearRules(spellbook) { PlatformHaptics(spellbook); content() } } }
             if (inspector != null) InspectorSheet(inspector)
         }
     }
